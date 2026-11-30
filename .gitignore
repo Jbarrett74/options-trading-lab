@@ -7,3 +7,4 @@ reports/
 state/
 credit_trades*.pkl
 backtests/spy_1min/data/
+backtests/spy_1min/run.log
