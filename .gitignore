@@ -6,3 +6,4 @@ spread_trades_lowcost.csv
 reports/
 state/
 credit_trades*.pkl
+backtests/spy_1min/data/
