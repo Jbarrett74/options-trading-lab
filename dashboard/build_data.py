@@ -107,4 +107,12 @@ with open(os.path.join(OUT, "real_trades.csv"), "w", newline="") as f:
         w.writerow(["NVDA", "170/172 call debit spread exp 2026-12-18", "2026-11-12", "", status,
                     f"{float(m.group(1)):.2f}" if m else "not found", last["max_loss"],
                     f"paper_trading/log.csv real_check {last['date']} ({last['price']})"])
+# open real SPY 755C (bought 2026-12-01), latest real_check
+sp = [r for r in rows if r["action"] == "real_check" and r["ticker"] == "SPY" and "755 call" in r["structure"]]
+if sp:
+    last = sp[-1]; m = cons.search(last["pnl"])
+    with open(os.path.join(OUT, "real_trades.csv"), "a", newline="") as f:
+        csv.writer(f).writerow(["SPY", "755 call exp 2026-12-04", "2026-12-01", "", "open",
+            f"{float(m.group(1)):.2f}" if m else "not found", last["max_loss"],
+            f"paper_trading/log.csv real_check {last['date']} ({last['legs']})"])
 print(len(trades), "trades;", len(eq), "equity days;", len(wt), "width points")
