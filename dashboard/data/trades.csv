@@ -1,11 +1,23 @@
-trade_id,arm,ticker,side,structure,opened,closed,entry,exit,max_loss,pnl,return_on_risk,exit_reason
-D-IWM-20261111,directional,IWM,bullish,bull call debit spread exp 2026-11-20,2026-11-11,2026-11-12,1.4708,0.6892,147.0,-78.08,-0.5312,Stop hit
-D-SPY-20261112,directional,SPY,bearish,bear put debit spread exp 2026-11-16,2026-11-12,2026-11-13,0.8808,1.3792,88.08,49.84,0.5658,Time exit
-D-QQQ-20261112,directional,QQQ,bearish,bear put debit spread exp 2026-11-16,2026-11-12,2026-11-13,0.9508,1.4092,95.08,45.84,0.4821,Time exit
-D-SPY-20261113,directional,SPY,bearish,bear put debit spread exp 2026-11-17,2026-11-13,2026-11-16,0.8708,1.1892,87.08,31.84,0.3656,Time exit
-D-QQQ-20261113,directional,QQQ,bearish,bear put debit spread exp 2026-11-17,2026-11-13,2026-11-16,0.9708,1.2292,97.08,25.84,0.2662,Time exit
-D-IWM-20261113,directional,IWM,bearish,bear put debit spread exp 2026-11-17,2026-11-13,2026-11-16,0.7908,0.9892,79.08,19.84,0.2509,Time exit
-D-SPY-20261118,directional,SPY,bearish,bear put debit spread exp 2026-11-24,2026-11-18,2026-11-20,0.9608,1.1992,96.08,23.84,0.2481,Take profit
-D-QQQ-20261118,directional,QQQ,bearish,bear put debit spread exp 2026-11-24,2026-11-18,2026-11-20,0.9908,1.1292,99.08,13.84,0.1397,Take profit
-D-IWM-20261120,directional,IWM,bearish,bear put debit spread exp 2026-11-25,2026-11-20,2026-11-24,0.8808,0.4592,88.08,-42.16,-0.4787,Time exit
-C-XLE-20261113,credit,XLE,short premium,bear call spread 70/71 exp 2026-12-04,2026-11-13,2026-11-25,0.0492,0.0208,95.08,2.84,0.0299,Take profit (tp50)
+trade_id,arm,ticker,side,structure,opened,closed,entry,exit,max_loss,pnl,return_on_risk,exit_reason,status,account
+D-IWM-20261111,directional,IWM,bullish,bull call debit spread exp 2026-11-20,2026-11-11,2026-11-12,1.4708,0.6892,147.0,-78.08,-0.5312,Stop hit,closed,paper
+D-SPY-20261112,directional,SPY,bearish,bear put debit spread exp 2026-11-16,2026-11-12,2026-11-13,0.8808,1.3792,88.08,49.84,0.5658,Time exit,closed,paper
+D-QQQ-20261112,directional,QQQ,bearish,bear put debit spread exp 2026-11-16,2026-11-12,2026-11-13,0.9508,1.4092,95.08,45.84,0.4821,Time exit,closed,paper
+D-SPY-20261113,directional,SPY,bearish,bear put debit spread exp 2026-11-17,2026-11-13,2026-11-16,0.8708,1.1892,87.08,31.84,0.3656,Time exit,closed,paper
+D-QQQ-20261113,directional,QQQ,bearish,bear put debit spread exp 2026-11-17,2026-11-13,2026-11-16,0.9708,1.2292,97.08,25.84,0.2662,Time exit,closed,paper
+D-IWM-20261113,directional,IWM,bearish,bear put debit spread exp 2026-11-17,2026-11-13,2026-11-16,0.7908,0.9892,79.08,19.84,0.2509,Time exit,closed,paper
+D-SPY-20261118,directional,SPY,bearish,bear put debit spread exp 2026-11-24,2026-11-18,2026-11-20,0.9608,1.1992,96.08,23.84,0.2481,Take profit,closed,paper
+D-QQQ-20261118,directional,QQQ,bearish,bear put debit spread exp 2026-11-24,2026-11-18,2026-11-20,0.9908,1.1292,99.08,13.84,0.1397,Take profit,closed,paper
+D-IWM-20261120,directional,IWM,bearish,bear put debit spread exp 2026-11-25,2026-11-20,2026-11-24,0.8808,0.4592,88.08,-42.16,-0.4787,Time exit,closed,paper
+C-XLE-20261113,credit,XLE,short premium,bear call spread 70/71 exp 2026-12-04,2026-11-13,2026-11-25,0.0492,0.0208,95.08,2.84,0.0299,Take profit (tp50),closed,paper
+S-SPY-20261118,sandbox,SPY,bearish,"bear put debit spread 727/726 exp 2026-11-24 (user proposal, paper)",2026-11-18,2026-11-23,0.4408,0.4192,44.08,-2.16,-0.049,Time exit,closed,paper
+C-SPY-20261112,credit,SPY,short premium,put credit spread 732/731 exp 2026-12-04,2026-11-12,,0.0492,,95.08,-14.16,-0.1489,"open, bid/ask mark 2026-12-02",open,paper
+W-SPY-20261112-3,width_test,SPY,short premium,put credit spread 732/729 exp 2026-12-04,2026-11-12,,0.2592,,274.08,-22.16,-0.0809,"open, bid/ask mark 2026-12-02",open,paper
+W-SPY-20261112-5,width_test,SPY,short premium,put credit spread 732/727 exp 2026-12-04,2026-11-12,,0.4392,,456.08,-28.16,-0.0617,"open, bid/ask mark 2026-12-02",open,paper
+W-SPY-20261113-5,width_test,SPY,short premium,put credit spread 710/705 exp 2026-12-04,2026-11-13,,0.3392,,466.08,27.84,0.0597,"open, bid/ask mark 2026-12-02",open,paper
+W-SPY-20261116-5,width_test,SPY,short premium,put credit spread 710/705 exp 2026-12-04,2026-11-16,,0.4192,,458.08,35.84,0.0782,"open, bid/ask mark 2026-12-02",open,paper
+R-NU-20261105,real,NU,bullish,12.5 call x2 exp 2026-11-20,2026-11-05,2026-11-12,0.34,0.27,68.0,-14.0,-0.2059,Sold by an agent without approval,closed,real
+R-KKR-20261109,real,KKR,bullish,105 call exp 2026-11-20,2026-11-09,2026-11-11,0.65,1.3,65.0,65.0,1.0,Sold at 1.30 limit,closed,real
+R-RGTI-20261111,real,RGTI,bearish,10.5 put exp 2026-11-20,2026-11-11,2026-11-12,0.23,0.58,23.0,35.0,1.5217,Sold at 0.58,closed,real
+R-SPY-20261112,real,SPY,bearish,760/759 put debit spread exp 2026-11-20,2026-11-12,2026-11-16,0.37,0.81,37.08,43.84,1.1823,"Take profit (user, app)",closed,real
+R-NVDA-20261112,real,NVDA,bullish,170/172 call debit spread exp 2026-12-18,2026-11-12,,0.8,,80.0,-55.0,-0.6875,"open, bid/ask mark 2026-12-02",open,real
+R-SPY-20261201,real,SPY,bullish,755 call exp 2026-12-04,2026-12-01,,0.31,,31.02,-15.02,-0.4842,"open, bid/ask mark 2026-12-02",open,real

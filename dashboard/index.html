@@ -120,11 +120,11 @@ details.od-details dd { margin: 0; color: var(--color-fg-muted); }
 
   <section class="od-sec" id="blotter">
     <h2>Trade blotter</h2>
-    <p class="od-sub">Every closed paper trade. Entry is the debit paid (or credit received) including fees; exit is the conservative close.</p>
+    <p class="od-sub">Every trade, paper and real, closed and open. Entry is the debit paid (or credit received) including fees; exit is the conservative close. Open rows show the latest bid/ask mark as unrealized P&amp;L.</p>
     <div class="od-card">
       <div class="od-tablewrap">
         <table class="od-table" data-source="trades" data-row-key="trade_id">
-          <thead><tr><th data-field="trade_id">ID</th><th data-field="arm">Arm</th><th data-field="ticker">Ticker</th><th data-field="structure">Structure</th><th data-field="opened">Opened</th><th data-field="closed">Closed</th><th data-field="entry" class="num">Entry</th><th data-field="exit" class="num">Exit</th><th data-field="max_loss" class="num">Max loss</th><th data-field="pnl" class="num">P&amp;L</th><th data-field="return_on_risk" class="num">Return on risk</th><th data-field="exit_reason">Exit</th></tr></thead>
+          <thead><tr><th data-field="trade_id">ID</th><th data-field="account">Account</th><th data-field="arm">Arm</th><th data-field="status">Status</th><th data-field="ticker">Ticker</th><th data-field="structure">Structure</th><th data-field="opened">Opened</th><th data-field="closed">Closed</th><th data-field="entry" class="num">Entry</th><th data-field="exit" class="num">Exit</th><th data-field="max_loss" class="num">Max loss</th><th data-field="pnl" class="num">P&amp;L</th><th data-field="return_on_risk" class="num">Return on risk</th><th data-field="exit_reason">Exit</th></tr></thead>
           <tbody data-draw="blotter"></tbody>
         </table>
       </div>
@@ -273,7 +273,7 @@ dash.calc('dir_stats', {
   title: 'Directional arm statistics', description: 'Win rate, mean, spread and a 95% Student-t interval of P&L for closed directional trades.',
   inputs: ['trades'],
   fn: (trades) => {
-    const d = trades.filter((t) => t.arm === 'directional');
+    const d = trades.filter((t) => t.arm === 'directional' && t.status !== 'open');
     const k = d.length; if (!k) return [];
     const p = d.map((t) => +t.pnl), ror = d.map((t) => +t.return_on_risk);
     const mean = d3.mean(p), sd = k > 1 ? d3.deviation(p) : 0, se = sd / Math.sqrt(k);
@@ -298,7 +298,7 @@ dash.calc('arms', {
   title: 'Closed trades by arm', description: 'Closed paper trades and realized P&L for each strategy arm.',
   inputs: ['trades'],
   fn: (trades) => ['directional', 'credit'].map((arm) => {
-    const t = trades.filter((r) => r.arm === arm);
+    const t = trades.filter((r) => r.arm === arm && r.status !== 'open');
     return { arm, closed: t.length, realized: +d3.sum(t, (r) => +r.pnl).toFixed(2) };
   })
 });
@@ -446,7 +446,7 @@ dash.draw('width_chart', (el) => {
 dash.draw('rorbars', (el) => {
   const s = dash.data('trades');
   if (s.status !== 'ok' || !s.data.length) { el.textContent = s.status === 'error' ? 'The trades file failed to load.' : '—'; return; }
-  const d = s.data.filter((t) => t.arm === 'directional');
+  const d = s.data.filter((t) => t.arm === 'directional' && t.status !== 'open');
   const w = el.clientWidth, h = 260; if (!w) return; el.replaceChildren();
   const svg = d3.select(el).append('svg').attr('role', 'img').attr('aria-label', 'Return on risk for each directional trade').attr('height', h);
   const m = { t: 16, r: 8, b: 40, l: 44 };
@@ -462,7 +462,7 @@ dash.draw('rorbars', (el) => {
     .style('fill', (t) => +t.pnl > 0 ? 'var(--color-ok)' : 'var(--color-bad)')
     .on('pointermove', (ev, t) => { const [px, py] = d3.pointer(ev, el); tipRows(tip, `${t.ticker} ${t.side}, closed ${t.closed}`, [['Return on risk', pct(+t.return_on_risk)], ['P&L', usd(+t.pnl)], ['Max loss', usd(+t.max_loss, false)], ['Exit', t.exit_reason]]); placeTip(el, tip, px, py); })
     .on('pointerleave', () => { tip.hidden = true; });
-  const showVals = x.bandwidth() > 26;
+  const showVals = x.bandwidth() > 40;
   if (showVals) svg.append('g').selectAll('text').data(d).join('text').attr('class', 'od-axis-label').attr('text-anchor', 'middle')
     .attr('x', (t) => x(t.trade_id) + x.bandwidth() / 2).attr('y', (t) => +t.return_on_risk >= 0 ? y(+t.return_on_risk) - 4 : y(+t.return_on_risk) + 12).text((t) => d3.format('.0%')(+t.return_on_risk));
   const xa = svg.append('g').attr('transform', `translate(0,${h - m.b})`).call(d3.axisBottom(x).tickFormat((id) => { const t = d.find((r) => r.trade_id === id); return t.ticker; }).tickSizeOuter(0));
@@ -471,11 +471,12 @@ dash.draw('rorbars', (el) => {
 
 dash.draw('blotter', (tb) => {
   const s = dash.data('trades'); tb.replaceChildren();
-  if (s.status !== 'ok') { if (s.status === 'error') { const tr = tb.insertRow(); const td = tr.insertCell(); td.colSpan = 12; td.textContent = 'The trades file failed to load.'; } return; }
+  if (s.status !== 'ok') { if (s.status === 'error') { const tr = tb.insertRow(); const td = tr.insertCell(); td.colSpan = 14; td.textContent = 'The trades file failed to load.'; } return; }
   [...s.data].reverse().forEach((t) => {
     const tr = tb.insertRow(); tr.dataset.key = t.trade_id;
-    const cells = [t.trade_id, t.arm, t.ticker, t.structure, t.opened, t.closed, n(t.entry)?.toFixed(4), n(t.exit)?.toFixed(4), usd(+t.max_loss, false), usd(+t.pnl), pct(+t.return_on_risk), t.exit_reason];
-    cells.forEach((c, i) => { const td = tr.insertCell(); td.textContent = c ?? '—'; if (i >= 6 && i <= 10) td.className = 'num'; if (i === 9 || i === 10) tone(td, +t.pnl); });
+    const hasP = t.pnl !== '' && t.pnl != null;
+    const cells = [t.trade_id, t.account, t.arm, t.status, t.ticker, t.structure, t.opened, t.closed || '—', n(t.entry)?.toFixed(4), t.exit === '' ? '—' : n(t.exit)?.toFixed(4), usd(+t.max_loss, false), hasP ? usd(+t.pnl) : '—', hasP ? pct(+t.return_on_risk) : '—', t.exit_reason];
+    cells.forEach((c, i) => { const td = tr.insertCell(); td.textContent = c ?? '—'; if (i >= 8 && i <= 12) td.className = 'num'; if ((i === 11 || i === 12) && hasP) tone(td, +t.pnl); });
   });
 });
 

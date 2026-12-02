@@ -36,10 +36,67 @@ for c in [r for r in rows if r["action"] == "close"]:
         return_on_risk=round(float(c["pnl"]) / float(c["max_loss"]), 4),
         exit_reason=c["reason"].split(":")[0].split(".")[0][:40]))
 trades.sort(key=lambda t: t["closed"])
+for t in trades: t["status"] = "closed"; t["account"] = "paper"
+
+# ---- every other trade: sandbox, open paper spreads, real trades (closed and open)
+def row(**k):
+    k.setdefault("status", "closed"); k.setdefault("account", "paper")
+    ml = k.get("max_loss"); p = k.get("pnl")
+    k["return_on_risk"] = round(p / ml, 4) if isinstance(p, (int, float)) and isinstance(ml, (int, float)) and ml else ""
+    return OrderedDict((f, k.get(f, "")) for f in list(trades[0].keys()))
+
+sb = [r for r in rows if r["action"] == "close" and "SANDBOX" in r["structure"]]
+for c in sb:
+    trades.append(row(trade_id="S-SPY-20261118", arm="sandbox", ticker="SPY", side="bearish",
+        structure="bear put debit spread 727/726 exp 2026-11-24 (user proposal, paper)", opened="2026-11-18",
+        closed=c["date"], entry=0.4408, exit=num(c["price"]), max_loss=float(c["max_loss"]), pnl=float(c["pnl"]),
+        exit_reason="Time exit"))
+
+CONS = re.compile(r"([+-]?\d+(?:\.\d+)?) conservative")
+def last_mark(prefix):
+    m = [r for r in rows if r["action"] == "mark" and r["structure"].startswith(prefix)]
+    if not m: return None, None
+    x = CONS.search(m[-1]["pnl"]); return (float(x.group(1)) if x else None), m[-1]["date"]
+
+open_paper = [
+    ("C-SPY-20261112", "credit", "put credit spread 732/731 exp 2026-12-04", "2026-11-12", 0.0492, 95.08, "CREDIT ARM: put credit spread 1 wide"),
+    ("W-SPY-20261112-3", "width_test", "put credit spread 732/729 exp 2026-12-04", "2026-11-12", 0.2592, 274.08, "CREDIT ARM WIDTH TEST: put credit spread 3 wide"),
+    ("W-SPY-20261112-5", "width_test", "put credit spread 732/727 exp 2026-12-04", "2026-11-12", 0.4392, 456.08, "CREDIT ARM WIDTH TEST: put credit spread 5 wide 732/727"),
+    ("W-SPY-20261113-5", "width_test", "put credit spread 710/705 exp 2026-12-04", "2026-11-13", 0.3392, 466.08, "CREDIT ARM WIDTH TEST: put credit spread 5 wide 710/705 (11/13"),
+    ("W-SPY-20261116-5", "width_test", "put credit spread 710/705 exp 2026-12-04", "2026-11-16", 0.4192, 458.08, "CREDIT ARM WIDTH TEST: put credit spread 5 wide 710/705 (11/16"),
+]
+for tid, a, s, op, cr, ml, pre in open_paper:
+    if any(r["action"] in ("close", "settle") and r["structure"].startswith(pre) for r in rows): continue
+    p, d = last_mark(pre)
+    trades.append(row(trade_id=tid, arm=a, ticker="SPY", side="short premium", structure=s, opened=op, closed="",
+        entry=cr, exit="", max_loss=ml, pnl=p, status="open", exit_reason=f"open, bid/ask mark {d}" if d else "open"))
+
+# real account (fills from Robinhood get_option_orders; account ending 8530)
+real = [
+    ("R-NU-20261105", "NU", "bullish", "12.5 call x2 exp 2026-11-20", "2026-11-05", "2026-11-12", 0.34, 0.27, 68.0, -14.0, "Sold by an agent without approval"),
+    ("R-KKR-20261109", "KKR", "bullish", "105 call exp 2026-11-20", "2026-11-09", "2026-11-11", 0.65, 1.30, 65.0, 65.0, "Sold at 1.30 limit"),
+    ("R-RGTI-20261111", "RGTI", "bearish", "10.5 put exp 2026-11-20", "2026-11-11", "2026-11-12", 0.23, 0.58, 23.0, 35.0, "Sold at 0.58"),
+    ("R-SPY-20261112", "SPY", "bearish", "760/759 put debit spread exp 2026-11-20", "2026-11-12", "2026-11-16", 0.37, 0.81, 37.08, 43.84, "Take profit (user, app)"),
+]
+for tid, tk, sd, s, op, cl, en, ex, ml, p, why in real:
+    trades.append(row(trade_id=tid, arm="real", account="real", ticker=tk, side=sd, structure=s, opened=op, closed=cl,
+        entry=en, exit=ex, max_loss=ml, pnl=p, exit_reason=why))
+def last_real(tk, key):
+    m = [r for r in rows if r["action"] == "real_check" and r["ticker"] == tk and key in r["structure"]]
+    if not m: return None, None
+    x = CONS.search(m[-1]["pnl"]); return (float(x.group(1)) if x else None), m[-1]["date"]
+for tid, tk, sd, s, op, en, ml, key in [
+        ("R-NVDA-20261112", "NVDA", "bullish", "170/172 call debit spread exp 2026-12-18", "2026-11-12", 0.80, 80.0, "170/172"),
+        ("R-SPY-20261201", "SPY", "bullish", "755 call exp 2026-12-04", "2026-12-01", 0.31, 31.02, "755 call")]:
+    p, d = last_real(tk, key)
+    trades.append(row(trade_id=tid, arm="real", account="real", ticker=tk, side=sd, structure=s, opened=op, closed="",
+        entry=en, exit="", max_loss=ml, pnl=p, status="open", exit_reason=f"open, bid/ask mark {d}" if d else "open"))
+
 with open(os.path.join(OUT, "trades.csv"), "w", newline="") as f:
     w = csv.DictWriter(f, fieldnames=list(trades[0].keys())); w.writeheader(); w.writerows(trades)
 
-# ---- daily equity at the conservative (bid/ask) exit
+# ---- daily equity at the conservative (bid/ask) exit (closed paper trades only)
+closed_paper = [t for t in trades if t["status"] == "closed" and t["account"] == "paper"]
 dates = sorted({r["date"] for r in rows})
 cons = re.compile(r"([+-]?\d+(?:\.\d+)?) conservative")
 eq = []
@@ -49,12 +106,12 @@ for d in dates:
         if r["date"] == d and r["action"] == "mark" and arm(r) in ("directional", "credit"):
             m = cons.search(r["pnl"])
             if m: last[(r["ticker"], r["structure"])] = (arm(r), float(m.group(1)))
-    closed_today = {(t["ticker"], t["arm"]) for t in trades if t["closed"] == d}
+    closed_today = {(t["ticker"], t["arm"]) for t in closed_paper if t["closed"] == d}
     open_dir = sum(v for (k, (a, v)) in last.items() if a == "directional")
     open_cr = sum(v for (k, (a, v)) in last.items() if a == "credit" and (k[0], "credit") not in closed_today)
-    real_dir = sum(t["pnl"] for t in trades if t["arm"] == "directional" and t["closed"] <= d)
-    real_cr = sum(t["pnl"] for t in trades if t["arm"] == "credit" and t["closed"] <= d)
-    if not last and not any(t["closed"] == d for t in trades): continue
+    real_dir = sum(t["pnl"] for t in closed_paper if t["arm"] == "directional" and t["closed"] <= d)
+    real_cr = sum(t["pnl"] for t in closed_paper if t["arm"] == "credit" and t["closed"] <= d)
+    if not last and not any(t["closed"] == d for t in closed_paper): continue
     eq.append(OrderedDict(date=d, directional_realized=round(real_dir, 2), directional_open=round(open_dir, 2),
                           credit_realized=round(real_cr, 2), credit_open=round(open_cr, 2),
                           total=round(real_dir + open_dir + real_cr + open_cr, 2)))
@@ -92,9 +149,9 @@ with open(os.path.join(OUT, "gamma.csv"), "w", newline="") as f:
             w.writerow([t, spots[t], r["expiry"], r["type"], r["strike"], r["open_interest"], g, r.get("gex_rh") or ""])
 # ---- real account: closed trades from STATUS.md / real_trades.csv, open NVDA mark from the latest real_check
 real_closed = [
-    ["KKR", "105 call", "2026-11 (date not found)", "2026-11 (date not found)", "closed", "65.00", "not found", "STATUS.md"],
-    ["RGTI", "10.5 put", "2026-11 (date not found)", "2026-11 (date not found)", "closed", "35.00", "not found", "STATUS.md"],
-    ["NU", "12.5 call x2", "2026-11 (date not found)", "2026-11 (date not found)", "closed", "-14.00", "not found", "STATUS.md (sold by the agent without the user's approval)"],
+    ["KKR", "105 call exp 2026-11-20", "2026-11-09", "2026-11-11", "closed", "65.00", "65.00", "Robinhood order history"],
+    ["RGTI", "10.5 put exp 2026-11-20", "2026-11-11", "2026-11-12", "closed", "35.00", "23.00", "Robinhood order history"],
+    ["NU", "12.5 call x2 exp 2026-11-20", "2026-11-05", "2026-11-12", "closed", "-14.00", "68.00", "Robinhood order history (sold by an agent without the user's approval)"],
     ["SPY", "760/759 put debit spread", "2026-11-12", "2026-11-16", "closed", "43.84", "37.08", "paper_trading/real_trades.csv"],
 ]
 nv = [r for r in rows if r["action"] == "real_check" and r["ticker"] == "NVDA"]
