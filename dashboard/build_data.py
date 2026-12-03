@@ -77,6 +77,7 @@ real = [
     ("R-KKR-20261109", "KKR", "bullish", "105 call exp 2026-11-20", "2026-11-09", "2026-11-11", 0.65, 1.30, 65.0, 65.0, "Sold at 1.30 limit"),
     ("R-RGTI-20261111", "RGTI", "bearish", "10.5 put exp 2026-11-20", "2026-11-11", "2026-11-12", 0.23, 0.58, 23.0, 35.0, "Sold at 0.58"),
     ("R-SPY-20261112", "SPY", "bearish", "760/759 put debit spread exp 2026-11-20", "2026-11-12", "2026-11-16", 0.37, 0.81, 37.08, 43.84, "Take profit (user, app)"),
+    ("R-SPY-20261201", "SPY", "bullish", "755 call exp 2026-12-04", "2026-12-01", "2026-12-03", 0.31, 0.03, 31.02, -28.04, "Firm time exit"),
 ]
 for tid, tk, sd, s, op, cl, en, ex, ml, p, why in real:
     trades.append(row(trade_id=tid, arm="real", account="real", ticker=tk, side=sd, structure=s, opened=op, closed=cl,
@@ -87,7 +88,7 @@ def last_real(tk, key):
     x = CONS.search(m[-1]["pnl"]); return (float(x.group(1)) if x else None), m[-1]["date"]
 for tid, tk, sd, s, op, en, ml, key in [
         ("R-NVDA-20261112", "NVDA", "bullish", "170/172 call debit spread exp 2026-12-18", "2026-11-12", 0.80, 80.0, "170/172"),
-        ("R-SPY-20261201", "SPY", "bullish", "755 call exp 2026-12-04", "2026-12-01", 0.31, 31.02, "755 call")]:
+        ]:
     p, d = last_real(tk, key)
     trades.append(row(trade_id=tid, arm="real", account="real", ticker=tk, side=sd, structure=s, opened=op, closed="",
         entry=en, exit="", max_loss=ml, pnl=p, status="open", exit_reason=f"open, bid/ask mark {d}" if d else "open"))
@@ -153,6 +154,7 @@ real_closed = [
     ["RGTI", "10.5 put exp 2026-11-20", "2026-11-11", "2026-11-12", "closed", "35.00", "23.00", "Robinhood order history"],
     ["NU", "12.5 call x2 exp 2026-11-20", "2026-11-05", "2026-11-12", "closed", "-14.00", "68.00", "Robinhood order history (sold by an agent without the user's approval)"],
     ["SPY", "760/759 put debit spread", "2026-11-12", "2026-11-16", "closed", "43.84", "37.08", "paper_trading/real_trades.csv"],
+    ["SPY", "755 call exp 2026-12-04", "2026-12-01", "2026-12-03", "closed", "-28.04", "31.02", "paper_trading/real_trades.csv"],
 ]
 nv = [r for r in rows if r["action"] == "real_check" and r["ticker"] == "NVDA"]
 with open(os.path.join(OUT, "real_trades.csv"), "w", newline="") as f:
@@ -165,7 +167,7 @@ with open(os.path.join(OUT, "real_trades.csv"), "w", newline="") as f:
                     f"{float(m.group(1)):.2f}" if m else "not found", last["max_loss"],
                     f"paper_trading/log.csv real_check {last['date']} ({last['price']})"])
 # open real SPY 755C (bought 2026-12-01), latest real_check
-sp = [r for r in rows if r["action"] == "real_check" and r["ticker"] == "SPY" and "755 call" in r["structure"]]
+sp = []  # SPY 755C closed 2026-12-03, now in real_closed
 if sp:
     last = sp[-1]; m = cons.search(last["pnl"])
     with open(os.path.join(OUT, "real_trades.csv"), "a", newline="") as f:
