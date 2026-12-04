@@ -66,7 +66,13 @@ open_paper = [
     ("W-SPY-20261116-5", "width_test", "put credit spread 710/705 exp 2026-12-04", "2026-11-16", 0.4192, 458.08, "CREDIT ARM WIDTH TEST: put credit spread 5 wide 710/705 (11/16"),
 ]
 for tid, a, s, op, cr, ml, pre in open_paper:
-    if any(r["action"] in ("close", "settle") and r["structure"].startswith(pre) for r in rows): continue
+    st = [r for r in rows if r["action"] in ("close", "settle") and r["structure"].startswith(pre)]
+    if st:
+        x = st[-1]
+        trades.append(row(trade_id=tid, arm=a, ticker="SPY", side="short premium", structure=s, opened=op, closed=x["date"],
+            entry=cr, exit=num(x["price"]), max_loss=ml, pnl=float(x["pnl"]), status="closed",
+            exit_reason="Expiry settlement" + (" (provisional)" if "rovisional" in x["price"] else "")))
+        continue
     p, d = last_mark(pre)
     trades.append(row(trade_id=tid, arm=a, ticker="SPY", side="short premium", structure=s, opened=op, closed="",
         entry=cr, exit="", max_loss=ml, pnl=p, status="open", exit_reason=f"open, bid/ask mark {d}" if d else "open"))
