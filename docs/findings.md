@@ -64,3 +64,11 @@ SPY 2000-2026, one entry per week: 1-wide debit spread, short strike about 2% ou
 - The trend filter helped the bear side a lot (avg return on risk -8% vs -32% unfiltered at IV 0.9), but did not make it positive.
 - Win rates 17-26%: a 2% out-of-the-money spread needs a real move, and the bid/ask (about $0.08 round trip on a $0.30-0.40 debit) eats much of the edge.
 - Limits: modeled prices, not real fills; overlapping signals; no gamma or overseas check in the test.
+
+## 8. Today's real-priced SPY 712/711 put spread, replayed on every Monday since 2000 (2026-12-07) - `backtests/spy_1min/results_fixed_cost_put_spread.md`
+- Question: at today's real conservative price (0.36 debit + $0.08 fees, short strike 1.66% below spot, 9 sessions to expiry), has this spread paid on average? No option model is used. Strikes are scaled to each Monday's 10:07am price and held to expiry.
+- No filter: 1,168 Mondays, 20% win, -$16.27 average per spread. Break-even needs about 36% wins.
+- Trend down (below SMA20 and SMA50): 340 trades, 27% win, -$9.19. The filter helps but stays negative in both 2000-2017 and 2018+.
+- Trend down plus realized vol like today (RV20 20-34%): 92 trades, 33% win, -$3.39, t -0.49. Closest to break-even, still negative.
+- Post-CPI weeks with trend down (2022+): 15 trades, +$3.92, t +0.21. Too few to mean anything.
+- Verdict: no edge. The trend check moves this trade from a clear loser to about break-even at best. Overseas and gamma checks could not be tested (no history in this data). The study holds to expiry, which differs from the real exit rule.

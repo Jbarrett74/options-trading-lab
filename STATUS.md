@@ -1,8 +1,14 @@
 # Status and handoff
 
-## 2026-12-04 final paper-test review (latest)
+## 2026-12-07 daily research run (latest)
+- 10:09am ET: no real trade. SPY and QQQ trend down (below SMA20 and SMA50), IWM borderline. Overseas mostly up (Europe and China up, Japan -1.1%), so trend and overseas disagree. Gamma not run. FOMC 12/9, CPI 12/10 and a 12/11 funding deadline fall before any 7+ day expiry.
+- NVDA 170/172: mid 0.035, bid/ask exit 0.01, about -$79 at bid/ask (NVDA 130.25). Open real risk $80 of $160.
+- Paper shadow of the rule: SPY 712/711 put spread exp 12/18 at 0.36 (rule_shadow arm in log.csv). Backtest of this exact trade: no edge (docs/findings.md section 8).
+- 12/4 settlement corrected to SPY's official close 728.08 (was the 728.14 last trade): 732/727 width test now -$348.08, width total -$546.32.
+
+## 2026-12-04 final paper-test review
 - Paper test ended 12/4. Review: paper_trading/review_2026-12-04.md. Verdict: nothing justifies real money; sample too small.
-- Paper totals at conservative fills: directional +$90.64 (9 trades, 7-2); credit -$92.24 (2 trades); width test -$540.32 (4 trades, excluded).
+- Paper totals at conservative fills: directional +$90.64 (9 trades, 7-2); credit -$92.24 (2 trades); width test -$546.32 (4 trades, excluded).
 - Real account ending 8530: closed trades +$101.80 (KKR +65, RGTI +35, NU -14, SPY put spread +43.84, SPY 755C -28.04). Open: NVDA 170/172 exp 12/18, about -$71 at mid on 12/4 (NVDA 137.62). Reminder 12/17 11:47am ET.
 - Real cap is $160 total, $45 per trade. Real-money rules from the user 12/3: paper_trading/real_rules.md.
 - Account is limited margin, options Level 3 (checked 12/3); agent 2-leg orders may now work. The note below about multi-leg rejection is out of date.

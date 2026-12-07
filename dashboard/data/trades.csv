@@ -12,7 +12,7 @@ C-XLE-20261113,credit,XLE,short premium,bear call spread 70/71 exp 2026-12-04,20
 S-SPY-20261118,sandbox,SPY,bearish,"bear put debit spread 727/726 exp 2026-11-24 (user proposal, paper)",2026-11-18,2026-11-23,0.4408,0.4192,44.08,-2.16,-0.049,Time exit,closed,paper
 C-SPY-20261112,credit,SPY,short premium,put credit spread 732/731 exp 2026-12-04,2026-11-12,2026-12-04,0.0492,1.0,95.08,-95.08,-1.0,Expiry settlement,closed,paper
 W-SPY-20261112-3,width_test,SPY,short premium,put credit spread 732/729 exp 2026-12-04,2026-11-12,2026-12-04,0.2592,3.0,274.08,-274.08,-1.0,Expiry settlement,closed,paper
-W-SPY-20261112-5,width_test,SPY,short premium,put credit spread 732/727 exp 2026-12-04,2026-11-12,2026-12-04,0.4392,3.86,456.08,-342.08,-0.75,Expiry settlement,closed,paper
+W-SPY-20261112-5,width_test,SPY,short premium,put credit spread 732/727 exp 2026-12-04,2026-11-12,2026-12-04,0.4392,3.92,456.08,-348.08,-0.7632,Expiry settlement,closed,paper
 W-SPY-20261113-5,width_test,SPY,short premium,put credit spread 710/705 exp 2026-12-04,2026-11-13,2026-12-04,0.3392,0.0,466.08,33.92,0.0728,Expiry settlement,closed,paper
 W-SPY-20261116-5,width_test,SPY,short premium,put credit spread 710/705 exp 2026-12-04,2026-11-16,2026-12-04,0.4192,0.0,458.08,41.92,0.0915,Expiry settlement,closed,paper
 R-NU-20261105,real,NU,bullish,12.5 call x2 exp 2026-11-20,2026-11-05,2026-11-12,0.34,0.27,68.0,-14.0,-0.2059,Sold by an agent without approval,closed,real
@@ -20,4 +20,4 @@ R-KKR-20261109,real,KKR,bullish,105 call exp 2026-11-20,2026-11-09,2026-11-11,0.
 R-RGTI-20261111,real,RGTI,bearish,10.5 put exp 2026-11-20,2026-11-11,2026-11-12,0.23,0.58,23.0,35.0,1.5217,Sold at 0.58,closed,real
 R-SPY-20261112,real,SPY,bearish,760/759 put debit spread exp 2026-11-20,2026-11-12,2026-11-16,0.37,0.81,37.08,43.84,1.1823,"Take profit (user, app)",closed,real
 R-SPY-20261201,real,SPY,bullish,755 call exp 2026-12-04,2026-12-01,2026-12-03,0.31,0.03,31.02,-28.04,-0.9039,Firm time exit,closed,real
-R-NVDA-20261112,real,NVDA,bullish,170/172 call debit spread exp 2026-12-18,2026-11-12,,0.8,,80.0,-78.0,-0.975,"open, bid/ask mark 2026-12-07",open,real
+R-NVDA-20261112,real,NVDA,bullish,170/172 call debit spread exp 2026-12-18,2026-11-12,,0.8,,80.0,-79.0,-0.9875,"open, bid/ask mark 2026-12-07",open,real

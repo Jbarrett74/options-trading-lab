@@ -9,6 +9,7 @@ rows = list(csv.DictReader(open(os.path.join(ROOT, "paper_trading/log.csv"))))
 def arm(r):
     s = r["structure"]
     if "SANDBOX" in s: return "sandbox"
+    if "RULE SHADOW" in s: return "rule_shadow"
     if "WIDTH" in s: return "width_test"
     if "CREDIT" in s or "credit" in s.lower() and "debit" not in s.lower(): return "credit"
     return "directional"
