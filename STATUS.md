@@ -6,7 +6,7 @@
 - Real account ending 8530: closed trades +$101.80 (KKR +65, RGTI +35, NU -14, SPY put spread +43.84, SPY 755C -28.04). Open: NVDA 170/172 exp 12/18, about -$71 at mid on 12/4 (NVDA 137.62). Reminder 12/17 11:47am ET.
 - Real cap is $160 total, $45 per trade. Real-money rules from the user 12/3: paper_trading/real_rules.md.
 - Account is limited margin, options Level 3 (checked 12/3); agent 2-leg orders may now work. The note below about multi-leg rejection is out of date.
-- Scheduled paper runs: the morning, close and premarket triggers are still on. They do nothing after 12/4 by their own prompts. Deleting them needs the user's yes.
+- Scheduled paper runs (morning, close mark, premarket briefing) deleted 2026-12-07 at the user's request. Still scheduled: NVDA 170/172 expiry alert 12/17 11:47am ET.
 
 ## Earlier status (2026-11-12, about 11:00am ET)
 
