@@ -219,6 +219,12 @@ details.od-details dd { margin: 0; color: var(--color-fg-muted); }
         </div>
       </div>
     </div>
+    <div class="od-card" id="real-equity-card">
+      <h3>Real account P&amp;L over time</h3>
+      <div class="od-legend"><span><i style="background: var(--color-fg)"></i>Realized + open at bid/ask</span><span><i data-draw="rsw0"></i>Realized only</span></div>
+      <div class="od-chart" data-draw="real_equity" data-source="real_equity"></div>
+      <p class="od-note">Realized P&amp;L counts on each trade's close date. Open positions count at the last recorded bid/ask mark of the day. Before 11/18 no open position was marked, so those days show realized P&amp;L only.</p>
+    </div>
   </section>
 
   <section class="od-sec" id="research">
@@ -429,6 +435,17 @@ dash.draw('equity', (el) => {
     { name: 'Directional', color: dash.colors[0], pts: P((r) => +r.directional_realized + +r.directional_open) },
     { name: 'Credit', color: dash.colors[1], pts: P((r) => +r.credit_realized + +r.credit_open) }
   ], { yFmt: (v, exact) => exact ? usd(v) : (v < 0 ? '−$' : '$') + d3.format(',.0f')(Math.abs(v)), title: 'Cumulative paper P&L by arm, daily' });
+});
+
+dash.draw('rsw0', (el) => { el.style.background = dash.colors[0]; });
+dash.draw('real_equity', (el) => {
+  const s = dash.data('real_equity');
+  if (s.status !== 'ok' || !s.data.length) { el.textContent = s.status === 'error' ? 'The real equity file failed to load.' : '—'; return; }
+  const P = (k) => s.data.map((r) => ({ x: d3.utcParse('%Y-%m-%d')(r.date), y: k(r) }));
+  lineChart(el, [
+    { name: 'Realized + open', color: 'var(--color-fg)', width: 2.25, pts: P((r) => +r.total) },
+    { name: 'Realized', color: dash.colors[0], pts: P((r) => +r.realized) }
+  ], { yFmt: (v, exact) => exact ? usd(v) : (v < 0 ? '−$' : '$') + d3.format(',.0f')(Math.abs(v)), title: 'Real account cumulative P&L, daily' });
 });
 
 dash.draw('width_legend', (el) => {

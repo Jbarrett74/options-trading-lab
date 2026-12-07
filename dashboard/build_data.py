@@ -196,4 +196,34 @@ if sp:
         csv.writer(f).writerow(["SPY", "755 call exp 2026-12-04", "2026-12-01", "", "open",
             f"{float(m.group(1)):.2f}" if m else "not found", last["max_loss"],
             f"paper_trading/log.csv real_check {last['date']} ({last['legs']})"])
+# ---- real account equity: realized P&L by close date plus open positions at their last bid/ask mark of the day
+# (positions, dates and realized P&L from real_closed above and Robinhood order history; marks from real_check rows)
+real_pos = [  # name, opened, closed, realized pnl, structure key in real_check rows (None = never marked)
+    ("NU 12.5C x2", "2026-11-05", "2026-11-12", -14.00, None),
+    ("KKR 105C", "2026-11-09", "2026-11-11", 65.00, None),
+    ("RGTI 10.5P", "2026-11-11", "2026-11-12", 35.00, None),
+    ("SPY 760/759P", "2026-11-12", "2026-11-16", 43.84, None),
+    ("NVDA 170/172C", "2026-11-12", None, None, "REAL: NVDA 170/172"),
+    ("SPY 755C", "2026-12-01", "2026-12-03", -28.04, "REAL: SPY 755 call"),
+]
+rmarks = {}
+for r in rows:
+    if r["action"] != "real_check": continue
+    m = cons.search(r["pnl"])
+    if not m: continue
+    for nm, *_ , key in real_pos:
+        if key and r["structure"].startswith(key): rmarks[(nm, r["date"])] = float(m.group(1))  # last row of the day wins
+rdates = sorted({d for p in real_pos for d in p[1:3] if d} | {d for (_, d) in rmarks})
+req = []
+for d in rdates:
+    realized = sum(p[3] for p in real_pos if p[2] and p[2] <= d)
+    held = [p for p in real_pos if p[1] <= d and (p[2] is None or p[2] > d)]
+    marked = [rmarks[(p[0], d)] for p in held if (p[0], d) in rmarks]
+    unmarked = [p[0] for p in held if (p[0], d) not in rmarks]
+    req.append(OrderedDict(date=d, realized=round(realized, 2), open_marked=round(sum(marked), 2),
+                           total=round(realized + sum(marked), 2), unmarked_open="; ".join(unmarked)))
+with open(os.path.join(OUT, "real_equity.csv"), "w", newline="") as f:
+    w = csv.DictWriter(f, fieldnames=list(req[0].keys())); w.writeheader(); w.writerows(req)
+
 print(len(trades), "trades;", len(eq), "equity days;", len(wt), "width points")
+print(len(req), "real equity days")
