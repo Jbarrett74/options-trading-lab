@@ -5,3 +5,5 @@ order,strategy,tested,data,result,verdict
 4,20-ETF credit spread scan,2026-11-12,60 picks at IV 1.0/1.2/1.4,"3 passed every IV setting (EEM, XLU puts; XLE call); all 3 failed at live bid/ask on 2026-11-12",Failed live
 5,VRP put spread (study size),2026-11-23,"SPY + VIX 1993-2026, 120 out-of-sample months","Positive at all 4 IV settings but a random-direction spread made about the same; max loss $1,715-2,308 per spread",Not tradable
 6,VRP put spread ($45 size),2026-11-23,Same,"1 of 4 IV settings positive; only 32-47 of 120 months tradable after costs",Failed
+7,Trend-filtered 1-wide debit spreads (real-money rule shape),2026-12-07,"SPY 1-minute 2000-2026, weekly entries; modeled prices at IV 0.9/1.1/1.3 x RV20","Lost on average at every IV setting; trend filter cut bear losses (-8% vs -32% return on risk at IV 0.9); win rates 17-26%",Failed
+8,"Today's SPY 712/711 put spread at its real 0.36 price, every Monday since 2000",2026-12-07,"SPY 1-minute 2000-2026, 1,168 Mondays; no option model; held to expiry","No filter -$16.27 per spread; trend down -$9.19 (340); trend down + similar vol -$3.39 (92, t -0.49); post-CPI + trend down +$3.92 (15, too few)",No edge

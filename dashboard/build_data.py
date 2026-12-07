@@ -78,6 +78,21 @@ for tid, a, s, op, cr, ml, pre in open_paper:
     trades.append(row(trade_id=tid, arm=a, ticker="SPY", side="short premium", structure=s, opened=op, closed="",
         entry=cr, exit="", max_loss=ml, pnl=p, status="open", exit_reason=f"open, bid/ask mark {d}" if d else "open"))
 
+# paper shadow of the real-money rule (logged by the daily research run; open until a close/settle row exists)
+for o in [r for r in rows if r["action"] == "open" and "RULE SHADOW" in r["structure"]]:
+    exp = o["structure"].split(" exp ")[-1]
+    if any(r["action"] in ("close", "settle") and "RULE SHADOW" in r["structure"] and r["ticker"] == o["ticker"]
+           and r["structure"].split(" exp ")[-1] == exp and r["date"] >= o["date"] for r in rows):
+        continue  # closed shadows come through the closed-trade loop
+    mk = [r for r in rows if r["action"] == "mark" and r["structure"] == o["structure"]]
+    p = d = None
+    if mk:
+        x = CONS.search(mk[-1]["pnl"]); p = float(x.group(1)) if x else None; d = mk[-1]["date"]
+    trades.append(row(trade_id=f"SH-{o['ticker']}-{o['date'].replace('-','')}", arm="rule_shadow", ticker=o["ticker"],
+        side="bearish" if "put" in o["structure"] else "bullish", structure=o["structure"].replace("RULE SHADOW: ", ""),
+        opened=o["date"], closed="", entry=round(num(o["price"]) + 0.0008, 4), exit="", max_loss=float(o["max_loss"]),
+        pnl=p, status="open", exit_reason=f"open, bid/ask mark {d}" if d else "open (paper shadow)"))
+
 # real account (fills from Robinhood get_option_orders; account ending 8530)
 real = [
     ("R-NU-20261105", "NU", "bullish", "12.5 call x2 exp 2026-11-20", "2026-11-05", "2026-11-12", 0.34, 0.27, 68.0, -14.0, "Sold by an agent without approval"),
