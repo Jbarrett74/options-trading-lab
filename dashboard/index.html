@@ -133,7 +133,7 @@ details.od-details dd { margin: 0; color: var(--color-fg-muted); }
 
   <section class="od-sec" id="gamma">
     <h2>Dealer gamma exposure</h2>
-    <p class="od-sub">Gamma exposure per 1% move by strike, from open interest and option-implied volatility. Calls are counted as dealer-long and puts as dealer-short, a convention the data cannot confirm. Robinhood's premarket greeks were stale on this run, so the ALT method backs volatility out of the prior close's option prices.</p>
+    <p class="od-sub">Gamma exposure per 1% move by strike, from open interest and option-implied volatility. Calls are counted as dealer-long and puts as dealer-short, a convention the data cannot confirm. This run uses Robinhood's greeks after the 12/7 close. Open interest is from the prior session. ALT equals Robinhood except two SPY 12/8 puts (732, 734) where Robinhood gamma was missing and Black-Scholes gamma from the mid price fills in.</p>
     <div class="od-card" id="gamma-card">
       <div class="od-controls">
         <div class="od-seg" role="group" aria-label="Ticker">
@@ -143,8 +143,8 @@ details.od-details dd { margin: 0; color: var(--color-fg-muted); }
         </div>
         <select class="dash-select" id="gx-exp" aria-label="Expiry">
           <option value="all">All expiries</option>
-          <option value="2026-11-24">2026-11-24</option>
-          <option value="2026-11-25">2026-11-25</option>
+          <option value="2026-12-08">2026-12-08</option>
+          <option value="2026-12-09">2026-12-09</option>
         </select>
         <span class="od-meta">Run: <span data-draw="g_run" data-source="gamma_levels" data-field="run" data-row="0">—</span></span>
       </div>
@@ -158,7 +158,7 @@ details.od-details dd { margin: 0; color: var(--color-fg-muted); }
       </dl>
       <div class="od-legend"><span><i data-draw="gsw0"></i>Call GEX</span><span><i data-draw="gsw1"></i>Put GEX</span><span><i style="background: var(--color-fg)"></i>Net by strike</span><span><i style="background: var(--cds-chart-reference)"></i>Spot</span><span><i style="background: var(--color-warn)"></i>Flip</span></div>
       <div class="od-chart" data-draw="gamma_chart" data-source="gamma gamma_levels" style="min-height: 320px"></div>
-      <p class="od-note">Net GEX sums all sampled strikes for the selected expiries. Summary figures above use all expiries in the run. The flip comes from a Black-Scholes spot sweep in the run's notes; IWM had none between 249 and 275.</p>
+      <p class="od-note">Net GEX sums all sampled strikes for the selected expiries. Summary figures above use all expiries in the run. The flip comes from a Black-Scholes spot sweep across the sampled strikes. None of the three tickers crossed zero in that range (SPY 708 to 734, QQQ 632 to 656, IWM 266 to 276). Only strikes near spot were sampled, so these totals are not the whole chain.</p>
     </div>
   </section>
 

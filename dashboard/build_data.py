@@ -162,11 +162,11 @@ with open(os.path.join(OUT, "width_test.csv"), "w", newline="") as f:
     for (d, l), v in wt.items(): w.writerow([d, l, v])
 
 # ---- gamma map (latest ALT run)
-spots = {"SPY": 706.32, "QQQ": 628.00, "IWM": 262.39}  # premarket spot used by the 2026-11-23 run
+spots = {"SPY": 721.10, "QQQ": 644.08, "IWM": 271.47}  # 2026-12-07 closing spot used by the 2026-12-07 run
 with open(os.path.join(OUT, "gamma.csv"), "w", newline="") as f:
     w = csv.writer(f); w.writerow(["ticker", "spot", "expiry", "type", "strike", "open_interest", "gex_alt", "gex_rh"])
     for t in spots:
-        for r in csv.DictReader(open(os.path.join(ROOT, f"paper_trading/gex/gex_{t}_2026-11-23.csv"))):
+        for r in csv.DictReader(open(os.path.join(ROOT, f"paper_trading/gex/gex_{t}_2026-12-07.csv"))):
             g = r.get("gex_alt") or ""
             if g == "": continue
             w.writerow([t, spots[t], r["expiry"], r["type"], r["strike"], r["open_interest"], g, r.get("gex_rh") or ""])
