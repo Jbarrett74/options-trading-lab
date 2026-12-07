@@ -57,3 +57,10 @@ Source: sam-bateman/vrp-harvesting-study (no license; rules re-implemented from 
 - (B) sized to $45 max loss: fails (1 of 4 settings positive); only 32-47 of 120 months tradable after costs.
 - One-month calibration (2026-10) vs real prints: the study's VIX pricing overstated the credit by 27-38%.
 - Conclusion: no edge at a $45 risk cap. The positive result at full size depends on the IV-over-realized assumption.
+
+## 7. Trend-filtered 1-wide debit spreads, the user's real-money rule shape (2026-12-07) - `backtests/spy_1min/results_trend_spread.md`
+SPY 2000-2026, one entry per week: 1-wide debit spread, short strike about 2% out of the money, about 11 days to expiry, held to the day before expiry. Bear version only when SPY is below both its 20- and 50-day averages, bull version only above both. Black-Scholes pricing at IV = 0.9 / 1.1 / 1.3 x 20-day realized vol, $0.02 half-spread per leg each way, plus fees.
+- Every version lost money on average under every IV setting.
+- The trend filter helped the bear side a lot (avg return on risk -8% vs -32% unfiltered at IV 0.9), but did not make it positive.
+- Win rates 17-26%: a 2% out-of-the-money spread needs a real move, and the bid/ask (about $0.08 round trip on a $0.30-0.40 debit) eats much of the edge.
+- Limits: modeled prices, not real fills; overlapping signals; no gamma or overseas check in the test.
