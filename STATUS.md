@@ -1,6 +1,7 @@
 # Status and handoff
 
 ## 2026-12-08 daily research run (latest)
+- 12:14pm ET: at the user's explicit request ("see if it rises to .05 or .04 then execute the sell of my NVDA"), placed a GTC limit order to close NVDA 170/172 at 0.04 credit, order id 6b183ae8, state confirmed, not filled at placement. Record the fill in real_trades.csv when it fills.
 - 10:08am ET: no real trade. Event check fails (FOMC 12/9, CPI 12/10 before every 7+ day expiry). Trend down on SPY, QQQ, IWM (below SMA20 and SMA50). Overseas borderline (Europe about -0.45%, Asia within 0.2%). Gamma not rerun; the 12/7 close map had net GEX negative on all three, no flip in the sampled strikes.
 - NVDA 170/172: mid 0.04, bid/ask exit 0.01, about -$79 at bid/ask (NVDA 131.30). Open real risk $80 of $160. No working orders.
 - Rule shadow SPY 712/711 put exp 12/18 (opened 12/7 at 0.36): -$18.16 at bid/ask. Same candidate today cost 0.37; not opened twice.
