@@ -1,6 +1,12 @@
 # Status and handoff
 
-## 2026-12-07 daily research run (latest)
+## 2026-12-08 daily research run (latest)
+- 10:08am ET: no real trade. Event check fails (FOMC 12/9, CPI 12/10 before every 7+ day expiry). Trend down on SPY, QQQ, IWM (below SMA20 and SMA50). Overseas borderline (Europe about -0.45%, Asia within 0.2%). Gamma not rerun; the 12/7 close map had net GEX negative on all three, no flip in the sampled strikes.
+- NVDA 170/172: mid 0.04, bid/ask exit 0.01, about -$79 at bid/ask (NVDA 131.30). Open real risk $80 of $160. No working orders.
+- Rule shadow SPY 712/711 put exp 12/18 (opened 12/7 at 0.36): -$18.16 at bid/ask. Same candidate today cost 0.37; not opened twice.
+- Backtest: FOMC/CPI inside the window raises the hit rate but no cell is positive. No edge (docs/findings.md section 9).
+
+## 2026-12-07 daily research run
 - 10:09am ET: no real trade. SPY and QQQ trend down (below SMA20 and SMA50), IWM borderline. Overseas mostly up (Europe and China up, Japan -1.1%), so trend and overseas disagree. Gamma not run. FOMC 12/9, CPI 12/10 and a 12/11 funding deadline fall before any 7+ day expiry.
 - NVDA 170/172: mid 0.035, bid/ask exit 0.01, about -$79 at bid/ask (NVDA 130.25). Open real risk $80 of $160.
 - Paper shadow of the rule: SPY 712/711 put spread exp 12/18 at 0.36 (rule_shadow arm in log.csv). Backtest of this exact trade: no edge (docs/findings.md section 8).

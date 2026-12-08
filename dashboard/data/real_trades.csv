@@ -4,4 +4,4 @@ RGTI,10.5 put exp 2026-11-20,2026-11-11,2026-11-12,closed,35.00,23.00,Robinhood 
 NU,12.5 call x2 exp 2026-11-20,2026-11-05,2026-11-12,closed,-14.00,68.00,Robinhood order history (sold by an agent without the user's approval)
 SPY,760/759 put debit spread,2026-11-12,2026-11-16,closed,43.84,37.08,paper_trading/real_trades.csv
 SPY,755 call exp 2026-12-04,2026-12-01,2026-12-03,closed,-28.04,31.02,paper_trading/real_trades.csv
-NVDA,170/172 call debit spread exp 2026-12-18,2026-11-12,,open,-79.00,80,paper_trading/log.csv real_check 2026-12-07 (mid 0.035; conservative exit 0.01)
+NVDA,170/172 call debit spread exp 2026-12-18,2026-11-12,,open,-79.00,80,paper_trading/log.csv real_check 2026-12-08 (mid 0.04; conservative exit 0.01)

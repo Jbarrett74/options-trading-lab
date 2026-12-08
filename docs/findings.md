@@ -72,3 +72,11 @@ SPY 2000-2026, one entry per week: 1-wide debit spread, short strike about 2% ou
 - Trend down plus realized vol like today (RV20 20-34%): 92 trades, 33% win, -$3.39, t -0.49. Closest to break-even, still negative.
 - Post-CPI weeks with trend down (2022+): 15 trades, +$3.92, t +0.21. Too few to mean anything.
 - Verdict: no edge. The trend check moves this trade from a clear loser to about break-even at best. Overseas and gamma checks could not be tested (no history in this data). The study holds to expiry, which differs from the real exit rule.
+
+## 9. FOMC or CPI inside the holding window, same put spread shape (2026-12-08) - `backtests/spy_1min/results_event_window_put_spread.md`
+- Question: the real rule blocks trades with an event before expiry, and every 7+ day expiry this week holds FOMC (12/9) and CPI (12/10). Do event windows pay the 1-wide put spread 1.5% out of the money differently from quiet windows?
+- Daily 10:07am entries, 8-session hold, debit fixed at today's 0.37 + $0.08 fees, strikes scaled to spot. Data 2022-01-12 to 2026-03-27 (event calendar starts 2022; the 1-minute file ends March 2026).
+- No event in window: 480 entries, 21% win, -$15.96. FOMC in window: 272, 23%, -$14.27. Both FOMC and CPI: 89, 26%, -$11.40.
+- Trend down and no event: 124, 17%, -$20.14. Trend down with both events: 19 entries, 37%, -$0.24, t -0.01.
+- Event windows move SPY more (average absolute 8-session move 2.96% with both events vs 1.94% with none), so a cheap out-of-the-money spread finishes in the money more often. But the debit is fixed at today's price, and real puts cost more before events, so the event rows are an upper bound.
+- Verdict: no edge. Events raise the hit rate but no cell is positive, and the best one has 19 overlapping entries. This does not argue for dropping the event rule.
