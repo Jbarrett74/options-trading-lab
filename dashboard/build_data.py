@@ -100,6 +100,7 @@ real = [
     ("R-RGTI-20261111", "RGTI", "bearish", "10.5 put exp 2026-11-20", "2026-11-11", "2026-11-12", 0.23, 0.58, 23.0, 35.0, "Sold at 0.58"),
     ("R-SPY-20261112", "SPY", "bearish", "760/759 put debit spread exp 2026-11-20", "2026-11-12", "2026-11-16", 0.37, 0.81, 37.08, 43.84, "Take profit (user, app)"),
     ("R-SPY-20261201", "SPY", "bullish", "755 call exp 2026-12-04", "2026-12-01", "2026-12-03", 0.31, 0.03, 31.02, -28.04, "Firm time exit"),
+    ("R-NVDA-20261112", "NVDA", "bullish", "170/172 call debit spread exp 2026-12-18", "2026-11-12", "2026-12-08", 0.80, 0.04, 80.0, -76.04, "Sold at 0.04 limit (user, 12/8)"),
 ]
 for tid, tk, sd, s, op, cl, en, ex, ml, p, why in real:
     trades.append(row(trade_id=tid, arm="real", account="real", ticker=tk, side=sd, structure=s, opened=op, closed=cl,
@@ -108,8 +109,7 @@ def last_real(tk, key):
     m = [r for r in rows if r["action"] == "real_check" and r["ticker"] == tk and key in r["structure"]]
     if not m: return None, None
     x = CONS.search(m[-1]["pnl"]); return (float(x.group(1)) if x else None), m[-1]["date"]
-for tid, tk, sd, s, op, en, ml, key in [
-        ("R-NVDA-20261112", "NVDA", "bullish", "170/172 call debit spread exp 2026-12-18", "2026-11-12", 0.80, 80.0, "170/172"),
+for tid, tk, sd, s, op, en, ml, key in [  # open real positions (none since NVDA closed 2026-12-08)
         ]:
     p, d = last_real(tk, key)
     trades.append(row(trade_id=tid, arm="real", account="real", ticker=tk, side=sd, structure=s, opened=op, closed="",
@@ -177,8 +177,9 @@ real_closed = [
     ["NU", "12.5 call x2 exp 2026-11-20", "2026-11-05", "2026-11-12", "closed", "-14.00", "68.00", "Robinhood order history (sold by an agent without the user's approval)"],
     ["SPY", "760/759 put debit spread", "2026-11-12", "2026-11-16", "closed", "43.84", "37.08", "paper_trading/real_trades.csv"],
     ["SPY", "755 call exp 2026-12-04", "2026-12-01", "2026-12-03", "closed", "-28.04", "31.02", "paper_trading/real_trades.csv"],
+    ["NVDA", "170/172 call debit spread exp 2026-12-18", "2026-11-12", "2026-12-08", "closed", "-76.04", "80.00", "paper_trading/real_trades.csv (order 6b183ae8)"],
 ]
-nv = [r for r in rows if r["action"] == "real_check" and r["ticker"] == "NVDA"]
+nv = []  # NVDA 170/172 closed 2026-12-08, now in real_closed
 with open(os.path.join(OUT, "real_trades.csv"), "w", newline="") as f:
     w = csv.writer(f); w.writerow(["symbol", "structure", "opened", "closed", "status", "pnl", "max_loss", "source"])
     w.writerows(real_closed)
@@ -203,7 +204,7 @@ real_pos = [  # name, opened, closed, realized pnl, structure key in real_check 
     ("KKR 105C", "2026-11-09", "2026-11-11", 65.00, None),
     ("RGTI 10.5P", "2026-11-11", "2026-11-12", 35.00, None),
     ("SPY 760/759P", "2026-11-12", "2026-11-16", 43.84, None),
-    ("NVDA 170/172C", "2026-11-12", None, None, "REAL: NVDA 170/172"),
+    ("NVDA 170/172C", "2026-11-12", "2026-12-08", -76.04, "REAL: NVDA 170/172"),
     ("SPY 755C", "2026-12-01", "2026-12-03", -28.04, "REAL: SPY 755 call"),
 ]
 rmarks = {}

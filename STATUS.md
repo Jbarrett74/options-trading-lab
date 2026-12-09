@@ -1,6 +1,12 @@
 # Status and handoff
 
-## 2026-12-08 daily research run (latest)
+## 2026-12-09 (latest)
+- NVDA 170/172 CLOSED 12/8 12:43pm ET at 0.04 credit (sell 170C 0.32 / buy 172C 0.28, order 6b183ae8, placed at the user's request). Realized -$76.04. No open real positions. Open real risk $0 of $160.
+- Real account realized total: +$25.76 (KKR +65, RGTI +35, NU -14, SPY 760/759P +43.84, SPY 755C -28.04, NVDA -76.04).
+- KILL SWITCH TRIPPED for the week of 12/7: weekly realized loss $76.04 > $60. No new real trades until Mon 12/14 unless the user explicitly overrides. Two losses in a row; a third would also trip it.
+- User 12/9: accepts the 12/11 funding deadline before a 12/18 expiry; wants bearish and bullish candidates both. See paper_trading/real_rules.md.
+
+## 2026-12-08 daily research run
 - 12:14pm ET: at the user's explicit request ("see if it rises to .05 or .04 then execute the sell of my NVDA"), placed a GTC limit order to close NVDA 170/172 at 0.04 credit, order id 6b183ae8, state confirmed, not filled at placement. Record the fill in real_trades.csv when it fills.
 - 10:08am ET: no real trade. Event check fails (FOMC 12/9, CPI 12/10 before every 7+ day expiry). Trend down on SPY, QQQ, IWM (below SMA20 and SMA50). Overseas borderline (Europe about -0.45%, Asia within 0.2%). Gamma not rerun; the 12/7 close map had net GEX negative on all three, no flip in the sampled strikes.
 - NVDA 170/172: mid 0.04, bid/ask exit 0.01, about -$79 at bid/ask (NVDA 131.30). Open real risk $80 of $160. No working orders.

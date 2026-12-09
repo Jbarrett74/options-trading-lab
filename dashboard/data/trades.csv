@@ -21,4 +21,4 @@ R-KKR-20261109,real,KKR,bullish,105 call exp 2026-11-20,2026-11-09,2026-11-11,0.
 R-RGTI-20261111,real,RGTI,bearish,10.5 put exp 2026-11-20,2026-11-11,2026-11-12,0.23,0.58,23.0,35.0,1.5217,Sold at 0.58,closed,real
 R-SPY-20261112,real,SPY,bearish,760/759 put debit spread exp 2026-11-20,2026-11-12,2026-11-16,0.37,0.81,37.08,43.84,1.1823,"Take profit (user, app)",closed,real
 R-SPY-20261201,real,SPY,bullish,755 call exp 2026-12-04,2026-12-01,2026-12-03,0.31,0.03,31.02,-28.04,-0.9039,Firm time exit,closed,real
-R-NVDA-20261112,real,NVDA,bullish,170/172 call debit spread exp 2026-12-18,2026-11-12,,0.8,,80.0,-79.0,-0.9875,"open, bid/ask mark 2026-12-08",open,real
+R-NVDA-20261112,real,NVDA,bullish,170/172 call debit spread exp 2026-12-18,2026-11-12,2026-12-08,0.8,0.04,80.0,-76.04,-0.9505,"Sold at 0.04 limit (user, 12/8)",closed,real
