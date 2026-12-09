@@ -80,3 +80,12 @@ SPY 2000-2026, one entry per week: 1-wide debit spread, short strike about 2% ou
 - Trend down and no event: 124, 17%, -$20.14. Trend down with both events: 19 entries, 37%, -$0.24, t -0.01.
 - Event windows move SPY more (average absolute 8-session move 2.96% with both events vs 1.94% with none), so a cheap out-of-the-money spread finishes in the money more often. But the debit is fixed at today's price, and real puts cost more before events, so the event rows are an upper bound.
 - Verdict: no edge. Events raise the hit rate but no cell is positive, and the best one has 19 overlapping entries. This does not argue for dropping the event rule.
+
+## 10. Bullish mirror: SPY 1-wide call spread 1.55% out of the money at a fixed 0.40 (2026-12-09) - `backtests/spy_1min/results_call_spread_mirror.md`
+- Question: the user now wants bullish candidates too. Has today's paper call spread (738/739 exp 12/18, 0.40 + $0.08 fees, 7 sessions) paid on average? Daily 10:07am entries 2000 to March 2026, strikes scaled to spot, held to expiry.
+- No filter: 6,510 entries, 26% win, -$14.13. Break-even needs about 40% wins.
+- Trend up (above SMA20 and SMA50), the filter the rule would use for a bullish trade: 3,626 entries, 19% win, -$21.10. The worst row.
+- Trend down: 1,774 entries, 37% win, -$3.36. 2018+ only: +$2.71, t +0.46. Not significant.
+- Like today (below both averages, within 1% of SMA20): 341 entries, 31% win, -$9.76.
+- Why the trend-up row is worst: calm uptrends have low volatility, so a 1.55% rise in 7 sessions is rare. The fixed 0.40 debit also overstates the real cost in calm markets, so that row is too harsh by an unknown amount.
+- Verdict: no edge. The trend-up check does not help the bullish side at this price and may hurt it.

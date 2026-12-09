@@ -25,7 +25,8 @@ for c in [r for r in rows if r["action"] == "close"]:
     a = arm(c)
     if a == "sandbox": continue
     cands = [o for o in opens if o["ticker"] == c["ticker"] and arm(o) == a and o["date"] <= c["date"]
-             and o["structure"].split(" exp ")[-1] == c["structure"].split(" exp ")[-1]]
+             and o["structure"].split(" exp ")[-1] == c["structure"].split(" exp ")[-1]
+             and (a != "rule_shadow" or o["structure"] == c["structure"])]  # two shadows can share an expiry
     o = cands[-1] if cands else None
     entry = num(o["price"]) if o else None
     if o and a == "directional": entry = round(entry + 0.0008, 4)
@@ -81,8 +82,8 @@ for tid, a, s, op, cr, ml, pre in open_paper:
 # paper shadow of the real-money rule (logged by the daily research run; open until a close/settle row exists)
 for o in [r for r in rows if r["action"] == "open" and "RULE SHADOW" in r["structure"]]:
     exp = o["structure"].split(" exp ")[-1]
-    if any(r["action"] in ("close", "settle") and "RULE SHADOW" in r["structure"] and r["ticker"] == o["ticker"]
-           and r["structure"].split(" exp ")[-1] == exp and r["date"] >= o["date"] for r in rows):
+    if any(r["action"] in ("close", "settle") and r["structure"] == o["structure"] and r["ticker"] == o["ticker"]
+           and r["date"] >= o["date"] for r in rows):
         continue  # closed shadows come through the closed-trade loop
     mk = [r for r in rows if r["action"] == "mark" and r["structure"] == o["structure"]]
     p = d = None

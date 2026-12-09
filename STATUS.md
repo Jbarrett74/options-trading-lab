@@ -6,6 +6,12 @@
 - KILL SWITCH TRIPPED for the week of 12/7: weekly realized loss $76.04 > $60. No new real trades until Mon 12/14 unless the user explicitly overrides. Two losses in a row; a third would also trip it.
 - User 12/9: accepts the 12/11 funding deadline before a 12/18 expiry; wants bearish and bullish candidates both. See paper_trading/real_rules.md.
 
+## 2026-12-09 daily research run
+- 10:08am ET: no real trade. Kill switch tripped for the week; FOMC today, CPI 12/10. Trend down on SPY and QQQ (but within 0.7% of SMA20), IWM mixed. Overseas up (Europe +0.3 to +0.6%, Japan +0.4%, HK +0.5%, China flat). Trend and overseas disagree; gamma not run.
+- No open real positions, no working orders.
+- Rule shadows: bear SPY 712/711P (12/7, 0.36) -$24.16 at bid/ask. New bull SPY 738/739C exp 12/18 opened in paper at 0.40 (max loss $40.08).
+- Backtest: bullish mirror call spread has no edge; the trend-up filter is its worst row (docs/findings.md section 10).
+
 ## 2026-12-08 daily research run
 - 12:14pm ET: at the user's explicit request ("see if it rises to .05 or .04 then execute the sell of my NVDA"), placed a GTC limit order to close NVDA 170/172 at 0.04 credit, order id 6b183ae8, state confirmed, not filled at placement. Record the fill in real_trades.csv when it fills.
 - 10:08am ET: no real trade. Event check fails (FOMC 12/9, CPI 12/10 before every 7+ day expiry). Trend down on SPY, QQQ, IWM (below SMA20 and SMA50). Overseas borderline (Europe about -0.45%, Asia within 0.2%). Gamma not rerun; the 12/7 close map had net GEX negative on all three, no flip in the sampled strikes.
