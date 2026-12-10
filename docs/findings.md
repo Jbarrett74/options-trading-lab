@@ -89,3 +89,10 @@ SPY 2000-2026, one entry per week: 1-wide debit spread, short strike about 2% ou
 - Like today (below both averages, within 1% of SMA20): 341 entries, 31% win, -$9.76.
 - Why the trend-up row is worst: calm uptrends have low volatility, so a 1.55% rise in 7 sessions is rare. The fixed 0.40 debit also overstates the real cost in calm markets, so that row is too harsh by an unknown amount.
 - Verdict: no edge. The trend-up check does not help the bullish side at this price and may hurt it.
+
+## 11. Down open with trend down, today's exact setup (2026-12-10) - `backtests/spy_1min/results_down_open_put_spread.md`
+- Question: SPY opened about 1% lower after CPI with the trend down and overseas down. Does a 1-wide put spread about 1.5% out of the money (today's 707/706 at 0.42 + $0.08 fees, 6 sessions to 12/18) pay after a down open? Daily 10:07am entries 2000 to March 2026, strikes scaled to spot, held to expiry.
+- No filter: 6,511 entries, 19% win, -$22.76. Break-even needs about 42% wins.
+- Gap of -0.75% or worse at 10:07am plus trend down (today): 512 entries, 27% win, -$15.36, t -3.21. Negative in both 2000-2017 and 2018+.
+- CPI days with a gap of -0.5% or worse: 13 entries, -$3.62. Too few to mean anything.
+- Verdict: no edge. A down open with the trend down does not make this spread pay at today's price. The down open does not keep going often enough to beat the cost of a 1.5% out-of-the-money spread.
