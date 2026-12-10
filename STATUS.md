@@ -7,6 +7,7 @@
 - User 12/9: accepts the 12/11 funding deadline before a 12/18 expiry; wants bearish and bullish candidates both. See paper_trading/real_rules.md.
 
 ## 2026-12-10 daily research run
+- Scheduled tasks deleted at the user's request: NVDA 170/172 expiry reminder and the old SPY 760/759 stop check. Only the daily research run remains.
 - 10:08am ET after CPI: SPY -0.96%. First day all three checks agree (bearish): trend down, overseas down 0.5-2.2%, SPY gamma net negative (-$3,424M per 1%, no flip 700-735; paper_trading/gex/gex_SPY_2026-12-10.csv). Candidate SPY 707/706P exp 12/18 at 0.42 (max loss $42.08) passed every rule except the kill switch. No real trade; logged as a paper shadow.
 - Bullish candidate SPY 729/730C at 0.40 fails (trend and overseas down).
 - Shadows: 712/711P -$11.16, 738/739C -$28.16, new 707/706P at 0.42.

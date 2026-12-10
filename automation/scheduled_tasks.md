@@ -19,8 +19,10 @@ Directional arm (SPY/QQQ/IWM debit spreads) 2026-11-11 to 2026-11-24. Credit arm
 
 ## Real positions
 
-- NVDA 170/172 call spread, exp 2026-12-18. Reminder 2026-12-17 11:47am ET to close before 1:15pm on 12/18. The take-profit ($1.60 credit, GTC) must be placed by the user in the app.
+- None open (NVDA 170/172 closed 2026-12-08).
+- Deleted 2026-12-10 at the user's request: the NVDA 170/172 expiry reminder (trig_0182w88XvoFv2vrc4xjkSFan) and the stale SPY 760/759 stop check (trig_01EeuPaENz337b6Z2f1dQZmb).
 - The KKR, NU and RGTI stop tasks and the Nov 20 final-sale task were deleted after those positions closed.
+- Still scheduled: daily research run, weekdays 10:07am ET (trig_01SeTNwkn64jVqtWHQzgGdPc). Proposes only, never places orders.
 
 ## Paused
 
