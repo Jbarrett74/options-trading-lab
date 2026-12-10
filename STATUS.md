@@ -6,6 +6,13 @@
 - KILL SWITCH TRIPPED for the week of 12/7: weekly realized loss $76.04 > $60. No new real trades until Mon 12/14 unless the user explicitly overrides. Two losses in a row; a third would also trip it.
 - User 12/9: accepts the 12/11 funding deadline before a 12/18 expiry; wants bearish and bullish candidates both. See paper_trading/real_rules.md.
 
+## 2026-12-10 daily research run
+- 10:08am ET after CPI: SPY -0.96%. First day all three checks agree (bearish): trend down, overseas down 0.5-2.2%, SPY gamma net negative (-$3,424M per 1%, no flip 700-735; paper_trading/gex/gex_SPY_2026-12-10.csv). Candidate SPY 707/706P exp 12/18 at 0.42 (max loss $42.08) passed every rule except the kill switch. No real trade; logged as a paper shadow.
+- Bullish candidate SPY 729/730C at 0.40 fails (trend and overseas down).
+- Shadows: 712/711P -$11.16, 738/739C -$28.16, new 707/706P at 0.42.
+- Backtest: down open + trend down put spread lost -$15.36 per trade over 512 entries since 2000. No edge (docs/findings.md section 11).
+- Claude's view to the user 12/10: keep real money paused until the paper rule record is positive or a variation backtests positive; next test spreads closer to spot.
+
 ## 2026-12-09 daily research run
 - 10:08am ET: no real trade. Kill switch tripped for the week; FOMC today, CPI 12/10. Trend down on SPY and QQQ (but within 0.7% of SMA20), IWM mixed. Overseas up (Europe +0.3 to +0.6%, Japan +0.4%, HK +0.5%, China flat). Trend and overseas disagree; gamma not run.
 - No open real positions, no working orders.
