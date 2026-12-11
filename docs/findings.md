@@ -96,3 +96,11 @@ SPY 2000-2026, one entry per week: 1-wide debit spread, short strike about 2% ou
 - Gap of -0.75% or worse at 10:07am plus trend down (today): 512 entries, 27% win, -$15.36, t -3.21. Negative in both 2000-2017 and 2018+.
 - CPI days with a gap of -0.5% or worse: 13 entries, -$3.62. Too few to mean anything.
 - Verdict: no edge. A down open with the trend down does not make this spread pay at today's price. The down open does not keep going often enough to beat the cost of a 1.5% out-of-the-money spread.
+
+## 12. Distance from spot: 1-wide SPY put spreads from at the money to 1.4% out of the money (2026-12-11) - `backtests/spy_1min/results_put_spread_distance.md`
+- Question: would the rule do better with spreads closer to spot? Six 1-wide put spreads on the 12/18 expiry, priced from live 12/11 quotes (SPY 703.92): 704/703 at 0.51 conservative (0.42 mid), 702/701 at 0.54 (0.40), 700/699 at 0.49 (0.37), 698/697 at 0.48 (0.355), 696/695 at 0.46 (0.29), 694/693 at 0.43 (0.295). Daily 10:07am entries 2000 to March 2026, strikes scaled to spot, 5-session hold.
+- Trend down, conservative fills: at the money -$7.79 (1,776 entries, 43% win, t -2.98), 0.6% out -$12.77, 1.4% out -$16.28. Closer to spot loses less, but every row loses in both 2000-2017 and 2018+.
+- Same rows at mid prices: all within about $3 of zero (at the money +$1.21, t +0.46). The loss at conservative fills is mostly the bid/ask. On a 1-wide spread it is 0.09 to 0.17, which is $9 to $17 per trade.
+- Like today (trend down and the prior day down 1% or more): at the money -$8.52 (513), 1.4% out -$14.55. No better than trend down alone.
+- The at-the-money 704/703 at 0.51 also fails the reward/risk rule (0.49 / 0.51 = 0.96).
+- Verdict: no edge. Moving closer to spot cuts the loss but does not remove it. The friction of a 1-wide spread is the main cost. A wider spread would cut that friction per dollar risked but breaks the $45 max loss, so the rule as written has no tested way to win. Caveat: one day of quotes at elevated IV (27-29%) used as a fixed debit, no option model.

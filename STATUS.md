@@ -1,5 +1,12 @@
 # Status and handoff
 
+## 2026-12-11 daily research run
+- 10:09am ET: no real trade. Real account flat, no working orders. Kill switch still tripped; it lifts Mon 12/14.
+- SPY fell 2.93% on 12/10 (703.50 close). Trend down on SPY, QQQ, IWM. Overseas mixed (Europe -0.4 to -1.1%, Japan and HK -0.25%, China +1.4%), so the 3 of 3 check fails as borderline. Gamma not run. No new shadow.
+- Shadow marks (conservative): 712/711P -3.16 (mid +19.92), 738/739C -38.16 (mid -37.08), 707/706P -11.16 (mid +5.92). No take-profit hit.
+- Backtest 12 (docs/findings.md): 1-wide put spreads closer to spot lose less but still lose. Trend down, conservative: at the money -$7.79, 1.4% OTM -$16.28. At mid all near zero, so the bid/ask is the cost. ATM 704/703 at 0.51 also fails reward/risk.
+- From 12/14, candidates need expiries of 12/24 or later.
+
 ## 2026-12-09 (latest)
 - NVDA 170/172 CLOSED 12/8 12:43pm ET at 0.04 credit (sell 170C 0.32 / buy 172C 0.28, order 6b183ae8, placed at the user's request). Realized -$76.04. No open real positions. Open real risk $0 of $160.
 - Real account realized total: +$25.76 (KKR +65, RGTI +35, NU -14, SPY 760/759P +43.84, SPY 755C -28.04, NVDA -76.04).
