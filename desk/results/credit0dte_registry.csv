@@ -1,0 +1,22 @@
+family,variant,source,period,n,win_rate,mean_pnl,t_stat,cost_x1.5_mean,max_loss,verdict,date,notes
+credit0dte,A1,kapilcdave/floor-insurance-bot,design 2005-2017,0,,,,,,no trades (credit below 0.41),2026-12-13,"ATM, SMA20 above, 1.5x stop, 15:00; credit never >= 0.41 at real 2005-17 strikes"
+credit0dte,A1s,kapilcdave/floor-insurance-bot,design 2005-2017,0,,,,,,no trades (credit below 0.41),2026-12-13,A1 on path rescaled to SPY=700; model nat ATM credit tops out near 0.38
+credit0dte,A2,kapilcdave/floor-insurance-bot,design 2005-2017,0,,,,,,no trades (credit below 0.41),2026-12-13,"ATM, SMA20 above, no stop; never >= 0.41"
+credit0dte,A2s,kapilcdave/floor-insurance-bot,design 2005-2017,0,,,,,,no trades (credit below 0.41),2026-12-13,rescaled; never >= 0.41
+credit0dte,A3,kapilcdave/floor-insurance-bot,design 2005-2017,0,,,,,,no trades (credit below 0.41),2026-12-13,"ATM every day, 1.5x stop; never >= 0.41"
+credit0dte,A3s,kapilcdave/floor-insurance-bot,design 2005-2017,0,,,,,,no trades (credit below 0.41),2026-12-13,rescaled; never >= 0.41
+credit0dte,A4,kapilcdave/floor-insurance-bot,design 2005-2017,0,,,,,,no trades (credit below 0.41),2026-12-13,"ATM, SMA20 crossover, 2x stop; never >= 0.41"
+credit0dte,A4s,kapilcdave/floor-insurance-bot,design 2005-2017,0,,,,,,no trades (credit below 0.41),2026-12-13,rescaled; never >= 0.41
+credit0dte,A5,kapilcdave/floor-insurance-bot,design 2005-2017,1360,0.319,-8.15,-10.73,-10.03,59.16,fail,2026-12-13,"cap-fit strike (lowest with credit >= 0.41), SMA20 above, 1.5x stop, 15:00"
+credit0dte,A5s,kapilcdave/floor-insurance-bot,design 2005-2017,1987,0.244,-11.5,-19.51,-14.49,59.16,fail,2026-12-13,A5 rescaled to SPY=700 (today's trade)
+credit0dte,B1,tishan-perera/spy-credit-spread-bot,design 2005-2017,0,,,,,,no trades (credit below 0.41),2026-12-13,"1 expected move OTM, 10:15, hold 15:45, SMA20 + events (2022+ only); credit never >= 0.41"
+credit0dte,B2,tishan-perera/spy-credit-spread-bot,design 2005-2017,425,0.711,0.59,1.27,0.77,99.16,excluded: max loss > $60,2026-12-13,"B1 without credit floor; max loss $99 > $60, not eligible"
+credit0dte,C1,harunsaglam85/spy-0dte-trader,design 2005-2017,0,,,,,,no trades (credit below 0.41),2026-12-13,"0.20 delta, MWF, VIX 15-22, VIX/RV20 >= 1.05 stand-in for VIX3M, 50% TP, 2x stop; never >= 0.41"
+credit0dte,C2,harunsaglam85/spy-0dte-trader,design 2005-2017,4,0.5,-3.41,-0.52,-7.57,86.16,excluded: max loss > $60,2026-12-13,"C1 uncapped (min credit max(0.08, 0.009 VIX)); max loss $86 > $60"
+credit0dte,C3,harunsaglam85/spy-0dte-trader,design 2005-2017,5,0.6,-1.36,-0.25,-7.57,86.16,excluded: max loss > $60,2026-12-13,C2 without VIX/RV20 gate; > $60
+credit0dte,C4,harunsaglam85/spy-0dte-trader,design 2005-2017,322,0.457,-10.38,-5.57,-12.83,59.16,fail,2026-12-13,R3D gates with cap-fit strike
+credit0dte,C4s,harunsaglam85/spy-0dte-trader,design 2005-2017,498,0.444,-14.52,-9.46,-18.6,59.16,fail,2026-12-13,C4 rescaled to SPY=700
+credit0dte,A5,kapilcdave/floor-insurance-bot,validation 2018-2022,818,0.303,-9.53,-10.38,-11.82,59.16,fail,2026-12-13,"cap-fit strike (lowest with credit >= 0.41), SMA20 above, 1.5x stop, 15:00"
+credit0dte,A5s,kapilcdave/floor-insurance-bot,validation 2018-2022,804,0.244,-11.34,-13.26,-15.5,59.16,fail,2026-12-13,A5 rescaled to SPY=700 (today's trade)
+credit0dte,C4,harunsaglam85/spy-0dte-trader,validation 2018-2022,213,0.446,-12.49,-5.34,-14.56,59.16,fail,2026-12-13,R3D gates with cap-fit strike
+credit0dte,C4s,harunsaglam85/spy-0dte-trader,validation 2018-2022,213,0.455,-13.35,-5.91,-17.55,59.16,fail,2026-12-13,C4 rescaled to SPY=700
