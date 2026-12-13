@@ -1,0 +1,2 @@
+variant,set,W,place,n_events,n,skipped_cap,skipped_expiry,win_rate,mean_pnl,median_pnl,t_stat,mean_pnl_mid,mean_debit,max_loss,worst,target_exit,mirror_mean,random_dir_mean,sig_minus_mirror_t,period,cost_x1.5_mean,cost_x1.5_max_loss,iv_factor
+S3_call_trigger|W2|spec,S3_call_trigger,2,spec,297,53,244,0,0.226,-7.82,-11.16,-5.08,-4.02,0.459,59.16,-24.16,0.245,-0.87,-4.37,-1.88,validation,-8.44,59.24,1.0

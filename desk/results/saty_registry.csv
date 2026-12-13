@@ -1,0 +1,40 @@
+family,variant,source,period,n,win_rate,mean_pnl,t_stat,cost_x1.5_mean,max_loss,verdict,date,notes
+saty,signal:GGbull_all,prsdro/spy,design,1524,0.464,,0.5,,,no edge (signal below its mirrored geometry),2026-12-13,"signal stage; win_rate=target before 10-min stop (mirror 0.488); t_stat=move to close in ATR, mean 0.0067; target hit 0.569"
+saty,signal:S1_bilbo_bull,prsdro/spy,design,102,0.343,,0.54,,,no edge (signal below its mirrored geometry),2026-12-13,"signal stage; win_rate=target before 10-min stop (mirror 0.392); t_stat=move to close in ATR, mean 0.0165; target hit 0.412"
+saty,signal:GGbear_all,prsdro/spy,design,1450,0.454,,-1.85,,,no edge (signal below its mirrored geometry),2026-12-13,"signal stage; win_rate=target before 10-min stop (mirror 0.548); t_stat=move to close in ATR, mean -0.0278; target hit 0.595"
+saty,signal:S2_bilbo_bear,prsdro/spy,design,61,0.393,,-2.25,,,no edge (signal below its mirrored geometry),2026-12-13,"signal stage; win_rate=target before 10-min stop (mirror 0.574); t_stat=move to close in ATR, mean -0.197; target hit 0.607"
+saty,signal:S12_before_noon,prsdro/spy,design,106,0.387,,-1.46,,,no edge (signal below its mirrored geometry),2026-12-13,"signal stage; win_rate=target before 10-min stop (mirror 0.538); t_stat=move to close in ATR, mean -0.0811; target hit 0.557"
+saty,signal:S3_call_trigger,prsdro/spy,design,992,0.418,,-0.52,,,no edge (signal below its mirrored geometry),2026-12-13,"signal stage; win_rate=target before 10-min stop (mirror 0.488); t_stat=move to close in ATR, mean -0.0079; target hit 0.738"
+saty,signal:S3b_put_trigger_ref,prsdro/spy,design,966,0.458,,-1.57,,,no edge (signal below its mirrored geometry),2026-12-13,"signal stage; win_rate=target before 10-min stop (mirror 0.524); t_stat=move to close in ATR, mean -0.0265; target hit 0.768"
+saty,signal:S4_compression,prsdro/spy,design,1516,0.538,,-1.7,,,no edge (signal below its mirrored geometry),2026-12-13,"signal stage; win_rate=target before 10-min stop (mirror 0.562); t_stat=move to close in ATR, mean -0.0209; target hit 0.538"
+saty,S1_bilbo_bull|W1|spec,prsdro/spy,design,58,0.362,-5.23,-3.26,-6.38,50.16,fail design (mean < 0),2026-12-13,engine pricing; mid mean -1.26; random-direction mean -4.14; DTE 0-7; skipped cap 24
+saty,S1_bilbo_bull|W1|fit,prsdro/spy,design,82,0.341,-5.12,-4.29,-6.22,50.16,fail design (mean < 0),2026-12-13,engine pricing; mid mean -1.1; random-direction mean -4.15; DTE 0-7; skipped cap 0
+saty,S1_bilbo_bull|W2|spec,prsdro/spy,design,43,0.395,-5.23,-2.27,-6.03,57.16,fail design (mean < 0),2026-12-13,engine pricing; mid mean -1.69; random-direction mean -3.82; DTE 0-7; skipped cap 39
+saty,S1_bilbo_bull|W2|fit,prsdro/spy,design,82,0.354,-5.12,-3.71,-6.06,57.16,fail design (mean < 0),2026-12-13,engine pricing; mid mean -1.47; random-direction mean -4.2; DTE 0-7; skipped cap 0
+saty,S2_bilbo_bear|W1|spec,prsdro/spy,design,46,0.261,-5.38,-4.41,-7.04,47.16,fail design (mean < 0),2026-12-13,engine pricing; mid mean -0.12; random-direction mean -4.01; DTE 0-7; skipped cap 0
+saty,S2_bilbo_bear|W1|fit,prsdro/spy,design,46,0.261,-5.38,-4.41,-7.04,47.16,fail design (mean < 0),2026-12-13,engine pricing; mid mean -0.12; random-direction mean -4.71; DTE 0-7; skipped cap 0
+saty,S2_bilbo_bear|W2|spec,prsdro/spy,design,20,0.4,-4.06,-1.33,-5.66,59.16,fail design (mean < 0),2026-12-13,engine pricing; mid mean 0.11; random-direction mean -0.99; DTE 0-7; skipped cap 26
+saty,S2_bilbo_bear|W2|fit,prsdro/spy,design,46,0.37,-5.27,-3.25,-6.59,59.16,fail design (mean < 0),2026-12-13,engine pricing; mid mean -0.57; random-direction mean -3.92; DTE 0-7; skipped cap 0
+saty,S12_before_noon|W1|spec,prsdro/spy,design,70,0.314,-6.09,-4.99,-7.48,49.16,fail design (mean < 0),2026-12-13,engine pricing; mid mean -1.43; random-direction mean -4.4; DTE 0-7; skipped cap 16
+saty,S12_before_noon|W1|fit,prsdro/spy,design,86,0.326,-5.63,-5.4,-6.98,49.16,fail design (mean < 0),2026-12-13,engine pricing; mid mean -1.08; random-direction mean -4.44; DTE 0-7; skipped cap 0
+saty,S12_before_noon|W2|spec,prsdro/spy,design,37,0.405,-5.43,-2.24,-6.21,59.16,fail design (mean < 0),2026-12-13,engine pricing; mid mean -1.6; random-direction mean -3.05; DTE 0-7; skipped cap 49
+saty,S12_before_noon|W2|fit,prsdro/spy,design,86,0.372,-5.4,-4.24,-6.43,59.16,fail design (mean < 0),2026-12-13,engine pricing; mid mean -1.29; random-direction mean -3.95; DTE 0-7; skipped cap 0
+saty,S3_call_trigger|W1|spec,prsdro/spy,design,330,0.23,-3.9,-13.36,-5.01,50.16,fail design (mean < 0),2026-12-13,engine pricing; mid mean 0.12; random-direction mean -4.16; DTE 0-7; skipped cap 280
+saty,S3_call_trigger|W1|fit,prsdro/spy,design,610,0.166,-4.31,-22.59,-5.47,50.16,fail design (mean < 0),2026-12-13,engine pricing; mid mean -0.15; random-direction mean -4.41; DTE 0-7; skipped cap 0
+saty,S3_call_trigger|W2|spec,prsdro/spy,design,215,0.363,-3.4,-6.46,-4.25,59.16,fail design (mean < 0),2026-12-13,engine pricing; mid mean 0.18; random-direction mean -4.02; DTE 0-7; skipped cap 395
+saty,S3_call_trigger|W2|fit,prsdro/spy,design,610,0.272,-4.01,-15.77,-4.98,59.16,fail design (mean < 0),2026-12-13,engine pricing; mid mean -0.15; random-direction mean -4.12; DTE 0-7; skipped cap 0
+saty,S4_compression|W1|spec,prsdro/spy,design,800,0.272,-5.31,-12.69,-6.59,50.16,fail design (mean < 0),2026-12-13,engine pricing; mid mean -0.86; random-direction mean -4.87; DTE 0-7; skipped cap 225
+saty,S4_compression|W1|fit,prsdro/spy,design,1025,0.27,-5.11,-14.66,-6.35,50.16,fail design (mean < 0),2026-12-13,engine pricing; mid mean -0.72; random-direction mean -4.82; DTE 0-7; skipped cap 0
+saty,S4_compression|W2|spec,prsdro/spy,design,494,0.312,-5.54,-6.34,-6.52,59.16,fail design (mean < 0),2026-12-13,engine pricing; mid mean -1.72; random-direction mean -6.01; DTE 0-7; skipped cap 531
+saty,S4_compression|W2|fit,prsdro/spy,design,1025,0.298,-5.25,-10.56,-6.33,59.16,fail design (mean < 0),2026-12-13,engine pricing; mid mean -1.18; random-direction mean -4.79; DTE 0-7; skipped cap 0
+saty,GGbull_all|W1|spec,prsdro/spy,design,564,0.413,-4.66,-10.09,-5.74,50.16,reference (unfiltered GG),2026-12-13,engine pricing; mid mean -0.55; random-direction mean -4.27; DTE 0-7; skipped cap 409
+saty,GGbull_all|W1|fit,prsdro/spy,design,973,0.382,-4.66,-14.98,-5.81,50.16,reference (unfiltered GG),2026-12-13,engine pricing; mid mean -0.48; random-direction mean -4.48; DTE 0-7; skipped cap 0
+saty,GGbull_all|W2|spec,prsdro/spy,design,346,0.439,-3.89,-4.66,-4.72,59.16,reference (unfiltered GG),2026-12-13,engine pricing; mid mean -0.25; random-direction mean -3.81; DTE 0-7; skipped cap 627
+saty,GGbull_all|W2|fit,prsdro/spy,design,973,0.419,-4.08,-10.04,-5.1,59.16,reference (unfiltered GG),2026-12-13,engine pricing; mid mean -0.23; random-direction mean -4.21; DTE 0-7; skipped cap 0
+saty,GGbear_all|W1|spec,prsdro/spy,design,918,0.254,-5.38,-22.1,-6.79,50.16,reference (unfiltered GG),2026-12-13,engine pricing; mid mean -0.7; random-direction mean -3.83; DTE 0-7; skipped cap 9
+saty,GGbear_all|W1|fit,prsdro/spy,design,927,0.251,-5.39,-22.28,-6.82,50.16,reference (unfiltered GG),2026-12-13,engine pricing; mid mean -0.7; random-direction mean -4.25; DTE 0-7; skipped cap 0
+saty,GGbear_all|W2|spec,prsdro/spy,design,554,0.384,-5.26,-11.0,-6.39,59.16,reference (unfiltered GG),2026-12-13,engine pricing; mid mean -1.31; random-direction mean -3.36; DTE 0-7; skipped cap 373
+saty,GGbear_all|W2|fit,prsdro/spy,design,927,0.356,-5.47,-16.52,-6.7,59.16,reference (unfiltered GG),2026-12-13,engine pricing; mid mean -1.18; random-direction mean -3.76; DTE 0-7; skipped cap 0
+saty,S3_call_trigger|W2|spec|iv1.2,prsdro/spy,design,139,0.36,-4.04,-6.32,-5.0,59.16,fail design,2026-12-13,VIX input scaled by iv factor
+saty,S3_call_trigger|W2|spec|iv1.4,prsdro/spy,design,81,0.358,-3.9,-4.91,-5.01,59.16,fail design,2026-12-13,VIX input scaled by iv factor
+saty,S3_call_trigger|W2|spec,prsdro/spy,validation,53,0.226,-7.82,-5.08,-8.44,59.16,"fail validation (info only, not a finalist)",2026-12-13,best in-design config; random-direction mean -4.37; bootstrap ruin 0.0% median end $587.52; worst drawdown $450.0

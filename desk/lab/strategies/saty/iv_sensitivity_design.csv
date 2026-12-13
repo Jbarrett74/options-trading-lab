@@ -1,0 +1,4 @@
+variant,set,W,place,n_events,n,skipped_cap,skipped_expiry,win_rate,mean_pnl,median_pnl,t_stat,mean_pnl_mid,mean_debit,max_loss,worst,target_exit,mirror_mean,random_dir_mean,sig_minus_mirror_t,period,cost_x1.5_mean,cost_x1.5_max_loss,iv_factor
+S3_call_trigger|W2|spec,S3_call_trigger,2,spec,935,215,395,325,0.363,-3.4,-5.16,-6.46,0.18,0.412,59.16,-21.16,0.405,-4.72,-4.02,1.46,design,-4.25,59.24,1.0
+S3_call_trigger|W2|spec,S3_call_trigger,2,spec,935,139,471,325,0.36,-4.04,-6.16,-6.32,-0.31,0.44,59.16,-23.16,0.388,-4.54,-4.19,0.55,design,-5.0,59.24,1.2
+S3_call_trigger|W2|spec,S3_call_trigger,2,spec,935,81,529,325,0.358,-3.9,-5.16,-4.91,-0.09,0.452,59.16,-22.16,0.407,-4.27,-3.91,0.41,design,-5.01,59.24,1.4

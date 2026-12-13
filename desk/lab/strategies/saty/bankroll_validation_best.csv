@@ -1,0 +1,2 @@
+variant,period,n,start,max_loss,ruin_pct,median_end,p5_end,p95_end,actual_end,worst_drawdown_actual
+S3_call_trigger|W2|spec,validation,53,1000,59.16,0.0,587.52,456.47,726.52,585.52,450.0
