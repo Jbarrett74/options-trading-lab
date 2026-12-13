@@ -61,3 +61,91 @@ t between -5.6 and -19.5, worse than the random-direction baseline). They are ca
 the record and to see whether later years differ (the floor-insurance author lost on 2024-26 prints). Holdout is
 opened only if one passes validation. B2 (the only positive design row, +$0.59, t 1.27) is excluded because its
 max loss is $99 > $60.
+
+## Question
+Can a SPY same-day $1-wide put credit spread with max loss <= $60 (credit >= 0.41) make money after costs, in
+the three source versions: floor-insurance ATM with SMA20 filter and 1.5x stop, tishan's expected-move version
+with event skips, and a $1-wide version of harunsaglam85's 0.20-delta R3D rule?
+
+## Signal stage (model-free, design 2005-2017, signal_grid.csv)
+Chance SPY closes below the short strike, mean intrinsic loss of the $1 spread at the close, break-even credit
+(= loss + $0.0008 fees, held to the close). All days, real $1 strikes [Certain, computed]:
+
+| entry | strike | median distance | P(close < short) | P(close < long) | break-even |
+|---|---|---|---|---|---|
+| 09:45 | first strike above spot | +0.32% | 68.8% | 26.8% | 0.474 |
+| 09:45 | nearest at/below spot (ATM rule) | -0.33% | 26.8% | 7.7% | 0.160 |
+| 10:15 | 0.84 EM (about 0.20 delta) | -1.15% | 4.3% | 1.0% | 0.024 |
+| 10:15 | 1.0 EM (tishan) | -1.30% | 3.0% | 0.65% | 0.016 |
+| 13:00 | ATM | -0.33% | 20.2% | 3.7% | 0.100 |
+
+SMA20-above days lower the break-even modestly (09:45 ATM 0.129, 10:15 1.0 EM 0.0097). The harun gate days
+(MWF, VIX 15-22, VIX/RV20 >= 1.05) do not lower it (10:15 0.84 EM 0.022).
+
+Break-even vs real quotes (signal_vs_real.csv): design days with VIX 17-23, strikes and width scaled to the
+real day's spot, same clock time, against the three real 0DTE chains we have (11-11 11:11, 11-13 10:41, 12-01
+09:45 ET):
+- At the money: real conservative credit 0.37 / 0.40 / 0.41 vs break-even 0.41 / 0.42 / 0.45. Below break-even
+  on all three, by 0.02 to 0.04.
+- Short strike 0.11-0.16% in the money (where 0.41+ is paid): real 0.54 / 0.41 / 0.47 vs break-even 0.53 /
+  0.50 / 0.54. Below break-even on 2 of 3 (11-11 is 0.01 above).
+- 0.3-1.0% out of the money: real minus break-even ranges from -0.14 (11-11) to +0.15 (11-13). Mixed, and those
+  spreads pay 0.01-0.27, far under 0.41.
+Conclusion of the signal stage: no strike distance gives a $1 spread that both pays 0.41 and is priced above
+its historical loss. [Likely; only 3 real chains, all in Nov-Dec 2026.]
+
+## Option stage: design 2005-2017 (summary_design.csv)
+| variant | n | win | mean | median | t | cost x1.5 | real-width | vs random (paired t) |
+|---|---|---|---|---|---|---|---|---|
+| A1-A4, A1s-A4s, B1, C1 | 0 | | | | | | | credit never reached 0.41 |
+| A5 | 1360 | 31.9% | -8.15 | -23.16 | -10.7 | -10.03 | -5.44 | -1.82 (t -2.3) |
+| A5s | 1987 | 24.4% | -11.50 | -24.16 | -19.5 | -14.49 | -6.34 | -2.82 (t -5.5) |
+| C4 | 322 | 45.7% | -10.38 | -8.16 | -5.6 | -12.83 | -6.65 | -4.52 (t -2.1) |
+| C4s | 498 | 44.4% | -14.52 | -31.66 | -9.5 | -18.60 | -8.56 | -4.29 (t -2.9) |
+| B2 (> $60) | 425 | 71.1% | +0.59 | +0.84 | 1.3 | +0.77 | +0.91 | not eligible |
+| C2, C3 (> $60) | 4, 5 | | -3.41, -1.36 | | | | | not eligible |
+Vol level x0.8 / x1.2 and mid-triggered stops leave every capped row negative (-7.6 to -16.2).
+A5s loses money in every year 2005-2022.
+
+## Validation 2018-2022 (run once, summary_validation.csv)
+| variant | n | win | mean | median | t | cost x1.5 | vs random (paired t) | verdict |
+|---|---|---|---|---|---|---|---|---|
+| A5 | 818 | 30.3% | -9.53 | -23.16 | -10.4 | -11.82 | -3.51 (t -4.2) | fail |
+| A5s | 804 | 24.4% | -11.34 | -23.16 | -13.3 | -15.50 | -3.53 (t -4.6) | fail |
+| C4 | 213 | 44.6% | -12.49 | -12.16 | -5.3 | -14.56 | -2.58 (t -1.1) | fail |
+| C4s | 213 | 45.5% | -13.35 | -25.16 | -5.9 | -17.55 | -3.01 (t -1.4) | fail |
+Holdout (2023+) not opened: no finalist passed validation.
+
+## Bankroll (finalist_stats.csv)
+$1,000, one contract, 1,000 bootstrap paths of the validation trades: 100% of paths fall below the $59.16
+needed for the next trade (median ending equity $41-48). Chronological design + validation drawdown $6,000-32,000,
+far past the $400 bar.
+
+## Real expired-option bars (gate 9)
+Robinhood 5-minute trade bars for SPY 0DTE puts on 12/07, 12/09 and 12/10 (722-727 strikes). At 09:45 ET, $1
+spreads near spot printed 0.37-0.54. The model's mid for the same spreads was 0.39-0.47 (nat 0.34-0.41). Prints
+are not quotes and the legs do not trade at the same moment: the bars' high-low range was up to $0.60 on a $2
+option. All three days ended near a full loss by 15:00. A trade-by-trade reprice of 2018-2022 is not possible:
+0DTE intraday option bars exist only for recent 2026 contracts, and daily bars cannot give a 09:45 entry price.
+Gate 9 is therefore not met for any finalist, and all of them had already failed.
+
+## Verdict
+No edge. Every $1-wide 0DTE put credit spread that fits $60 lost money in design and validation, with costs x1.0,
+x1.5 and at real penny-wide widths, and did worse than the same rule in a random direction. The expected-move and
+0.20-delta versions cannot fit $60 at $1 wide (credit 0.01-0.15, never 0.41). The only positive row (B2, 1 EM
+out, +$0.59, t 1.3) has a $99 max loss, depends on far-OTM wing pricing the engine gets wrong [Uncertain], and is
+excluded.
+
+## Caveats
+- Option prices are modeled. Engine 0DTE widths are 3-5x real near the money (real $0.01-0.02 vs model
+  $0.03-0.07), so the base rows overstate costs. The real-width run (half-width x0.3) is still -$5 to -$10 a trade.
+- Exits fill at the modeled conservative close value. On 3-21% of A5/C4 trades at low historical prices this
+  exceeded the $1 width (losses up to -$71 on a $59 max loss). A real trader would let the spread expire instead.
+  The rescaled A5s has none of these.
+- Before 2022 these are synthetic 0DTE options: SPY had no same-day expiry on most days.
+- Events: the calendar starts in 2022. Event skips in B1/B2 apply only from 2022, so design and 2018-2021
+  validation trade through events. No dates were reconstructed.
+- VIX3M not available: VIX/RV20 >= 1.05 is a stand-in and measures something different.
+- Trades are one per day, but days cluster in regimes (2008, 2020). 17 option-stage variants plus a signal grid
+  were examined, so the bar is t >= 2 (t >= 3 if the grid is counted). No row comes close to either bar.
+- The real-quote comparison uses three chains from Nov-Dec 2026 at VIX 18-22, and the real-bar check uses 3 days.
