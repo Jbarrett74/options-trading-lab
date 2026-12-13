@@ -1,12 +1,13 @@
-"""Check sim.Day.run against engine.simulate_vertical on 2026 Robinhood 5-minute days (engine data correct
-there). Also shows how far the engine's UTC-shifted 1-minute path moves a 2015 trade."""
+"""Check sim.Day.run against engine.simulate_vertical (engine with the ET timestamp fix of commit 203539e) on
+2026 Robinhood 5-minute days and on 1-minute days sampled 2005-2026."""
 from datetime import date
 import numpy as np
 from common import E, daily_features
 from sim import Day
 
 f = daily_features()
-days = [d for d in f.index if date(2026, 4, 13) <= d <= date(2026, 12, 11)][::9]
+days = ([d for d in f.index if date(2026, 4, 13) <= d <= date(2026, 12, 11)][::9]
+        + [d for d in f.index if date(2005, 1, 3) <= d <= date(2026, 4, 8)][::97])
 diffs = []
 for d in days:
     day = Day(d, f.loc[d, "vix_prev"], f.loc[d, "prev_close"])
