@@ -74,3 +74,62 @@ Validation rule (fixed): mean inside > 0 at x1.0 and x1.5, and inside > outside,
 Holdout rule (tightened before validation, never loosened): opened only for finalists that clear the design bar
 and pass validation. None clears the design bar, so the holdout will not be opened in run 2.
 Known before validation: only 27 of F1's 372 design trades had max loss <= $60 (PREREG bar 1).
+
+## Run 2 validation 2018-2022 (validation.csv; looked at once)
+| # | Gate | n in | mean in | mean in x1.5 | mean out | t_in | t_diff | t vs rand dir | t vs rand days | rule |
+|---|---|---|---|---|---|---|---|---|---|---|
+| F1 | above_sma20 | 483 | +3.54 | +2.66 | -7.05 | 1.84 | 3.05 | 1.55 | 1.91 | pass |
+| F2 | vrp_low | 271 | -0.33 | -1.43 | -0.02 | -0.12 | -0.09 | 0.31 | -0.07 | fail |
+| F3 | trend_all_up | 375 | +4.92 | +4.14 | -5.33 | 2.30 | 3.18 | 1.48 | 2.36 | pass |
+| F4 | vix_low | 108 | +2.66 | +2.12 | -0.61 | 0.71 | 0.79 | 0.93 | 0.74 | pass |
+
+3 of 4 finalists were positive in validation. Holdout not opened (none cleared the design bar).
+
+## PREREG check (prereg_checks.csv), design + validation
+| | F1 above_sma20 | F3 trend_all_up |
+|---|---|---|
+| 1. max loss <= $60 | FAIL: 91% of trades over $60 (max $99) | FAIL: same |
+| 2. n >= 100 | 855 | 697 |
+| 3. positive in all three periods | holdout not opened | holdout not opened |
+| 4. t >= 3 (design + val) | FAIL: 2.39 | FAIL: 2.75 |
+| 5. positive at cost x1.5 | yes | yes |
+| 6. worst drawdown < $400 from $1,000 | FAIL: $671 | FAIL: $544 |
+| 8. beat random direction by t >= 2 | FAIL: 1.75 design, 1.55 validation | FAIL: 1.66, 1.48 |
+| 9. real expired-option bars | not possible for 2018-2022 (5-minute bars interpolated) | same |
+
+Bankroll, validation trades, $1,000, one spread, 1,000 bootstrap paths: F1 2.7% of paths could no longer trade,
+median ending equity $2,758, median worst drawdown $625. F3 0.7%, $2,825, $503.
+Only-trades-with-max-loss-<=-$60 subset: F1 n = 77 in design + val (mean +$5.99 design, +$12.00 validation),
+F3 n = 62. Both below 100 trades, and this subset was not pre-registered.
+
+Real-price spot check (real_price_spotcheck.csv): 0DTE ATM put spreads at 10:15, model mid credit vs real trade
+prints: 2026-12-04 0.432 vs 0.46; 2026-12-08 0.417 vs 0.40. 2022-12-16 had no real intraday bars (all
+interpolated). Two days only [Uncertain].
+
+## Verdict
+No gate passes. Nothing here supports real money.
+- Debit spreads (a) and (b): no gate separates good days from bad well enough to matter. Every gated version
+  still loses $4-15 per trade.
+- 0DTE put credit (c): the ungated trade is about zero (+$0.68, t 0.5, design). Trend gates (SPY above its
+  20-day average, or above all of 20/50/200) split it into a small positive inside and a loss outside. That
+  held in validation (t_diff about 3), but the inside mean did not reach t 3, it did not beat a random
+  direction by t 2, and about 91% of these trades risk more than $60.
+- HMM (spec): no help on any base trade. It points the wrong way for the 0DTE credit spread, as the source
+  author found for his own rules.
+- Useful as a live gate only: above_sma20 / trend_all_up as a "do not sell 0DTE put spreads in a downtrend"
+  filter. It is a loss-avoidance idea, not a passed strategy.
+
+## Caveats
+- Model prices, not real quotes. The held-out 1-wide 0DTE error is about $0.07 mid and $0.08 conservative
+  ($7-8 per contract). That is bigger than the gated means ($2.6-4.9).
+- Multiple testing: 69 gate x trade tests plus run 1. A t_diff of 3 is roughly what the best of 69 can reach by
+  chance.
+- Run 1 used wrong intraday times. Its holdout look was on wrong data, but the 2023+ put_credit0 period has
+  still been seen once.
+- 0DTE in design exists only on Fridays (and Wednesdays from 2016), 551 days. Expiry listing dates are approximate.
+- Skew and fat tails: median +$15-28 against a max loss near $99. A few gap days drive the mean.
+- Trades overlap. Debit-spread t-stats divide n by 5. Calm and trend regimes cluster in time (circular-shift p
+  given).
+- Survivorship: SPY only, and SPY survived. Rates are flat at 4%. Pre-2012 widths are probably understated.
+- The HMM was frozen at its design fit (no 30-day refits, unlike the source). The spec's model-selection rule
+  was our reading.

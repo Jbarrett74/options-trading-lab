@@ -1,0 +1,4 @@
+date,expiry,structure,spy_at_10_15,model_mid_credit,real_trade_short_leg,real_trade_long_leg,real_credit_from_trades,source,note
+2026-12-04,2026-12-04,sell 731P / buy 730P,730.69,0.432,2.47,2.01,0.46,get_option_historicals 5minute bar open 15:15 UTC,real intraday trade bars; last-trade prices not quotes
+2026-12-08,2026-12-08,sell 722P / buy 721P,722.05,0.417,1.81,1.41,0.40,get_option_historicals 5minute bar open 15:15 UTC,real intraday trade bars; model legs 2.94/2.52 were about $1.1 too high each but the spread matched
+2022-12-16,2022-12-16,sell 383P / buy 382P,383.225,0.385,not found,not found,not found,get_option_historicals 5minute,all bars interpolated=true (no real intraday data); daily bars cannot give a 10:15 price

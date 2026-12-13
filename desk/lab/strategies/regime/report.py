@@ -1,7 +1,8 @@
 """After validation and holdout: PREREG checks, bankroll bootstrap and the registry for the regime family.
 
-Bankroll: start $1,000, one spread per trade. Out-of-sample trades = finalist's gated trades in validation plus
-holdout (only finalists that reached the holdout). 1,000 bootstrap paths draw that many trades with replacement;
+Bankroll: start $1,000, one spread per trade. Out-of-sample trades = finalist's gated trades in validation
+(run 2 opened no holdout: no finalist cleared the design bar, so holdout trades are never computed here).
+1,000 bootstrap paths draw that many trades with replacement;
 a path is "ruined" when equity falls below the next trade's max loss (it can no longer trade). Also reports the
 actual-order worst drawdown (PREREG bar 6: under $400). "cap60" = only trades whose max loss incl. fees <= $60.
 Writes prereg_checks.csv and desk/results/regime_registry.csv. Read-only research.
@@ -72,9 +73,9 @@ def main():
             x1 = gated(f["trade"], f["gate"], 1.0, cap)
             x15 = gated(f["trade"], f["gate"], 1.5, cap)
             dv = pd.concat([per(x1, "design"), per(x1, "validation")])
-            oos = pd.concat([per(x1, "validation"), per(x1, "holdout")])
+            oos = per(x1, "validation")
             r = dict(trade=f["trade"], gate=f["gate"], subset="cap60" if cap else "all")
-            for p in ("design", "validation", "holdout"):
+            for p in ("design", "validation"):
                 y, y15 = per(x1, p), per(x15, p)
                 r[f"n_{p}"] = len(y)
                 r[f"mean_{p}"] = y.pnl.mean()
@@ -87,15 +88,16 @@ def main():
             r["share_trades_maxloss_le60"] = (x1.max_loss <= 60).mean()
             r["oos_n"] = len(oos)
             r["oos_maxdd_actual"] = maxdd(oos.pnl.values)
-            r["full_maxdd_actual"] = maxdd(x1.pnl.values)
+            r["design_val_maxdd_actual"] = maxdd(dv.pnl.values)
             ru, med, ddm, dd95 = bootstrap(oos.pnl.values, oos.max_loss.values)
             r.update(boot_ruin_pct=100 * ru, boot_median_end=med, boot_median_maxdd=ddm, boot_p95_maxdd=dd95)
             r["prereg_bar1_maxloss60"] = bool(x1.max_loss.max() <= 60)
             r["prereg_bar2_n100"] = len(dv) >= 100
-            r["prereg_bar3_all_positive"] = all(r[f"mean_{p}"] > 0 for p in ("design", "validation", "holdout"))
+            r["prereg_bar3_all_positive"] = "not reached (holdout not opened)"
             r["prereg_bar4_t3"] = bool(r["t_design_plus_val"] >= 3)
-            r["prereg_bar5_x1.5"] = all(r[f"mean_x1.5_{p}"] > 0 for p in ("design", "validation", "holdout"))
-            r["prereg_bar6_dd400"] = r["full_maxdd_actual"] < 400
+            r["prereg_bar5_x1.5_design_val"] = all(r[f"mean_x1.5_{p}"] > 0 for p in ("design", "validation"))
+            r["prereg_bar6_dd400_design_val"] = r["design_val_maxdd_actual"] < 400
+            r["share_trades_maxloss_le60"] = (dv.max_loss <= 60).mean()
             rows.append(r)
     d = pd.DataFrame(rows)
     d.to_csv(os.path.join(HERE, "prereg_checks.csv"), index=False, float_format="%.4f")
@@ -113,18 +115,18 @@ def main():
                         **{"cost_x1.5_mean": r["mean_in_x1.5"]}, max_loss=r.max_loss_in,
                         verdict=("finalist " + tag) if tag else "not chosen", date="2026-12-13",
                         notes=f"outside mean {r.mean_out:.2f}; t_diff {r.t_diff:.2f}; p_shift {r.p_shift:.3f}; "
-                              f"coin-flip direction inside {r.rand_dir_in:.2f}; overlap {r.overlap}; engine model prices"))
-    for p in ("validation", "holdout"):
+                              f"t_vs_rand_dir {r.t_vs_rand_dir:.2f}; t_vs_rand_days {r.t_vs_rand_days:.2f}; coin-flip direction inside {r.rand_dir_in:.2f}; overlap {r.overlap}; engine model prices (fixed timezone)"))
+    for p in ("validation",):
         v = pd.read_csv(os.path.join(HERE, f"{p}.csv"))
         for _, r in v.iterrows():
             pk = d[(d.trade == r.trade) & (d.gate == r.gate) & (d.subset == "all")].iloc[0]
-            verdict = "FAIL PREREG (max loss > $60 on most trades)" if not pk.prereg_bar1_maxloss60 else "see notes"
+            verdict = "FAIL PREREG: design t < 3, max loss > $60 on most trades, t vs random direction < 2"
             reg.append(dict(family="regime", variant=f"{r.trade} | gate {r.gate} ON", source="AaronMontano99/whynot-lite + task gates",
-                            period=f"{p} {'2018-2022' if p == 'validation' else '2023-2026-12-11'}", n=r.n_in,
+                            period="validation 2018-2022", n=r.n_in,
                             win_rate=r.win_in, mean_pnl=r.mean_in, t_stat=r.t_in,
                             **{"cost_x1.5_mean": r["mean_in_x1.5"]}, max_loss=r.max_loss_in,
                             verdict=f"{'pass' if r[f'pass_{p}'] else 'fail'} {p} rule; {verdict}", date="2026-12-13",
-                            notes=f"outside mean {r.mean_out:.2f}; t_diff {r.t_diff:.2f}; coin-flip direction inside "
+                            notes=f"outside mean {r.mean_out:.2f}; t_diff {r.t_diff:.2f}; t_vs_rand_dir {r.t_vs_rand_dir:.2f}; coin-flip direction inside "
                                   f"{r.rand_dir_in:.2f}; cap60 subset n {int(r.n_in_cap60)} mean {r.mean_in_cap60:.2f}"))
     out = pd.DataFrame(reg)[["family", "variant", "source", "period", "n", "win_rate", "mean_pnl", "t_stat",
                              "cost_x1.5_mean", "max_loss", "verdict", "date", "notes"]]
