@@ -1,0 +1,59 @@
+{
+ "rule": "(fixed before running): (trade, gate) pairs with mean_in > 0 at cost x1.0 and x1.5 and\n  mean_in > mean_out in design, ranked by t_diff, at most 4. \"clears_bar\" = t_diff >= 3 AND t_in >= 3\n  (69 gate x trade tests > 20, so the bar is 3).\nValidation pass (fixed before running): mean_in > 0 at x1.0 and x1.5, and mean_in > mean_out, in 2018-2022.",
+ "n_gates": 23,
+ "n_tests": 69,
+ "finalists": [
+  {
+   "trade": "put_credit0",
+   "gate": "above_sma20",
+   "n_in": 372,
+   "mean_in": 11.506021505376344,
+   "mean_in_x1.5": 10.963333333333333,
+   "mean_out": 1.2496089385474876,
+   "diff": 10.256412566828857,
+   "t_in": 10.701795364995386,
+   "t_diff": 3.874716196481815,
+   "p_shift": 0.0,
+   "clears_bar": true
+  },
+  {
+   "trade": "put_credit0",
+   "gate": "above_sma50",
+   "n_in": 404,
+   "mean_in": 9.667524752475249,
+   "mean_in_x1.5": 9.129999999999999,
+   "mean_out": 4.06965986394558,
+   "diff": 5.597864888529669,
+   "t_in": 8.709534243580373,
+   "t_diff": 1.9269154131748967,
+   "p_shift": 0.012,
+   "clears_bar": false
+  },
+  {
+   "trade": "put_credit0",
+   "gate": "trend_all_up",
+   "n_in": 322,
+   "mean_in": 9.895155279503108,
+   "mean_in_x1.5": 9.376894409937886,
+   "mean_out": 5.754061135371181,
+   "diff": 4.141094144131927,
+   "t_in": 8.46855061840064,
+   "t_diff": 1.7677191751505132,
+   "p_shift": 0.042,
+   "clears_bar": false
+  },
+  {
+   "trade": "put_credit0",
+   "gate": "vrp_low",
+   "n_in": 175,
+   "mean_in": 10.062857142857142,
+   "mean_in_x1.5": 9.525714285714285,
+   "mean_out": 7.295000000000002,
+   "diff": 2.7678571428571406,
+   "t_in": 5.425750956866644,
+   "t_diff": 1.20982502846632,
+   "p_shift": 0.119,
+   "clears_bar": false
+  }
+ ]
+}
