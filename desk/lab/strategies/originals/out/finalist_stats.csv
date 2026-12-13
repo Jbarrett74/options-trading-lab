@@ -1,0 +1,4 @@
+finalist,variant,n_design_val,mean_design_val,t_design_val,n_oos,mean_oos,median_oos,win_oos,excess_over_random_oos,maxdd_full_seq,maxdd_oos_seq,boot_ruin_pct,boot_median_end,boot_p05_end,boot_median_maxdd,boot_p95_maxdd,total_pnl_all,top3_years,losing_years,years
+F1,H1|IWM|bullcall|W2|ret<=-1.5|tp2,253,18.343,4.723,178,19.574,49.340,0.539,10.536,362.360,362.360,0.000,4524.940,3019.216,366.940,619.494,6341.880,2020:713;2025:527;2014:519,1,22
+F2,H1|IWM|bullcall|W2|ret<=-1.0|tp2,351,17.359,5.228,256,19.101,47.880,0.531,8.918,319.880,270.400,0.100,5911.560,4171.092,417.740,678.184,8293.800,2020:912;2014:895;2019:640,1,22
+F4,H5|IWM|bullput|W2|ret<=-1.5|hold,228,13.610,2.453,162,8.142,-49.080,0.321,8.142,1230.680,1230.680,7.700,2308.040,44.908,776.800,1393.566,3352.580,2020:958;2013:735;2019:390,5,22

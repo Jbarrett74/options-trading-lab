@@ -104,3 +104,6 @@ SPY 2000-2026, one entry per week: 1-wide debit spread, short strike about 2% ou
 - Like today (trend down and the prior day down 1% or more): at the money -$8.52 (513), 1.4% out -$14.55. No better than trend down alone.
 - The at-the-money 704/703 at 0.51 also fails the reward/risk rule (0.49 / 0.51 = 0.96).
 - Verdict: no edge. Moving closer to spot cuts the loss but does not remove it. The friction of a 1-wide spread is the main cost. A wider spread would cut that friction per dollar risked but breaks the $45 max loss, so the rule as written has no tested way to win. Caveat: one day of quotes at elevated IV (27-29%) used as a fixed debit, no option model.
+
+## Data warning (2026-12-13): sections 7 to 12 used shifted intraday times
+The SPY 1-minute file stores US/Eastern times, but those scripts read them as UTC. Their "10:07am" entry was really about 2:07pm ET (3:07pm in winter), and their exit "close" came from the last bar up to 8pm ET, an after-hours price. The no-edge verdicts are probably unchanged, because the conclusions came from losses of $8 to $24 per trade [Likely], but the exact numbers are wrong. desk/lab/engine.py is fixed; new desk results use the fixed times.

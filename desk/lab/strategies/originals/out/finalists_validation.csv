@@ -1,0 +1,5 @@
+finalist,variant,period_label,n,win_rate,mean_pnl,median_pnl,t_stat,cost_x15_mean,worst,max_loss_max,mean_entry_cost,random_dir_mean,verdict,notes
+F1,H1|IWM|bullcall|W2|ret<=-1.5|tp2,validation 2018-2022,103,0.534,17.311,48.840,2.568,12.752,-59.080,59.160,0.521,8.449,pass validation,random-direction mean 8.45; median 48.84; worst -59.08
+F2,H1|IWM|bullcall|W2|ret<=-1.0|tp2,validation 2018-2022,136,0.551,19.772,49.840,3.368,14.638,-59.080,59.160,0.508,10.201,pass validation,random-direction mean 10.20; median 49.84; worst -59.08
+F3,H2|IWM|bullcall|W2|opex|hold,validation 2018-2022,60,0.233,-9.647,-46.080,-1.026,-10.620,-59.080,59.160,0.488,-0.980,fail validation,random-direction mean -0.98; median -46.08; worst -59.08
+F4,H5|IWM|bullput|W2|ret<=-1.5|hold,validation 2018-2022,94,0.340,11.377,-48.080,1.249,6.263,-59.080,59.160,-1.477,2.058,pass validation,random-direction mean 2.06; median -48.08; worst -59.08

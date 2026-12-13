@@ -1,0 +1,4 @@
+finalist,variant,period_label,n,win_rate,mean_pnl,median_pnl,t_stat,cost_x15_mean,worst,max_loss_max,mean_entry_cost,random_dir_mean,verdict,notes
+F1,H1|IWM|bullcall|W2|ret<=-1.5|tp2,holdout 2023-2026,75,0.547,22.682,50.840,2.904,18.934,-58.080,59.160,0.497,9.845,pass holdout,random-direction mean 9.85; median 50.84; worst -58.08
+F2,H1|IWM|bullcall|W2|ret<=-1.0|tp2,holdout 2023-2026,120,0.508,18.341,24.880,2.975,15.502,-59.080,59.160,0.486,10.162,pass holdout,random-direction mean 10.16; median 24.88; worst -59.08
+F4,H5|IWM|bullput|W2|ret<=-1.5|hold,holdout 2023-2026,68,0.294,3.670,-49.580,0.353,-1.017,-59.080,59.160,-1.490,-2.845,fail holdout,random-direction mean -2.84; median -49.58; worst -59.08

@@ -1,0 +1,3 @@
+cache/
+*.pkl
+trades_*.csv

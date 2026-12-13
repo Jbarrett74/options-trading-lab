@@ -1,0 +1,1 @@
+date,time_et,ticker,event,spot,ref_spot,net_gex,net_gex_short_all,regime,gate_vote,flip_cumsum,flip_per_strike,flip_scenario,regime_cumsum,regime_per_strike,regime_scenario,call_wall,put_wall,expiries,n_contracts,move_abs_pct,range_pct,pin_wall,err_wall,err_flat,wall_closer,candidate_id,strategy,candidate_dir,gamma_agrees,pnl,snapshot,notes

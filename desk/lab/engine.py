@@ -305,13 +305,17 @@ EVENTS_START = date(2022, 1, 1)
 
 # ---- SPY intraday (1-minute 2000-01-03..2026-04-09, then Robinhood 5-minute) -------------------------------
 def _build_intraday_cache(path):
-    """Parse the 1-minute file (UTC) and the Robinhood 5-minute file into one ET regular-session array."""
+    """Parse the 1-minute file and the Robinhood 5-minute file into one ET regular-session array.
+
+    The 1-minute file's timestamps are naive US/Eastern wall-clock times (04:00-20:00, extended hours included),
+    NOT UTC: the 09:30 bar's open matches the official open (2015-03-02 210.78). Fixed 2026-12-13; before that fix
+    this loader shifted every bar by 4-5 hours. The Robinhood 5-minute file is true UTC."""
     from zoneinfo import ZoneInfo
     et = ZoneInfo("America/New_York")
     parts = []
     with gzip.open(MIN1_PATH, "rt") as f:
-        m1 = pd.read_csv(f)  # timestamp (UTC), open, high, low, close, volume; rows not sorted
-    ts = pd.to_datetime(m1.timestamp, utc=True).dt.tz_convert(et)
+        m1 = pd.read_csv(f)  # timestamp (naive US/Eastern), open, high, low, close, volume; rows not sorted
+    ts = pd.to_datetime(m1.timestamp)  # already ET wall-clock time; do not convert
     m1 = pd.DataFrame({"d": ts.dt.date, "m": ts.dt.hour * 60 + ts.dt.minute, "o": m1.open, "h": m1.high,
                        "l": m1.low, "c": m1.close, "res": 1}).drop_duplicates(["d", "m"])
     parts.append(m1)

@@ -33,3 +33,5 @@ Nothing here changes after results are seen. Changes go under "Amendments" at th
 
 ## Amendments
 (none)
+- 2026-12-13, data bug (before any v2 result was reported to the user): the SPY 1-minute file's timestamps are US/Eastern wall-clock time, not UTC. The engine and older scripts read them as UTC, so intraday entries and stops were shifted by 4-5 hours. Engine fixed in desk/lab/engine.py; every SPY intraday result produced before the fix must be re-run. QQQ/IWM results use daily data only and are not affected. Old studies in docs/findings.md sections 7-12 used the same wrong conversion (entry was really about 2-3pm ET and the exit price came from the 8pm after-hours bar) and are flagged there.
+- 2026-12-13, stricter gates added after the first results, never looser: (8) a finalist must beat the same trade taken in a random direction (or on random days) by t >= 2, because random-direction IWM debit spreads came out positive, which points to a pricing bias; (9) every finalist must be repriced on real expired-option bars (Robinhood get_option_historicals, available back to about 2018) and stay positive.
