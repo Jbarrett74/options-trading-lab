@@ -1,0 +1,7 @@
+subset,finalist,n,engine_pnl_mean,engine_pnl_t,real_pnl_fit_mean,real_pnl_fit_t,real_pnl_fit_x15_mean,real_pnl_fit_x15_t,real_pnl_harsh_mean,real_pnl_harsh_t,mid_gap_real_minus_engine
+all 32,all,32,20.523,1.841,5.042,0.398,2.549,0.203,-9.454,-0.754,0.079
+all 32,F1,22,19.671,1.411,5.720,0.359,3.172,0.201,-11.784,-0.757,0.074
+all 32,F2,27,16.859,1.384,4.171,0.306,1.600,0.118,-10.960,-0.803,0.076
+cap-compliant (real max loss <= $60),all,12,6.393,0.414,-5.608,-0.365,-7.421,-0.492,-19.690,-1.379,0.131
+cap-compliant (real max loss <= $60),F1,8,3.025,0.142,-11.088,-0.566,-12.808,-0.664,-34.071,-2.519,0.109
+cap-compliant (real max loss <= $60),F2,10,13.088,0.736,0.994,0.056,-0.912,-0.052,-14.887,-0.884,0.133

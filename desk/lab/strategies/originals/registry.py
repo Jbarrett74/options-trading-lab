@@ -41,6 +41,29 @@ for p in ("validation", "holdout"):
                              mean_pnl=round(r.mean_pnl, 2), t_stat=round(r.t_stat, 2),
                              **{"cost_x1.5_mean": round(r.cost_x15_mean, 2)}, max_loss=round(r.max_loss_max, 2),
                              verdict=r.verdict, date=DATE, notes=r.notes))
+g8 = f"{OUT}/gate8_excess_over_random.csv"
+if os.path.exists(g8):
+    for _, r in pd.read_csv(g8).iterrows():
+        if r.period not in ("design+validation", "validation", "holdout"):
+            continue
+        rows.append(dict(family="originals", variant=f"{r.finalist} excess over random direction (gate 8)",
+                         source="desk/lab/engine.py, trade minus coin-flip mirror", period=r.period, n=int(r.n),
+                         win_rate="", mean_pnl=round(r.excess_mean, 2), t_stat=round(r.excess_t, 2),
+                         **{"cost_x1.5_mean": ""}, max_loss=59.16,
+                         verdict=("pass gate 8" if r.excess_t >= 2 else "below t 2"), date=DATE,
+                         notes=f"trade mean {r.mean_pnl:.2f}; random-direction mean {r.random_dir_mean:.2f}"))
+g9 = f"{OUT}/gate9_real_reprice_summary.csv"
+if os.path.exists(g9):
+    for _, r in pd.read_csv(g9).iterrows():
+        if r.finalist == "all":
+            continue
+        rows.append(dict(family="originals", variant=f"{r.finalist} real expired-option bars (gate 9), {r.subset}",
+                         source="Robinhood get_option_historicals daily closes, entry at entry-day close",
+                         period="2020-04 to 2023-05 sample", n=int(r.n), win_rate="",
+                         mean_pnl=round(r.real_pnl_fit_mean, 2), t_stat=round(r.real_pnl_fit_t, 2),
+                         **{"cost_x1.5_mean": round(r.real_pnl_fit_x15_mean, 2)}, max_loss="",
+                         verdict="fail gate 9 (not distinguishable from zero; negative at harsh cost)", date=DATE,
+                         notes=f"engine same trades {r.engine_pnl_mean:.2f}; harsh cost {r.real_pnl_harsh_mean:.2f}; real mid minus engine mid {r.mid_gap_real_minus_engine:.3f}"))
 cols = "family,variant,source,period,n,win_rate,mean_pnl,t_stat,cost_x1.5_mean,max_loss,verdict,date,notes".split(",")
 pd.DataFrame(rows)[cols].to_csv(os.path.join(REPO, "desk/results/originals_registry.csv"), index=False)
 print(len(rows), "rows")
