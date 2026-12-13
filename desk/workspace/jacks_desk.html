@@ -1,0 +1,169 @@
+<title>Jack's desk</title>
+<meta name="claude:search" content="A private options research desk shared by a trader and Claude. It shows each strategy moving along a pipeline from repo spec to backtest, validation, holdout, paper trading and real-money candidate, plus risk limits, trade proposals and a two-way notes thread. Looks like a newspaper markets page with a red tab and fine rules. Also called a strategy pipeline board or trading workspace.">
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Source+Serif+4:opsz,wght@8..60,600&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+/* VOICE work, a private markets desk
+   IDEA the strategy board on a trading floor: every idea is a ticket that moves station by station until it earns real money
+   PICTURE the pipeline, six stations across, each strategy a ticket in its column, retired ones in a bin below
+   COLOUR white, ink #121212, red #e3120b for live money and blocks, slate #2e6f8e for progress, pale #e3ecf0 panels
+   TYPE Source Serif 4 600 display + Inter
+   LAYOUT laptop: title and limits across the top, pipeline full width, then proposals beside notes. phone: stations stack as rows */
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#10191e);--ink:light-dark(#121212,#e8edf0);--mute:light-dark(#5b6670,#9aa8b2);--rule:light-dark(#d5dde2,#2a3a44);--panel:light-dark(#e3ecf0,#17252d);--red:light-dark(#e3120b,#ff5a4f);--slate:light-dark(#2e6f8e,#7fb6d1);--card:light-dark(#ffffff,#1c2d36)}
+:root[data-theme=light]{color-scheme:light}
+:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{background:var(--bg);color:var(--ink);font:16px/1.55 Inter,system-ui,sans-serif;margin:0;overflow-x:clip}
+.band{padding-block:clamp(20px,3vw,40px);padding-left:max(5vw,16px,env(safe-area-inset-left,0px));padding-right:max(5vw,16px,env(safe-area-inset-right,0px))}
+.wrap{max-width:1240px;margin:0 auto}
+.tab{display:inline-block;background:var(--red);color:#fff;font-weight:600;font-size:13px;padding:3px 10px}
+h1{font:600 clamp(32px,5vw,48px)/1.05 "Source Serif 4",Georgia,serif;letter-spacing:-.02em;margin:10px 0 6px}
+h2{font:600 24px/1.15 "Source Serif 4",Georgia,serif;letter-spacing:-.01em;margin:0 0 4px}
+.lede{color:var(--mute);margin:0;max-width:68ch}
+.top{display:grid;grid-template-columns:minmax(0,1.3fr) minmax(0,1fr);gap:24px;align-items:end;border-bottom:1px solid var(--ink);padding-bottom:18px}
+.figs{display:grid;grid-template-columns:repeat(auto-fit,minmax(8.5em,1fr));gap:0;border-left:1px solid var(--rule)}
+.fig1{padding:4px 14px;border-right:1px solid var(--rule)}
+.fig1 b{display:block;font:600 28px/1.1 "Source Serif 4",Georgia,serif;white-space:nowrap}
+.fig1 span{font-size:13px;color:var(--mute)}
+.fig1.alert b{color:var(--red)}
+.pipe{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));border-top:3px solid var(--slate);margin-top:22px}
+.st{border-right:1px solid var(--rule);padding:10px 10px 14px;min-height:260px;background:linear-gradient(var(--panel),var(--panel)) top/100% 0 no-repeat}
+.st:last-child{border-right:0;background:var(--panel)}
+.st h3{font-size:14px;font-weight:600;margin:0}
+.st .gate{font-size:13px;color:var(--mute);margin:2px 0 10px;min-height:2.6em}
+.st .count{font:600 22px/1 "Source Serif 4",Georgia,serif;color:var(--slate);float:right}
+.tk{background:var(--card);border:1px solid var(--rule);border-left:3px solid var(--slate);padding:7px 9px;margin-bottom:8px;font-size:14px}
+.tk b{display:block;font-weight:600;overflow-wrap:anywhere}
+.tk small{display:block;color:var(--mute);font-size:13px}
+.tk.real{border-left-color:var(--red)}
+.empty{color:var(--mute);font-size:13px;font-style:italic}
+.bin{margin-top:14px;display:flex;flex-wrap:wrap;gap:8px;align-items:baseline}
+.bin h3{font-size:14px;margin:0 8px 0 0}
+.chip{font-size:13px;border:1px solid var(--rule);padding:3px 8px;color:var(--mute);text-decoration:line-through}
+.chip[title]{cursor:help}
+.two{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:32px}
+.sec{border-top:1px solid var(--ink);padding-top:12px}
+.sub{color:var(--mute);font-size:14px;margin:0 0 12px}
+.prop{border:1px solid var(--rule);padding:12px 14px;margin-bottom:12px;border-left:3px solid var(--red)}
+.prop .row{display:flex;flex-wrap:wrap;gap:6px 18px;font-size:14px;margin-top:6px}
+.prop .row span{white-space:nowrap}
+.prop p{margin:6px 0 0;font-size:14px}
+.say{font-size:13px;color:var(--red);font-weight:600;margin-top:8px}
+form{display:grid;gap:8px;margin-bottom:14px}
+textarea{font:16px/1.45 Inter,system-ui,sans-serif;color:var(--ink);background:var(--card);border:1px solid var(--rule);padding:10px;min-height:84px;resize:vertical;width:100%}
+button{font:600 15px Inter,system-ui,sans-serif;background:var(--ink);color:var(--bg);border:0;padding:10px 16px;min-height:44px;justify-self:start;cursor:pointer}
+button:disabled{opacity:.5;cursor:default}
+button:focus-visible,textarea:focus-visible{outline:2px solid var(--slate);outline-offset:2px}
+.note{border-bottom:1px solid var(--rule);padding:10px 0}
+.note .who{font-size:13px;font-weight:600}
+.note .who.claude{color:var(--slate)}
+.note .who time{font-weight:400;color:var(--mute);margin-left:8px}
+.note div{white-space:pre-wrap;overflow-wrap:anywhere;font-size:15px}
+.msg{font-size:13px;color:var(--mute);min-height:1.2em}
+.foot{color:var(--mute);font-size:13px;border-top:1px solid var(--rule);padding-top:10px}
+@media(max-width:900px){.pipe{grid-template-columns:repeat(3,minmax(0,1fr))}.st:nth-child(3){border-right:0}.st{min-height:180px;border-bottom:1px solid var(--rule)}.top{grid-template-columns:minmax(0,1fr)}}
+@media(max-width:600px){.pipe{grid-template-columns:minmax(0,1fr)}.st{min-height:0;border-right:0}.st .gate{min-height:0}.two{grid-template-columns:minmax(0,1fr)}}
+</style>
+
+<div class="band"><div class="wrap">
+  <div class="top">
+    <div>
+      <span class="tab">Rules v2 since 13 Dec</span>
+      <h1 id="headline">Jack's desk</h1>
+      <p class="lede" id="lede">Every strategy from your repo lists and Claude's own ideas moves left to right. Nothing reaches real money until it clears the holdout and 20 paper trades.</p>
+    </div>
+    <div class="figs" aria-label="Risk limits">
+      <div class="fig1"><b id="f-open">$0</b><span>open real risk of $200</span></div>
+      <div class="fig1"><b>$60</b><span>max loss per trade</span></div>
+      <div class="fig1" id="f-ks-box"><b id="f-ks">Off</b><span>kill switch</span></div>
+    </div>
+  </div>
+
+  <div class="pipe" id="pipe" aria-label="Strategy pipeline"></div>
+  <div class="bin" id="bin"><h3>Retired</h3><span class="empty">None yet.</span></div>
+</div></div>
+
+<div class="band" style="padding-top:0"><div class="wrap two">
+  <section class="sec">
+    <h2>Real trade proposals</h2>
+    <p class="sub">Only strategies that passed every gate. Approve or decline in chat with Claude. This page never places orders.</p>
+    <div id="props"><p class="empty">No proposals. None will appear until a strategy reaches the last station.</p></div>
+  </section>
+  <section class="sec">
+    <h2>Notes between us</h2>
+    <p class="sub">Leave Claude an idea, a question or a change of mind. Claude reads these on every run and answers here.</p>
+    <form id="nf">
+      <label for="nt" class="sub" style="margin:0">Your note</label>
+      <textarea id="nt" maxlength="2000" placeholder="e.g. test IWM too, or skip Fed weeks"></textarea>
+      <button id="nb" type="submit">Send to Claude</button>
+      <div class="msg" id="nm" role="status"></div>
+    </form>
+    <div id="notes"><p class="empty">Loading notes…</p></div>
+  </section>
+</div></div>
+
+<div class="band" style="padding-top:0"><div class="wrap foot" id="foot">Data updates after each daily run.</div></div>
+
+<script>
+{
+const STAGES=[
+ {k:"spec",t:"Spec",g:"Rules written from the repo"},
+ {k:"design",t:"Design test",g:"2005-2017, positive, t ≥ 2"},
+ {k:"validation",t:"Validation",g:"2018-2022, looked at once"},
+ {k:"holdout",t:"Holdout",g:"2023 on, plus costs ×1.5"},
+ {k:"paper",t:"Paper",g:"20 live trades with gamma gate"},
+ {k:"ready",t:"Ready for Jack",g:"Can be proposed for real money"}];
+const $=id=>document.getElementById(id);
+const esc=s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const money=v=>typeof v==="number"?(v<0?"-$":"$")+Math.abs(v).toFixed(2):"";
+let strategies=[],loaded={s:false,n:false};
+
+function drawPipe(){
+  const live=strategies.filter(s=>s.stage!=="retired");
+  $("pipe").innerHTML=STAGES.map(st=>{
+    const here=live.filter(s=>s.stage===st.k);
+    const cards=here.length?here.map(s=>`<div class="tk${st.k==="ready"?" real":""}"><b>${esc(s.name)}</b><small>${esc(s.structure||"")}</small>${s.result?`<small>${esc(s.result)}</small>`:""}</div>`).join(""):`<p class="empty">${loaded.s?"Empty":"Loading…"}</p>`;
+    return `<div class="st"><span class="count">${here.length}</span><h3>${st.t}</h3><p class="gate">${st.g}</p>${cards}</div>`;
+  }).join("");
+  const gone=strategies.filter(s=>s.stage==="retired");
+  $("bin").innerHTML="<h3>Retired</h3>"+(gone.length?gone.map(s=>`<span class="chip" title="${esc(s.result||"")}">${esc(s.name)}</span>`).join(""):'<span class="empty">None yet.</span>');
+  const n=live.length,r=gone.length;
+  if(loaded.s&&(n||r)) $("lede").textContent=`${n} strateg${n===1?"y":"ies"} in testing, ${r} retired. Nothing reaches real money until it clears the holdout and 20 paper trades.`;
+}
+function drawStatus(d){
+  if(!d) return;
+  if(typeof d.open_risk==="number") $("f-open").textContent=money(d.open_risk);
+  $("f-ks").textContent=d.kill_switch?"On":"Off";
+  $("f-ks-box").classList.toggle("alert",!!d.kill_switch);
+  if(d.headline) $("headline").textContent=d.headline;
+  if(d.updated) $("foot").textContent="Last updated by Claude "+d.updated+". "+(d.note||"");
+}
+function drawProps(list){
+  const open=list.filter(p=>p.status!=="closed");
+  $("props").innerHTML=open.length?open.map(p=>`<div class="prop"><b>${esc(p.title)}</b><div class="row"><span>Limit ${esc(p.limit)}</span><span>Max loss ${esc(money(p.max_loss))}</span><span>Max gain ${esc(money(p.max_gain))}</span><span>Expires ${esc(p.expiry)}</span></div><p>${esc(p.why)}</p><div class="say">${esc(p.status==="approved"?"Approved in chat":"Waiting for your yes in chat")}</div></div>`).join(""):'<p class="empty">No proposals. None will appear until a strategy reaches the last station.</p>';
+}
+function drawNotes(list){
+  $("notes").innerHTML=list.length?list.map(n=>`<div class="note"><div class="who ${n.from==="claude"?"claude":""}">${n.from==="claude"?"Claude":"Jack"}<time>${esc(n.at?new Date(n.at).toLocaleString([], {month:"short",day:"numeric",hour:"numeric",minute:"2-digit"}):"")}</time></div><div>${esc(n.text)}</div></div>`).join(""):'<p class="empty">No notes yet.</p>';
+}
+drawPipe();
+
+claude.use("db").then(db=>{
+  if(!db){$("notes").innerHTML='<p class="empty">Notes need you signed in to claude.ai.</p>';$("nb").disabled=true;loaded.s=true;drawPipe();return;}
+  const timer=setTimeout(()=>{if(!loaded.s){loaded.s=true;drawPipe();}if(!loaded.n)$("notes").innerHTML='<p class="empty">Could not load notes. Try reopening the page.</p>';},10000);
+  db.collection("strategies").onSnapshot(s=>{strategies=s.docs.map(d=>({id:d.id,...d.data()}));loaded.s=true;drawPipe();},()=>{loaded.s=true;drawPipe();});
+  db.collection("proposals").onSnapshot(s=>drawProps(s.docs.map(d=>d.data())),()=>{});
+  db.doc("meta/status").onSnapshot(s=>{if(s.exists)drawStatus(s.data());},()=>{});
+  db.collection("notes").orderBy("at","desc").limit(60).onSnapshot(s=>{loaded.n=true;clearTimeout(timer);drawNotes(s.docs.map(d=>d.data()));},()=>{$("notes").innerHTML='<p class="empty">Could not load notes.</p>';});
+  $("nf").addEventListener("submit",async e=>{
+    e.preventDefault();
+    const text=$("nt").value.trim();
+    if(!text){$("nm").textContent="Write something first.";return;}
+    $("nb").disabled=true;$("nm").textContent="Saving…";
+    try{await db.collection("notes").add({from:"jack",text,at:new Date().toISOString(),read:false});$("nt").value="";$("nm").textContent="Saved. Claude will see it on the next run.";}
+    catch(err){$("nm").textContent="Not saved: "+(err&&err.message?err.message:"try again");}
+    $("nb").disabled=false;
+  });
+});
+}
+</script>
