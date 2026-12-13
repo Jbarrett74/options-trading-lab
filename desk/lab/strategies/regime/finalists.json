@@ -1,0 +1,67 @@
+{
+ "rule": "(fixed before running): (trade, gate) pairs with mean_in > 0 at cost x1.0 and x1.5 and\n  mean_in > mean_out in design, ranked by t_diff, at most 4. \"clears_bar\" = t_diff >= 3 AND t_in >= 3\n  (69 gate x trade tests > 20, so the bar is 3).\nValidation pass (fixed before running): mean_in > 0 at x1.0 and x1.5, and mean_in > mean_out, in 2018-2022.\nHoldout (rule tightened 2026-12-13 after the timezone fix, before the corrected validation was run): opened\n  only for finalists that clear the design bar AND pass validation.",
+ "n_gates": 23,
+ "n_tests": 69,
+ "finalists": [
+  {
+   "trade": "put_credit0",
+   "gate": "above_sma20",
+   "n_in": 372,
+   "mean_in": 2.62967741935484,
+   "mean_in_x1.5": 2.0762365591397844,
+   "mean_out": -3.3649162011173166,
+   "diff": 5.994593620472156,
+   "t_in": 1.5425782908447871,
+   "t_diff": 1.7746984500007252,
+   "p_shift": 0.037,
+   "t_vs_rand_dir": 1.7543747648451862,
+   "t_vs_rand_days": 1.1423677056672088,
+   "clears_bar": false
+  },
+  {
+   "trade": "put_credit0",
+   "gate": "vrp_low",
+   "n_in": 175,
+   "mean_in": 4.022857142857144,
+   "mean_in_x1.5": 3.3542857142857136,
+   "mean_out": -0.8725531914893598,
+   "diff": 4.895410334346504,
+   "t_in": 1.5433731781373998,
+   "t_diff": 1.5401246903219863,
+   "p_shift": 0.085,
+   "t_vs_rand_dir": 1.8570997328678396,
+   "t_vs_rand_days": 1.2816271072101932,
+   "clears_bar": false
+  },
+  {
+   "trade": "put_credit0",
+   "gate": "trend_all_up",
+   "n_in": 322,
+   "mean_in": 2.628074534161492,
+   "mean_in_x1.5": 2.119130434782608,
+   "mean_out": -2.0537991266375526,
+   "diff": 4.681873660799045,
+   "t_in": 1.5075774315371486,
+   "t_diff": 1.486436484754872,
+   "p_shift": 0.086,
+   "t_vs_rand_dir": 1.6550228102318718,
+   "t_vs_rand_days": 1.1162090082617464,
+   "clears_bar": false
+  },
+  {
+   "trade": "put_credit0",
+   "gate": "vix_low",
+   "n_in": 207,
+   "mean_in": 3.320966183574879,
+   "mean_in_x1.5": 2.807536231884057,
+   "mean_out": -0.9055813953488355,
+   "diff": 4.226547578923714,
+   "t_in": 1.5933167141894744,
+   "t_diff": 1.450805294433289,
+   "p_shift": 0.074,
+   "t_vs_rand_dir": 1.7003738746891501,
+   "t_vs_rand_days": 1.2659899691739358,
+   "clears_bar": false
+  }
+ ]
+}

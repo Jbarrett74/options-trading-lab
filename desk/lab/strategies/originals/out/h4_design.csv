@@ -1,7 +1,7 @@
 variant,n,win_rate,mean_pnl,median_pnl,t_stat,cost_x15_mean,worst,max_loss_max,mean_entry_cost,random_dir_mean,fill_rate
-H4|SPY|bullcall|W2|ret<=-1.0|limitmid_nochase,92,0.304,8.029,-41.080,0.924,7.989,-56.080,57.160,0.446,12.420,0.564
-H4|SPY|bullcall|W2|ret<=-1.0|limitmid_chase,134,0.336,7.360,-41.080,1.049,7.007,-76.080,76.160,0.480,0.450,0.522
-H4|SPY|bullcall|W2|ret<=-1.5|limitmid_nochase,53,0.302,0.694,-42.080,0.065,0.654,-56.080,56.160,0.457,25.520,0.589
-H4|SPY|bullcall|W2|ret<=-1.5|limitmid_chase,76,0.316,2.144,-44.080,0.230,1.788,-76.080,76.160,0.493,-0.185,0.566
-H4|SPY|bullcall|W2|opex|limitmid_nochase,83,0.289,-4.996,-36.080,-0.691,-5.036,-57.080,57.160,0.427,6.770,0.535
-H4|SPY|bullcall|W2|opex|limitmid_chase,155,0.303,-1.667,-35.080,-0.307,-1.952,-66.080,66.160,0.442,-8.032,0.535
+H4|SPY|bullcall|W2|ret<=-1.0|limitmid_nochase,100,0.290,3.440,-42.080,0.429,3.400,-57.080,57.160,0.465,5.870,0.633
+H4|SPY|bullcall|W2|ret<=-1.0|limitmid_chase,134,0.336,7.674,-40.080,1.097,7.350,-68.080,92.160,0.494,0.651,0.649
+H4|SPY|bullcall|W2|ret<=-1.5|limitmid_nochase,60,0.300,5.987,-43.580,0.547,5.947,-56.080,56.160,0.472,15.520,0.698
+H4|SPY|bullcall|W2|ret<=-1.5|limitmid_chase,76,0.316,4.104,-46.080,0.421,3.788,-68.080,68.160,0.506,0.756,0.684
+H4|SPY|bullcall|W2|opex|limitmid_nochase,87,0.310,4.725,-35.080,0.610,4.685,-57.080,57.160,0.428,7.151,0.561
+H4|SPY|bullcall|W2|opex|limitmid_chase,155,0.277,-3.699,-39.080,-0.664,-4.004,-71.080,76.160,0.453,-7.564,0.561

@@ -18,7 +18,10 @@ Finalist rule (fixed before running): (trade, gate) pairs with mean_in > 0 at co
   mean_in > mean_out in design, ranked by t_diff, at most 4. "clears_bar" = t_diff >= 3 AND t_in >= 3
   (69 gate x trade tests > 20, so the bar is 3).
 Validation pass (fixed before running): mean_in > 0 at x1.0 and x1.5, and mean_in > mean_out, in 2018-2022.
-Holdout pass: the same in 2023+.
+Holdout (rule tightened 2026-12-13 after the timezone fix, before the corrected validation was run): opened
+  only for finalists that clear the design bar AND pass validation. Holdout pass: the same rule in 2023+.
+PREREG amendment 8 is reported as t_vs_rand_dir (paired: trade minus coin-flip of trade and mirror) and
+  t_vs_rand_days (inside mean minus all-days mean, over the inside standard error).
 """
 import json
 import os
@@ -94,6 +97,13 @@ def evaluate(b, gt, trade, gate, shifts=1000):
                        share_maxloss_le60_in=(x.max_loss.values[on & ok] <= 60).mean() if len(pin) else np.nan)
             mm = mir.reindex(x.index[on & ok])
             out["rand_dir_in"] = float(np.nanmean(0.5 * (pin + mm.values))) if len(pin) else np.nan
+            # PREREG amendment 8: beat the same trade in a random direction, and on random days, by t >= 2
+            dd = 0.5 * (pin - mm.values)
+            dd = dd[~np.isnan(dd)]
+            out["t_vs_rand_dir"] = tstat(dd, ov) if len(dd) > 2 else np.nan
+            allp = x.pnl.values[ok]
+            out["t_vs_rand_days"] = ((pin.mean() - allp.mean()) / (pin.std(ddof=1) / np.sqrt(len(pin) / ov))
+                                     if len(pin) > 2 else np.nan)
             # cap-compliant subset (max loss incl. fees <= $60, PREREG bar 1)
             cap = on & ok & (x.max_loss.values <= 60)
             out["n_in_cap60"] = int(cap.sum())
@@ -130,12 +140,13 @@ def design():
     cand = cand.sort_values("t_diff", ascending=False).head(4).copy()
     cand["clears_bar"] = (cand.t_diff >= 3) & (cand.t_in >= 3)
     fin = cand[["trade", "gate", "n_in", "mean_in", "mean_in_x1.5", "mean_out", "diff", "t_in", "t_diff",
-                "p_shift", "clears_bar"]]
+                "p_shift", "t_vs_rand_dir", "t_vs_rand_days", "clears_bar"]]
     with open(os.path.join(HERE, "finalists.json"), "w") as f:
         json.dump(dict(rule=__doc__.split("Finalist rule")[1].split("Holdout pass")[0].strip(),
                        n_gates=len(G.GATE_NAMES), n_tests=len(d), finalists=fin.to_dict("records")), f,
                   indent=1, default=float)
     cols = ["trade", "gate", "n_in", "n_out", "mean_in", "mean_out", "diff", "t_in", "t_diff", "p_shift",
+            "t_vs_rand_dir", "t_vs_rand_days",
             "mean_in_x1.5", "rand_dir_in", "n_in_cap60", "mean_in_cap60"]
     pd.set_option("display.width", 250)
     for t in TRADES:
@@ -148,7 +159,8 @@ def later(stage):
         fin = json.load(f)["finalists"]
     if stage == "holdout":
         v = pd.read_csv(os.path.join(HERE, "validation.csv"))
-        keep = set(zip(v[v.pass_validation].trade, v[v.pass_validation].gate))
+        fz = {(r["trade"], r["gate"]): r["clears_bar"] for r in fin}
+        keep = {(t, g) for t, g, p in zip(v.trade, v.gate, v.pass_validation) if p and fz[(t, g)]}
         fin = [r for r in fin if (r["trade"], r["gate"]) in keep]
         if not fin:
             print("no finalist passed validation; holdout not opened")

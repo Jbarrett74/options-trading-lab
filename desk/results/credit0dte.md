@@ -48,3 +48,16 @@ Added: A1s-A5s and C4s, the same rules run on each session's path multiplied by 
 strikes. Model prices scale with spot, so P&L is per spread in today's dollars. This brings the family to 17
 option-stage variants (bar t >= 2.0 by PREREG; t >= 3 is also reported because the signal grid was examined).
 B and C at 1 expected move or 0.20 delta pay far below 0.41 at 700 as well, so they were not rescaled.
+
+## Timestamp check (2026-12-13)
+This family's loader (common.intraday_table) read the 1-minute file as US/Eastern from its first run (2015-03-02
+09:30 bar opens 210.78). After the engine fix (commit 203539e), sim.py matches engine.simulate_vertical to the
+cent on 225 trades: 57 on 2026 5-minute days and 168 on 1-minute days sampled 2005-2026 (check_sim.py). The
+signal and design stages were re-run after the fix and are unchanged.
+
+## Finalists (chosen from design results only, written before any validation run)
+Only 4 variants both fit $60 and trade: A5, A5s, C4, C4s. All four FAIL the design bar already (mean negative,
+t between -5.6 and -19.5, worse than the random-direction baseline). They are carried to validation once for
+the record and to see whether later years differ (the floor-insurance author lost on 2024-26 prints). Holdout is
+opened only if one passes validation. B2 (the only positive design row, +$0.59, t 1.27) is excluded because its
+max loss is $99 > $60.
