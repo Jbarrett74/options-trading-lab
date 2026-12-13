@@ -1,5 +1,12 @@
 # Status and handoff
 
+## 2026-12-13 restart (rules v2, desk/)
+- Rules v2 live: $60 per trade, $200 total, Jack's yes before every real order. Test bar in desk/PREREG.md.
+- 11 strategy families tested (repo lists plus Claude originals). 0 passed. Results in desk/results/.
+- Last lead, IWM dip bull call (F1/F2), failed on 32 real expired IWM option trades: +$5.04/trade (t 0.40) vs +$20.52 on the engine. Engine underprices IWM vol historically (about 0.8x VIX vs realized 1.0-1.4x).
+- Gamma check is in forward test (100 sessions). Nothing at paper or ready stage. Real account flat as of 12/11.
+- Open for Jack: update the daily run's stored prompt to the new rulebook? Add 2:30pm and 3:55pm gamma runs? Neither changed.
+
 ## 2026-12-11 daily research run
 - 10:09am ET: no real trade. Real account flat, no working orders. Kill switch still tripped; it lifts Mon 12/14.
 - SPY fell 2.93% on 12/10 (703.50 close). Trend down on SPY, QQQ, IWM. Overseas mixed (Europe -0.4 to -1.1%, Japan and HK -0.25%, China +1.4%), so the 3 of 3 check fails as borderline. Gamma not run. No new shadow.
