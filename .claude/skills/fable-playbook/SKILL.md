@@ -16,7 +16,7 @@ This is the working method for the options trading lab. Follow it on every task:
    - Real money or hard to undo (place, cancel, replace or close a real order; change a scheduled task; delete anything): needs the user's own yes, in this conversation, for that specific action.
 3. Name what "done" looks like before you begin: which numbers will be reported, which file will be updated, what will be committed.
 4. Check the inputs exist before building on them. Is Robinhood connected? Is the market open (weekday, holiday, early close)? Is the quote timestamp recent? If an input is missing, the plan changes now, not at the end.
-5. Check the limits against live data, not memory: max loss $45 per real trade, $125 total open real risk, kill switch after 3 losses in a row or a weekly realized loss over $60. Pull positions and working orders before saying how much room is left.
+5. Check the limits against live data, not memory: max loss $60 per real trade, $200 total open real risk, kill switch per paper_trading/real_rules.md (rules v2, 2026-12-13). Pull positions and working orders before saying how much room is left.
 
 ## 2. Breaking the work into steps
 

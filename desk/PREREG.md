@@ -1,0 +1,35 @@
+# Pre-registration: how a strategy earns real money (written 2026-12-13, before any v2 result)
+
+Nothing here changes after results are seen. Changes go under "Amendments" at the bottom with a reason.
+
+## Data
+- SPY 1-minute bars 2000-01-03 to 2026-04-09 (backtests/spy_1min/data/candles_1m.csv.gz), extended to December 2026 with Robinhood bars where available.
+- VIX daily close (backtests/vrp_study/prices_spy_vix.csv, extended with Robinhood index bars).
+- Events calendar 2022 onward (data/reference/events_calendar.json).
+- No historical option quotes exist here. Option prices are modeled by desk/lab/engine.py, which is calibrated to real Robinhood quotes. Every result reports the model's measured pricing error.
+- No historical open interest exists, so gamma (GEX) cannot be backtested. The gamma check is tested forward only, as a paper gate.
+
+## Periods (fixed)
+- Design: 2005-01-01 to 2017-12-31. Rules and parameters are chosen here only.
+- Validation: 2018-01-01 to 2022-12-31. Looked at once per candidate.
+- Holdout: 2023-01-01 to the latest data. Looked at once, only for candidates that pass validation.
+
+## Fills and costs
+- Conservative: buy at modeled ask, sell at modeled bid, plus $0.04 per contract per leg each way.
+- Robustness: the result must still be positive with costs 50% higher.
+
+## Pass bar (all required)
+1. Max loss per trade at most $60 including fees.
+2. At least 100 trades in design plus validation.
+3. Mean P&L per trade positive in design, in validation and in holdout, at conservative fills.
+4. t-stat at least 2.0 on design plus validation, with n divided by the holding overlap. If more than 20 variants were tried in a family, the bar is 3.0.
+5. Positive with costs 50% higher.
+6. Bankroll test: starting at $1,000, sized at one contract, the worst drawdown stays under $400.
+7. Then 20 paper trades live with the gamma gate logged. Live mean must not be worse than the backtest mean minus two standard errors.
+
+## Bookkeeping
+- Every variant tried is logged in desk/registry.csv (family, variant, period, n, mean, t, verdict). Nothing is deleted.
+- "Profitable" means passing this bar. If nothing passes, the report says so.
+
+## Amendments
+(none)

@@ -1,16 +1,13 @@
-# Real-money trade rules (set by the user, 2026-12-03)
+# Real-money rules v2 (set by the user, 2026-12-13)
 
-1. Debit spreads only. No single long calls or puts.
-2. At least 7 calendar days to expiry at entry.
-3. Checks must pass clearly: trend, overseas and gamma all agree (3 of 3), none borderline. Plus reward/risk >= 1.0, each leg's spread <= 10% of mid, no major event before expiry unless the user explicitly accepts it.
-4. Max loss $45 per trade including fees; total open real risk <= $160; kill switch at 3 losses in a row or weekly realized loss over $60.
-5. Claude shows the exact spread, limit price and max loss; nothing is placed without the user's explicit yes for that order.
+The v1 rules (2026-12-03) are archived in real_rules_v1_2026-12-03.md and no longer apply. The user asked to start over.
 
-Account ending 8530 is limited margin with options Level 3 (checked 2026-12-03), so Claude can place 2-leg spreads directly after the user's yes. Earlier statements that multi-leg orders were rejected were out of date.
+User decisions, 2026-12-13
+1. Claude runs research, backtests and paper trading on its own. Every real order still needs the user's explicit yes for that order, in conversation.
+2. Max loss $60 per trade including fees. Total open real risk $200.
+3. Strategies come from the user's GitHub repo lists (research/github_quant_bots_2026-11-23.md and research/github_spy_index_repos_2026-11-30.md) plus Claude's own designs. Tickers SPY, QQQ, IWM. Gamma checks stay in.
+4. A strategy may be proposed for real money only after it passes desk/PREREG.md.
 
-## User decisions, 2026-12-09
-- The 12/11 government funding deadline is accepted as an event before a 12/18 expiry (user: "accept the deadline"). FOMC 12/9 and CPI 12/10 still block entries until they have passed.
-- Daily runs bring both bearish (put debit) and bullish (call debit) candidates (user: "bearish and bullish both").
-
-## Kill switch status
-- TRIPPED for the week of 2026-12-07: realized this week -$76.04 (NVDA 170/172 closed 12/8), over the $60 weekly limit. Two real losses in a row (SPY 755C -28.04, NVDA -76.04). By rule 4, no new real trades until Monday 2026-12-14 unless the user explicitly overrides it in conversation. Daily runs this week propose paper trades only.
+Proposed by Claude (limits only, they never allow more risk; the user can strike them)
+- Kill switch: stop proposing real trades for the rest of the week after $120 realized loss in a week (two max losses), or after 3 losses in a row.
+- Defined-risk structures only (verticals, condors). No naked options. Level 3 account ending 8530.
