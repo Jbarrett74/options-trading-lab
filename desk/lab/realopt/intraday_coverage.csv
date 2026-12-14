@@ -1,0 +1,20 @@
+ticker,probe_date,expiry,type,strike,id,interval,bars,real_bars,first_real,last_real,last_close,note
+SPY,2019-01-16,2019-01-16,call,260,69448da8-74fd-4c3d-af71-c31d747a6b1c,5minute,78,1,2019-01-16T20:55:00Z,2019-01-16T20:55:00Z,0.93,0DTE; 77 interpolated bars flat at 0.01; one real bar O1.22 H1.36 L0.87 C0.93; daily bar same id O0.68 H1.99 L0.68 C0.68 (inconsistent)
+SPY,2019-07-17,2019-07-17,call,300,75c644c5-85cf-44e0-8613-19d6363e3f91,5minute,78,1,2019-07-17T18:45:00Z,2019-07-17T18:45:00Z,0.02,"0DTE; one real bar (O=H=L=C 0.02); fill 0.40 before it and 0.02 after, all interpolated"
+SPY,2020-01-15,2020-01-15,call,327,31af7193-d0dc-4c60-b169-9453b2e236f3,5minute,78,1,2020-01-15T20:55:00Z,2020-01-15T20:55:00Z,1.17,0DTE; 77 interpolated bars flat at 1.03; one real bar at last slot O0.99 H1.18 L0.83 C1.17 (looks like whole-session OHLC dumped into last bar)
+SPY,2021-01-13,2021-01-13,call,379,0ef26f4c-78e3-43ce-8314-d18d9b81bd35,5minute,78,1,2021-01-13T20:55:00Z,2021-01-13T20:55:00Z,0.78,0DTE; 77 interpolated flat at 1.14; one real bar at last slot O1.08 H1.21 L0.78 C0.78
+SPY,2022-01-19,2022-01-19,call,456,dad2f477-7c2a-48f8-a4f6-26c33fe10348,5minute,78,1,2022-01-19T20:55:00Z,2022-01-19T20:55:00Z,0.01,0DTE; 77 interpolated flat at 2.71; one real bar at last slot O0.02 H0.02 L0.01 C0.01
+SPY,2023-01-18,2023-01-18,call,398,4bf7442c-3fce-41eb-ba0b-e492892d15e6,5minute,78,0,,,,0DTE; all 78 bars interpolated flat at 1.47; no real bar
+SPY,2024-01-17,2024-01-17,call,475,c3211eed-f528-418c-bed3-6a8a85233fea,5minute,78,0,,,,0DTE; all 78 bars interpolated flat at 1.15; no real bar
+SPY,2025-01-15,2025-01-15,call,582,8159bba2-ab55-4c77-9de1-25259ddb30e6,5minute,78,0,,,,0DTE; all 78 bars interpolated flat at 3.92; no real bar
+SPY,2026-01-14,2026-01-14,call,694,2622a985-e01c-44a0-a688-77287fe2f43d,5minute,78,0,,,,0DTE; all 78 bars interpolated flat at 1.64; no real bar
+SPY,2026-11-18,2026-11-18,call,732,0b30a985-098d-4f04-895b-60afc65c2c26,5minute,78,0,,,,0DTE; all 78 bars interpolated flat at 4.74; no real bar at all
+SPY,2026-11-18,2027-01-15,call,730,6129d256-e5ec-4e61-9bfd-55b2dd958aec,5minute,12,0,,,,"ACTIVE (unexpired) contract; window 20:00-21:00Z; all interpolated flat at 25.22; so loss of intraday bars is by session age, not by expiry"
+SPY,2026-11-25,2026-11-25,call,719,58c54d98-7e40-4933-975e-976754c2dd4c,5minute,12,0,,,,retention check (session 19 calendar days before run); window 20:00-21:00Z; all interpolated flat at 3.53
+SPY,2026-12-01,2026-12-01,call,728,3e89a4dc-c339-452f-b6eb-b51e01b42518,5minute,12,0,,,,retention check (session 13 calendar days before run); window 20:00-21:00Z; all interpolated flat at 5.82; strike from 11/27 close because 11/30 is missing in spy_daily.csv
+SPY,2026-12-04,2026-12-04,call,739,a98130f8-24fb-464a-882e-d5768d46b037,5minute,12,12,2026-12-04T20:00:00Z,2026-12-04T20:55:00Z,0.01,"retention check (session 10 calendar days before run); window 20:00-21:00Z; all real; SPY close 728.08 so 739C far OTM, 0.01 plausible"
+SPY,2026-12-11,2026-12-11,call,704,123f1544-595e-4575-9d67-15f77238f711,5minute,78,78,2026-12-11T14:30:00Z,2026-12-11T20:55:00Z,1.41,extra probe (expired 3 days before probe run); all 78 bars real; SPY close 705.29 so intrinsic 1.29
+SPY,2026-12-11,2026-12-11,call,704,123f1544-595e-4575-9d67-15f77238f711,minute,30,0,,,,window 20:30-21:00Z; all 30 interpolated flat at 1.79 (= 5-minute close of 20:25 bar) while 5-minute bars for the same span are real
+SPY,2026-12-11,2026-12-11,call,704,123f1544-595e-4575-9d67-15f77238f711,minute,10,0,,,,window 15:00-15:10Z; all 10 interpolated flat at 2.27 (= 5-minute close of 14:55 bar)
+QQQ,2026-12-11,2026-12-11,call,633,7a1398ee-21bd-4e0c-b490-7af1a0c5adb4,5minute,12,12,2026-12-11T20:00:00Z,2026-12-11T20:55:00Z,7.51,window 20:00-21:00Z only (budget); all real; QQQ close 640.57 so intrinsic 7.57
+IWM,2026-12-11,2026-12-11,call,264,b43e60e1-ef2e-4177-9860-8ab191912402,5minute,12,12,2026-12-11T20:00:00Z,2026-12-11T20:55:00Z,0.03,window 20:00-21:00Z only (budget); all real; IWM close 263.25 so expires OTM
