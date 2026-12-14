@@ -1,17 +1,17 @@
 expiry,type,plan_strike,strike,id,note
-2024-01-19,put,387,387,389c9327-7e5c-466c-8d42-64e6a1e98122,state=inactive
+2024-01-19,put,387,387,389c9327-7e5c-466c-8d42-64e6a1e98122,state=inactive (chain 1c9d052c); bars flat 0.01 from 2023-12-27 incl deep ITM - suspect
 2026-11-20,put,714,714,ebc30325-0f51-424e-a7a9-63f414971aa4,
-2024-01-19,put,368,368,e0fafc62-1b00-4b51-854d-b8d87c69354f,state=inactive
-2024-01-19,put,380,380,bf6cbb74-7db4-41a4-a173-7d797bfb8b81,state=inactive
-2024-01-19,put,401,401,fb9ade2d-eafb-48a4-8156-542e77a16861,state=inactive
-2024-01-19,put,405,405,2270b784-d25b-4283-b0ca-6e8a4edf3942,state=inactive
-2024-01-19,put,409,409,ef081eb6-4098-494b-a3fc-398831547f3e,state=inactive
-2024-01-19,call,387,387,f78852ff-6f2b-48d3-bf9a-f4c1cc2b9ed6,state=inactive
-2024-01-19,call,395,395,f8c73497-e253-4a8c-b32c-567ce3831bc0,state=inactive
-2024-01-19,call,407,407,c75fbd17-78db-4a61-a3c4-f7518fa96382,state=inactive
-2024-01-19,call,409,409,1be1a743-523e-4a29-88bf-372ba946d73e,state=inactive
-2024-01-19,call,413,413,8f0fc92d-3de7-4696-a506-8abf6048016f,state=inactive
-2024-01-19,call,418,418,2772522e-fd3a-4837-a342-5f4485895bf0,state=inactive
+2024-01-19,put,368,368,e0fafc62-1b00-4b51-854d-b8d87c69354f,state=inactive (chain 1c9d052c); bars flat 0.01 from 2023-12-27 incl deep ITM - suspect
+2024-01-19,put,380,380,bf6cbb74-7db4-41a4-a173-7d797bfb8b81,state=inactive (chain 1c9d052c); bars flat 0.01 from 2023-12-27 incl deep ITM - suspect
+2024-01-19,put,401,401,fb9ade2d-eafb-48a4-8156-542e77a16861,state=inactive (chain 1c9d052c); bars flat 0.01 from 2023-12-27 incl deep ITM - suspect
+2024-01-19,put,405,405,2270b784-d25b-4283-b0ca-6e8a4edf3942,state=inactive (chain 1c9d052c); bars flat 0.01 from 2023-12-27 incl deep ITM - suspect
+2024-01-19,put,409,409,ef081eb6-4098-494b-a3fc-398831547f3e,state=inactive (chain 1c9d052c); bars flat 0.01 from 2023-12-27 incl deep ITM - suspect
+2024-01-19,call,387,387,f78852ff-6f2b-48d3-bf9a-f4c1cc2b9ed6,state=inactive (chain 1c9d052c); bars flat 0.01 from 2023-12-27 incl deep ITM - suspect
+2024-01-19,call,395,395,f8c73497-e253-4a8c-b32c-567ce3831bc0,state=inactive (chain 1c9d052c); bars flat 0.01 from 2023-12-27 incl deep ITM - suspect
+2024-01-19,call,407,407,c75fbd17-78db-4a61-a3c4-f7518fa96382,state=inactive (chain 1c9d052c); bars flat 0.01 from 2023-12-27 incl deep ITM - suspect
+2024-01-19,call,409,409,1be1a743-523e-4a29-88bf-372ba946d73e,state=inactive (chain 1c9d052c); bars flat 0.01 from 2023-12-27 incl deep ITM - suspect
+2024-01-19,call,413,413,8f0fc92d-3de7-4696-a506-8abf6048016f,state=inactive (chain 1c9d052c); bars flat 0.01 from 2023-12-27 incl deep ITM - suspect
+2024-01-19,call,418,418,2772522e-fd3a-4837-a342-5f4485895bf0,state=inactive (chain 1c9d052c); bars flat 0.01 from 2023-12-27 incl deep ITM - suspect
 2024-06-21,put,440,440,d16a4de2-b8ca-4893-b53c-c203adf75e17,
 2025-01-17,put,507,507,4e49c20d-06ca-4809-b839-0b815f5b93eb,
 2025-06-20,put,483,483,811a20d6-e55c-4736-a932-962b8263a1ec,

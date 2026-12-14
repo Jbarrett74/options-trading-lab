@@ -5,8 +5,8 @@ expiry,type,plan_strike,strike,id,note
 2021-01-15,call,183,183,2090b9cc-424d-4152-b4f5-ef19963ab58c,
 2021-01-15,call,187,187,363696ac-6b3a-4ed6-aff7-77d3509d89f5,
 2021-01-15,call,192,192,b673cb4c-0817-43d9-925b-567cbe76f383,
-2021-01-15,put,204,204,7a4ce128-50ff-4be8-87b4-1989635ff283,two ids returned; alt 8d617c3a-eea1-4b51-8999-f0aba772c999
-2021-01-15,put,206,206,794fc90c-39ff-4fb1-826a-e3ccfffe9989,two ids returned; alt b8cc1563-7ff1-4ec2-aea6-185c02963a20
+2021-01-15,put,204,204,7a4ce128-50ff-4be8-87b4-1989635ff283,two ids returned; other 8d617c3a-eea1-4b51-8999-f0aba772c999 has flat 0.01 bars (dead); kept live one
+2021-01-15,put,206,206,b8cc1563-7ff1-4ec2-aea6-185c02963a20,two ids returned; other 794fc90c-39ff-4fb1-826a-e3ccfffe9989 has flat 0.01 bars (dead); kept live one
 2021-01-15,put,208,208,9c693bee-ed0e-4a5f-a1b4-5937624db45d,
 2021-01-15,call,208,208,c67da9b5-9407-4583-8554-7f050fab754e,
 2021-01-15,call,210,210,c4f4c4cb-228c-4afd-82cf-18ce8d1cb043,
