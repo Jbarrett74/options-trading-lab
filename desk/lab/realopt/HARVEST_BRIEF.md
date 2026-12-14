@@ -38,3 +38,8 @@ Report back in under 15 lines:
 - bar rows written, how many interpolated, how many empty
 - three spot checks: for three ATM rows, close vs spot and whether the price looks sane (an ATM 1-day option on SPY should be a few tenths to about $2)
 - anything odd (strike increments, missing months, rate limits)
+
+Scope cut (2026-12-14, after the first usage-limit stop)
+- Priority 1: fetch bars (Step 2) for every id you have already found, before any new id lookup.
+- Priority 2: new id lookups only for expiries in odd months (Jan, Mar, May, Jul, Sep, Nov). Skip even-month expiries you have not started.
+- Use one call per (expiry, type) group only if it is cheaper; otherwise keep per-strike lookups.
