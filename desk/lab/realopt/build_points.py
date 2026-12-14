@@ -110,11 +110,12 @@ def main():
                                 v1_iv=v1_iv, v1_mid=v1_mid, usable=bool(iv == iv and (call == (K >= F) or abs(z) <= 0.5))))
     o = pd.DataFrame(out)
     o.to_csv(f"{HERE}/iv_points.csv", index=False)
-    u = o[o.usable].copy()
+    # pre-registration: the printed summary covers expiries before 2022 only; 2022+ is scored once by fit_v2.py --check
+    u = o[o.usable & (o.expiry < "2022-01-01")].copy()
     u["year"] = u.sample_date.str[:4]
     u["dte"] = pd.cut(u.tau, [0, 1.5, 6, 16, 40], labels=["1d", "5d", "15d", "30d"])
     u["atm"] = u.z.abs() <= 0.5
-    print(f"points {len(o)}, usable {len(u)}, forward from parity on {(o.fwd_src=='parity').mean():.0%} of rows")
+    print(f"points {len(o)} (all years), usable pre-2022 {len(u)}, forward from parity on {(o.fwd_src=='parity').mean():.0%} of rows")
     a = u[u.atm]
     t = a.groupby(["ticker", "year"]).apply(lambda x: pd.Series(dict(
         n=len(x), real_iv_over_vix=np.median(x.iv / (x.vix / 100)), v1_iv_over_vix=np.median(x.v1_iv / (x.vix / 100)),
