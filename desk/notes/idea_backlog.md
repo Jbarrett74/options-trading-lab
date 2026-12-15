@@ -1,0 +1,23 @@
+# Idea backlog for the daily research run (started 2026-12-15)
+
+Rules: one line per idea. Mark each one tested with its registry family and verdict. Each new idea must be a different mechanism from everything in desk/registry.csv, not a parameter tweak of a failed one. Pre-register in desk/specs/ before running. Design period first, stop at the first failed stage.
+
+Untested ideas (seed list, add more as they come up)
+- FOMC day: SPY 1-wide spread direction set by the prior 5-day return, entered the day before, expiry after the meeting.
+- CPI morning: short SPY strangle-style spread (iron condor) entered at the prior close, held to the next weekly expiry.
+- VIX term structure: VIX above its 20-day mean by X points -> SPY bull put spread 7-14 days out.
+- Post-gap fade: SPY gaps down over 1% and closes green -> 1-wide call spread to the next Friday.
+- Month-end flows: last 3 sessions of the quarter, SPY put spread sold vs random 3-session windows.
+- Opex week vs non-opex week drift for SPY, sold as credit spreads.
+- Long calendar spread on SPY when 1-week IV exceeds 1-month IV (inversion).
+- Low realized vol (rv20 under 10%) -> SPY iron condor 14 days out.
+- High VIX (over 30) -> SPY bull call spread 30 days out.
+- Overnight vs intraday: buy SPY call spread at close only after down days with VIX rising.
+- Holiday effect: session before US market holidays, SPY 1-wide bull put to next expiry.
+- Weekly put-write: sell SPY 15-delta 1-wide put every Monday to Friday, skip event weeks.
+- Earnings season (weeks 2-4 after quarter end) vs other weeks for SPY credit spreads.
+- QQQ/SPY relative strength: QQQ 5-day return minus SPY over 2% -> SPY call spread.
+- IWM vs SPY mean reversion: spread of 20-day returns over 2 standard deviations.
+
+Tested
+- H3 one-night bull put (2026-12-15): fail on design, all 3 variants negative.
