@@ -1,0 +1,5 @@
+H2 signal stage, design 2010-06 to 2017-12. 'above' = expiry close above long strike + $0.50 (scaled path). Prob points needed = mean entry cost (in $ per $100 digital).
+SPY: window n 89 above 0.551 (spread mid 0.497); random n 1334 above 0.493 (mid 0.497); window minus random 5.8 points; entry cost $7.57; below cost
+   mid-based edge: window (above - mid)x100 = 5.38, random = -0.41
+IWM: window n 91 above 0.418 (spread mid 0.500); random n 1364 above 0.486 (mid 0.498); window minus random -6.8 points; entry cost $5.32; below cost
+   mid-based edge: window (above - mid)x100 = -8.27, random = -1.24

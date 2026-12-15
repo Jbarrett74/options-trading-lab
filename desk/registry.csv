@@ -1,1 +1,17 @@
 family,variant,source,period,n,win_rate,mean_pnl,t_stat,cost_x1.5_mean,max_loss,verdict,date,notes
+v2designs,H1-S1-0,"engine adopted (v1 SPY, v2 IWM), scaled path",design 2005-2017,155,0.316,2.31,0.37,-1.9,59.32,"baseline, not a candidate",2026-12-15,"short iron fly, monthly expiry, held to expiry"
+v2designs,H1-S1-33,"engine adopted (v1 SPY, v2 IWM), scaled path",design 2005-2017,103,0.262,-1.66,-0.21,-6.4,59.32,fail: negative at design,2026-12-15,"short iron fly, monthly expiry, held to expiry"
+v2designs,H1-S1-50,"engine adopted (v1 SPY, v2 IWM), scaled path",design 2005-2017,77,0.247,-5.45,-0.65,-10.52,59.32,fail: negative at design,2026-12-15,"short iron fly, monthly expiry, held to expiry"
+v2designs,H1-S5-0,"engine adopted (v1 SPY, v2 IWM), scaled path",design 2005-2017,153,0.144,-20.17,-3.26,-28.55,59.32,"baseline, not a candidate",2026-12-15,"short iron fly, monthly expiry, held to expiry"
+v2designs,H1-S5-33,"engine adopted (v1 SPY, v2 IWM), scaled path",design 2005-2017,103,0.165,-14.16,-1.72,-22.71,59.32,fail: negative at design,2026-12-15,"short iron fly, monthly expiry, held to expiry"
+v2designs,H1-S5-50,"engine adopted (v1 SPY, v2 IWM), scaled path",design 2005-2017,77,0.208,-3.43,-0.32,-11.81,59.32,fail: negative at design,2026-12-15,"short iron fly, monthly expiry, held to expiry"
+v2designs,H1-I1-0,"engine adopted (v1 SPY, v2 IWM), scaled path",design 2005-2017,156,0.333,1.28,0.29,-1.75,59.32,"baseline, not a candidate",2026-12-15,"short iron fly, monthly expiry, held to expiry"
+v2designs,H1-I1-33,"engine adopted (v1 SPY, v2 IWM), scaled path",design 2005-2017,104,0.337,1.51,0.26,-1.88,59.32,"fail: negative at cost x1.5, t 0.26",2026-12-15,"short iron fly, monthly expiry, held to expiry"
+v2designs,H1-I1-50,"engine adopted (v1 SPY, v2 IWM), scaled path",design 2005-2017,78,0.308,-0.38,-0.05,-4.0,59.32,fail: negative at design,2026-12-15,"short iron fly, monthly expiry, held to expiry"
+v2designs,H1-I5-0,"engine adopted (v1 SPY, v2 IWM), scaled path",design 2005-2017,156,0.25,-5.87,-1.05,-11.27,59.32,"baseline, not a candidate",2026-12-15,"short iron fly, monthly expiry, held to expiry"
+v2designs,H1-I5-33,"engine adopted (v1 SPY, v2 IWM), scaled path",design 2005-2017,104,0.24,-8.44,-1.27,-14.24,59.32,fail: negative at design,2026-12-15,"short iron fly, monthly expiry, held to expiry"
+v2designs,H1-I5-50,"engine adopted (v1 SPY, v2 IWM), scaled path",design 2005-2017,78,0.256,-8.27,-1.1,-14.08,59.32,fail: negative at design,2026-12-15,"short iron fly, monthly expiry, held to expiry"
+v2designs,H2-S-a,"engine adopted, scaled path",design 2010-06 to 2017,89,,,,,,"fail at signal stage: window beat random by 5.8 prob points, cost needs 7.57",2026-12-15,turn of month 1-wide OTM call spread; option stage not run
+v2designs,H2-S-b,"engine adopted, scaled path",design 2010-06 to 2017,89,,,,,,"fail at signal stage: window beat random by 5.8 prob points, cost needs 7.57",2026-12-15,turn of month 1-wide OTM call spread; option stage not run
+v2designs,H2-I-a,"engine adopted, scaled path",design 2010-06 to 2017,91,,,,,,fail at signal stage: window 6.8 prob points WORSE than random,2026-12-15,turn of month 1-wide OTM call spread; option stage not run
+v2designs,H2-I-b,"engine adopted, scaled path",design 2010-06 to 2017,91,,,,,,fail at signal stage: window 6.8 prob points WORSE than random,2026-12-15,turn of month 1-wide OTM call spread; option stage not run
