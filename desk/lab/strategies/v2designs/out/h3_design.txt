@@ -1,0 +1,4 @@
+H3 one-night bull put, period design
+I-M: n 154 put mean -7.00 t -1.83 win 0.474 | x1.5 -8.88 | call mirror -1.88 | put-call -5.12 t -0.67 | credit 0.443 mid 0.488 | max loss max 59.08 | DD 1306
+S-M: n 146 put mean -17.22 t -4.39 win 0.390 | x1.5 -19.82 | call mirror 8.54 | put-call -25.76 t -3.37 | credit 0.430 mid 0.491 | max loss max 59.08 | DD 2557
+S-W: n 390 put mean -8.60 t -3.49 win 0.472 | x1.5 -11.07 | call mirror -0.87 | put-call -7.72 t -1.59 | credit 0.433 mid 0.490 | max loss max 59.08 | DD 3381

@@ -15,3 +15,6 @@ v2designs,H2-S-a,"engine adopted, scaled path",design 2010-06 to 2017,89,,,,,,"f
 v2designs,H2-S-b,"engine adopted, scaled path",design 2010-06 to 2017,89,,,,,,"fail at signal stage: window beat random by 5.8 prob points, cost needs 7.57",2026-12-15,turn of month 1-wide OTM call spread; option stage not run
 v2designs,H2-I-a,"engine adopted, scaled path",design 2010-06 to 2017,91,,,,,,fail at signal stage: window 6.8 prob points WORSE than random,2026-12-15,turn of month 1-wide OTM call spread; option stage not run
 v2designs,H2-I-b,"engine adopted, scaled path",design 2010-06 to 2017,91,,,,,,fail at signal stage: window 6.8 prob points WORSE than random,2026-12-15,turn of month 1-wide OTM call spread; option stage not run
+h3,H3-S-M,"engine adopted, scaled path",design 2005-2017,146,0.390,-17.22,-4.39,-19.82,59.08,fail: negative on design,2026-12-15,one-night 1-wide bull put held to monthly expiry; mirror bear call +8.54
+h3,H3-S-W,"engine adopted, scaled path",design 2010-06 to 2017,390,0.472,-8.60,-3.49,-11.07,59.08,fail: negative on design,2026-12-15,one-night 1-wide bull put held to Friday expiry; mirror bear call -0.87
+h3,H3-I-M,"engine adopted, scaled path",design 2005-2017,154,0.474,-7.00,-1.83,-8.88,59.08,fail: negative on design,2026-12-15,one-night 1-wide bull put held to monthly expiry; mirror bear call -1.88
