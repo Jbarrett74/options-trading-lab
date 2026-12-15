@@ -1,0 +1,13 @@
+H1 signal stage, design 2005-2017 only. edge = (mid credit - realized payout) x100 per fly; needed = mean entry cost + $0.16 fees. ratio = mean realized payout / mean mid credit.
+H1-S1-0: n 155, mid credit 2.071, realized payout 1.945, ratio 0.939, edge $12.66 (t 2.05), needed $10.35, covers cost
+H1-S1-33: n 103, mid credit 2.164, realized payout 2.068, ratio 0.956, edge $9.63 (t 1.23), needed $11.29, below cost
+H1-S1-50: n 77, mid credit 2.196, realized payout 2.132, ratio 0.971, edge $6.45 (t 0.76), needed $11.91, below cost
+H1-S5-0: n 153, mid credit 2.990, realized payout 3.009, ratio 1.006, edge $-1.86 (t -0.30), needed $18.30, below cost
+H1-S5-33: n 103, mid credit 3.033, realized payout 2.988, ratio 0.985, edge $4.48 (t 0.55), needed $18.64, below cost
+H1-S5-50: n 77, mid credit 3.007, realized payout 2.859, ratio 0.951, edge $14.75 (t 1.40), needed $18.19, below cost
+H1-I1-0: n 156, mid credit 1.271, realized payout 1.179, ratio 0.928, edge $9.16 (t 2.06), needed $7.88, covers cost
+H1-I1-33: n 104, mid credit 1.418, realized payout 1.318, ratio 0.930, edge $9.96 (t 1.71), needed $8.45, covers cost
+H1-I1-50: n 78, mid credit 1.518, realized payout 1.432, ratio 0.943, edge $8.58 (t 1.24), needed $8.96, below cost
+H1-I5-0: n 156, mid credit 2.134, realized payout 2.065, ratio 0.968, edge $6.91 (t 1.23), needed $12.78, below cost
+H1-I5-33: n 104, mid credit 2.231, realized payout 2.180, ratio 0.977, edge $5.12 (t 0.76), needed $13.56, below cost
+H1-I5-50: n 78, mid credit 2.260, realized payout 2.205, ratio 0.976, edge $5.49 (t 0.72), needed $13.75, below cost
