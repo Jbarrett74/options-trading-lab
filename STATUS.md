@@ -7,6 +7,8 @@
 - Gamma check is in forward test (100 sessions). Nothing at paper or ready stage. Real account flat as of 12/11.
 - Open for Jack: update the daily run's stored prompt to the new rulebook? Add 2:30pm and 3:55pm gamma runs? Neither changed.
 
+- 2026-12-15: v2designs tested (Jack said yes). Both failed on design data, no finalist, 16 variants in desk/registry.csv, write-up desk/results/v2designs.md. No strategy has passed PREREG, so no real trade is proposed.
+
 ## 2026-12-11 daily research run
 - 10:09am ET: no real trade. Real account flat, no working orders. Kill switch still tripped; it lifts Mon 12/14.
 - SPY fell 2.93% on 12/10 (703.50 close). Trend down on SPY, QQQ, IWM. Overseas mixed (Europe -0.4 to -1.1%, Japan and HK -0.25%, China +1.4%), so the 3 of 3 check fails as borderline. Gamma not run. No new shadow.
