@@ -63,3 +63,6 @@ gate_vote mapping (fixed; this is the mapping the lab already used on 12/10): re
 ## Amendments
 
 (none)
+
+## Amendments
+- 2026-12-15, scope cut at Jack's request (usage): from 2026-12-16 the daily run maps SPY only. QQQ and IWM map_am rows stop. No decision rule changes: Tests 1, 2 and 4 already decide on SPY only, and Test 3 uses the SPY gate_vote.
