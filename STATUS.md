@@ -8,6 +8,7 @@
 - Open for Jack: update the daily run's stored prompt to the new rulebook? Add 2:30pm and 3:55pm gamma runs? Neither changed.
 
 - 2026-12-15: v2designs tested (Jack said yes). Both failed on design data, no finalist, 16 variants in desk/registry.csv, write-up desk/results/v2designs.md. No strategy has passed PREREG, so no real trade is proposed.
+- 2026-12-15: daily research run (trig_01SeTNwkn64jVqtWHQzgGdPc, weekdays 10:07am ET) updated to rules v2 at Jack's request. New scheduled task "Save option 5-minute bars" (trig_018w4UMR3N1rxNaoqBverhw6, weekdays 5:23pm ET, read-only) saves SPY/QQQ/IWM 0DTE and next-expiry bars to desk/lab/data/intraday_options/.
 
 ## 2026-12-11 daily research run
 - 10:09am ET: no real trade. Real account flat, no working orders. Kill switch still tripped; it lifts Mon 12/14.
