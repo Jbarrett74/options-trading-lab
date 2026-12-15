@@ -1,0 +1,23 @@
+{
+ "SPY_1": {
+  "n": 156,
+  "p33": 0.8910417512777906,
+  "p50": 0.9745447493058974
+ },
+ "SPY_5": {
+  "n": 156,
+  "p33": 0.9613059233014466,
+  "p50": 1.044728708567288
+ },
+ "IWM_1": {
+  "n": 156,
+  "p33": 0.88797087623097,
+  "p50": 0.9835559382830916
+ },
+ "IWM_5": {
+  "n": 156,
+  "p33": 0.9563473423475771,
+  "p50": 1.0405226242325134
+ },
+ "note": "r = v2 ATM IV (model_params_v2.json, tenor h sessions) / rv20 at the entry close. Percentiles over all monthly-expiry entry dates 2005-2017, inputs only, computed before any P&L."
+}
