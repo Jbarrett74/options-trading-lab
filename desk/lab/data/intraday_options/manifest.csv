@@ -1,0 +1,4 @@
+date,ticker,contracts,bars,real_bars,note
+2026-12-15,SPY,0,0,0,skipped: one SPY instrument page alone was ~25k tokens and bars must be retyped into files; full spec too costly. Bars stay available ~7-9 sessions. Awaiting rescope.
+2026-12-15,QQQ,0,0,0,skipped: one SPY instrument page alone was ~25k tokens and bars must be retyped into files; full spec too costly. Bars stay available ~7-9 sessions. Awaiting rescope.
+2026-12-15,IWM,0,0,0,skipped: one SPY instrument page alone was ~25k tokens and bars must be retyped into files; full spec too costly. Bars stay available ~7-9 sessions. Awaiting rescope.
