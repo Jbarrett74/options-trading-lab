@@ -1,0 +1,10 @@
+CHECK (pre-registered, one time): params model_params_v2.json created 2026-12-15, scored on 791 usable points, expiries >= 2022-01-01
+ticker set   n  iv_medAE_v1  iv_medAE_v2  px_MAE_v1  px_MAE_v2  px_bias_v1  px_bias_v2
+   IWM ATM 142        8.992        2.999      1.557      0.550      -1.547      -0.392
+   IWM OTM 157        9.772        4.478      0.540      0.309      -0.537      -0.091
+   QQQ ATM  75        0.851        0.769      0.465      0.453       0.009      -0.213
+   QQQ OTM 108        2.141        2.867      0.248      0.310       0.026      -0.008
+   SPY ATM 115        1.036        1.164      0.636      0.617      -0.362      -0.212
+   SPY OTM 194        1.486        1.526      0.217      0.239      -0.069       0.032
+   ALL ATM 332        1.968        1.471      0.991      0.552      -0.785      -0.290
+   ALL OTM 459        4.750        2.411      0.335      0.280      -0.206      -0.020

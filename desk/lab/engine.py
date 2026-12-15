@@ -168,6 +168,9 @@ def set_params(p):
 
 # ---- IV model switch (engine v2). Default "v1" keeps every existing result unchanged. ----
 IV_MODEL = "v1"
+# Tickers where v2 beat v1 in the one-time 2022+ check (realopt/check_2022plus.txt, 2026-12-15).
+# "adopted" mode uses v2 for these and v1 for the rest.
+V2_ADOPTED = ("IWM",)
 _OVERRIDE_V2 = None
 RV_WINDOW = 20
 RV_FLOOR = 0.02  # rv20 is floored at 2% annualised before the log (guard against flat stale closes)
@@ -176,8 +179,8 @@ RV_FLOOR = 0.02  # rv20 is floored at 2% annualised before the log (guard agains
 def set_iv_model(m):
     """Select the IV surface used by model_iv: "v1" (default) or "v2" (data/model_params_v2.json)."""
     global IV_MODEL
-    if m not in ("v1", "v2"):
-        raise ValueError("iv model must be 'v1' or 'v2'")
+    if m not in ("v1", "v2", "adopted"):
+        raise ValueError("iv model must be 'v1', 'v2' or 'adopted'")
     IV_MODEL = m
 
 
@@ -525,7 +528,7 @@ def model_iv(ticker, S, K, tau, vix_level, T_cal=None, d=None, rv20=None):
                 s1_eff = s1 + s1_term * x; z is held at the parabola's turning point beyond it (flat wings);
                 the multiplier is clipped to [0.4, 3.0].
     """
-    if IV_MODEL == "v2":
+    if IV_MODEL == "v2" or (IV_MODEL == "adopted" and ticker in V2_ADOPTED):
         return _model_iv_v2(ticker, S, K, tau, vix_level, T_cal, d, rv20)
     p = params()
     S, K, tau, v = map(np.asarray, (S, K, tau, vix_level))
