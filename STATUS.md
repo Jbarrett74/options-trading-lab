@@ -8,7 +8,7 @@
 - Open for Jack: update the daily run's stored prompt to the new rulebook? Add 2:30pm and 3:55pm gamma runs? Neither changed.
 
 - 2026-12-15: v2designs tested (Jack said yes). Both failed on design data, no finalist, 16 variants in desk/registry.csv, write-up desk/results/v2designs.md. No strategy has passed PREREG, so no real trade is proposed.
-- 2026-12-15 12:53pm ET: REAL position opened at Jack's yes: IWM 253/251 bear put spread exp 2027-01-15 x1, filled 0.55 debit, max loss $55.04, max gain $144.96, breakeven 252.45 (order 6b217ea2). Discretionary macro trade; Jack chose to skip paper trading and make an exception to rules v2. Close by 1pm ET 1/15 if IWM is between 251 and 253 (assignment risk on the short 251P). Never close or change it without Jack's yes.
+- 2026-12-15 12:53pm ET: REAL position opened at Jack's yes: IWM 253/251 bear put spread exp 2027-01-15 x1, filled 0.55 debit, max loss $55.04, max gain $144.96, breakeven 252.45 (order 6b217ea2). Discretionary macro trade; Jack chose to skip paper trading and make an exception to rules v2. Close by 1pm ET 1/15 if IWM is between 251 and 253 (assignment risk on the short 251P). Never close or change it without Jack's yes. Take-profit working: sell to close at 1.10 credit GTC (order 6b217f14, placed 12:55pm ET at Jack's yes).
 - 2026-12-15: daily research run (trig_01SeTNwkn64jVqtWHQzgGdPc, weekdays 10:07am ET) updated to rules v2 at Jack's request. New scheduled task "Save option 5-minute bars" (trig_018w4UMR3N1rxNaoqBverhw6, weekdays 5:23pm ET, read-only) saves SPY/QQQ/IWM 0DTE and next-expiry bars to desk/lab/data/intraday_options/.
 
 ## 2026-12-11 daily research run
