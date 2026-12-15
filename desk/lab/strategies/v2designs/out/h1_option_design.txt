@@ -1,0 +1,14 @@
+H1 option stage, design. Conservative fills, held to expiry, scaled path. pnl per fly in $.
+H1-S1-0: n 155, mean $2.31, win 0.316, t 0.37, x1.5 mean $-1.90, max loss $59.32, avg W 2.42, avg entry cost $10.19
+H1-S1-33: n 103, mean $-1.66, win 0.262, t -0.21, x1.5 mean $-6.40, max loss $59.32, avg W 2.50, avg entry cost $11.13
+H1-S1-50: n 77, mean $-5.45, win 0.247, t -0.65, x1.5 mean $-10.52, max loss $59.32, avg W 2.53, avg entry cost $11.75
+H1-S5-0: n 153, mean $-20.17, win 0.144, t -3.26, x1.5 mean $-28.55, max loss $59.32, avg W 3.31, avg entry cost $18.14
+H1-S5-33: n 103, mean $-14.16, win 0.165, t -1.72, x1.5 mean $-22.71, max loss $59.32, avg W 3.35, avg entry cost $18.48
+H1-S5-50: n 77, mean $-3.43, win 0.208, t -0.32, x1.5 mean $-11.81, max loss $59.32, avg W 3.32, avg entry cost $18.03
+H1-I1-0: n 156, mean $1.28, win 0.333, t 0.29, x1.5 mean $-1.75, max loss $59.32, avg W 1.54, avg entry cost $7.72
+H1-I1-33: n 104, mean $1.51, win 0.337, t 0.26, x1.5 mean $-1.88, max loss $59.32, avg W 1.71, avg entry cost $8.29
+H1-I1-50: n 78, mean $-0.38, win 0.308, t -0.05, x1.5 mean $-4.00, max loss $59.32, avg W 1.82, avg entry cost $8.80
+H1-I5-0: n 156, mean $-5.87, win 0.25, t -1.05, x1.5 mean $-11.27, max loss $59.32, avg W 2.45, avg entry cost $12.62
+H1-I5-33: n 104, mean $-8.44, win 0.24, t -1.27, x1.5 mean $-14.24, max loss $59.32, avg W 2.55, avg entry cost $13.40
+H1-I5-50: n 78, mean $-8.27, win 0.256, t -1.1, x1.5 mean $-14.08, max loss $59.32, avg W 2.58, avg entry cost $13.59
+skipped (no W fits): 4
