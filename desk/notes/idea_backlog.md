@@ -21,3 +21,5 @@ Untested ideas (seed list, add more as they come up)
 
 Tested
 - H3 one-night bull put (2026-12-15): fail on design, all 3 variants negative.
+- batch1216 (2026-12-16), all fail on design: VIX spike, gap-down reversal, quarter end, quiet-market condor (infeasible), VIX over 30 (no fit), pre-holiday, QQQ leads SPY, IWM-SPY stretch both ways, three down days with VIX up, opex week. See desk/results/batch1216.md.
+- Not testable on design data: FOMC day and CPI morning (events calendar starts 2022). Need an events file for 2005-2021 first.

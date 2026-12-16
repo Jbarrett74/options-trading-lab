@@ -18,3 +18,14 @@ v2designs,H2-I-b,"engine adopted, scaled path",design 2010-06 to 2017,91,,,,,,fa
 h3,H3-S-M,"engine adopted, scaled path",design 2005-2017,146,0.390,-17.22,-4.39,-19.82,59.08,fail: negative on design,2026-12-15,one-night 1-wide bull put held to monthly expiry; mirror bear call +8.54
 h3,H3-S-W,"engine adopted, scaled path",design 2010-06 to 2017,390,0.472,-8.60,-3.49,-11.07,59.08,fail: negative on design,2026-12-15,one-night 1-wide bull put held to Friday expiry; mirror bear call -0.87
 h3,H3-I-M,"engine adopted, scaled path",design 2005-2017,154,0.474,-7.00,-1.83,-8.88,59.08,fail: negative on design,2026-12-15,one-night 1-wide bull put held to monthly expiry; mirror bear call -1.88
+batch1216,I1,"engine adopted, scaled path",design 2010-06 to 2017,44,0.636,3.94,0.55,-1.51,60,"fail (vs base +11.47, t 1.57)",2026-12-16,VIX 5+ over 20d mean -> bull call H5
+batch1216,I2,"engine adopted, scaled path",design 2010-06 to 2017,26,0.577,-0.39,-0.04,-4.97,60,"fail (vs base +7.14, t 0.72)",2026-12-16,gap-down >1% closes green -> bull call H5
+batch1216,I3,"engine adopted, scaled path",design 2010-06 to 2017,85,0.553,-1.62,-0.3,-5.37,60,"fail (vs base +5.91, t 1.08)",2026-12-16,last 3 sessions of quarter -> bull call H5
+batch1216,I4,"engine adopted, scaled path",design 2010-06 to 2017,0,,,,,60,"fail: n < 30",2026-12-16,rv20<10% -> 1-wide condor 2% out H10; infeasible under $60 cap
+batch1216,I5,"engine adopted, scaled path",design 2010-06 to 2017,0,,,,,60,"fail: n < 30",2026-12-16,VIX>30 -> bull call H20; no trade fit the $60 cap
+batch1216,I6,"engine adopted, scaled path",design 2010-06 to 2017,67,0.433,-14.91,-2.49,-17.83,60,"fail (vs base -6.60, t -1.08)",2026-12-16,pre-holiday -> bull call H3
+batch1216,I7,"engine adopted, scaled path",design 2010-06 to 2017,27,0.407,-15.33,-1.66,-18.62,60,"fail (vs base -7.80, t -0.84)",2026-12-16,QQQ-SPY 5d >2pts -> SPY bull call H5
+batch1216,I8a,"engine adopted, scaled path",design 2010-06 to 2017,30,0.2,-20.99,-2.92,-24.26,60,"fail (vs base -16.62, t -2.29)",2026-12-16,IWM-SPY 20d z>2 -> IWM bear put H10
+batch1216,I8b,"engine adopted, scaled path",design 2010-06 to 2017,62,0.516,-4.64,-0.72,-8.03,60,"fail (vs base +4.81, t 0.74)",2026-12-16,IWM-SPY 20d z<-2 -> IWM bull call H10
+batch1216,I9,"engine adopted, scaled path",design 2010-06 to 2017,59,0.475,-9.89,-1.53,-14.27,60,"fail (vs base -2.37, t -0.36)",2026-12-16,3 down days with VIX up -> bull call H5
+batch1216,I10,"engine adopted, scaled path",design 2010-06 to 2017,84,0.452,-11.17,-2.06,-14.18,60,"fail (vs base -3.20, t -0.52)",2026-12-16,opex-week Monday -> bull call to Friday H4
