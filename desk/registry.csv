@@ -36,3 +36,6 @@ batch1217,J4,"engine adopted, scaled path",design 2010-06 to 2017,93,0.301,-18.7
 batch1217,J5,"engine adopted, scaled path",design 2010-06 to 2017,20,0.4,-19.12,-1.72,-25.21,60,"fail (vs base -15.15, t -1.36)",2026-12-17,golden cross within 5 sessions -> bull call H20
 batch1217,J6,"engine adopted, scaled path",design 2010-06 to 2017,231,0.481,-9.29,-2.85,-12.58,60,"fail (vs base -1.84, t -0.53)",2026-12-17,NR7 and close>SMA50 -> bull call H5
 batch1217,J7,"engine adopted, scaled path",design 2010-06 to 2017,50,0.52,-5.03,-0.73,-11.17,60,"fail (vs base +8.63, t 1.23)",2026-12-17,QQQ gap-up >1% closing green -> QQQ bull call H5
+k1,K1a,"engine adopted, scaled path",design 2010-06 to 2017,37,0.568,-0.25,-0.03,-4.54,60,"fail (vs base +7.36, t 0.89)",2026-12-17,SPY +2% day -> bull call H1
+k1,K1b,"engine adopted, scaled path",design 2010-06 to 2017,34,0.5,-8.11,-0.93,-13.68,60,"fail (vs base -0.66, t -0.07)",2026-12-17,SPY +2% day -> bull call H5
+k1,K1c,"engine adopted, scaled path",design 2010-06 to 2017,37,0.351,-18.05,-2.3,-25.34,60,"fail (vs base -6.83, t -0.86)",2026-12-17,SPY +2% day -> bear put H5 (fade)

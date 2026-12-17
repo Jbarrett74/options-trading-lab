@@ -1,0 +1,4 @@
+signal days: 37
+K1a bull_call H1: n 37 mean -0.25 t -0.03 win 0.568 x1.5 -4.54 | base n 1902 mean -7.61 | vs base +7.36 t 0.89 -> fail
+K1b bull_call H5: n 34 mean -8.11 t -0.93 win 0.500 x1.5 -13.68 | base n 1881 mean -7.45 | vs base -0.66 t -0.07 -> fail
+K1c bear_put H5: n 37 mean -18.05 t -2.30 win 0.351 x1.5 -25.34 | base n 1900 mean -11.22 | vs base -6.83 t -0.86 -> fail

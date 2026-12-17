@@ -1,0 +1,4 @@
+id,ticker,kind,h,n,win,mean,t,x15,verdict
+K1a,SPY,bull_call,1,37,0.568,-0.25,-0.03,-4.54,"fail (vs base +7.36, t 0.89)"
+K1b,SPY,bull_call,5,34,0.5,-8.11,-0.93,-13.68,"fail (vs base -0.66, t -0.07)"
+K1c,SPY,bear_put,5,37,0.351,-18.05,-2.3,-25.34,"fail (vs base -6.83, t -0.86)"
