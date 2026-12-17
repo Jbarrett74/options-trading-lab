@@ -29,3 +29,10 @@ batch1216,I8a,"engine adopted, scaled path",design 2010-06 to 2017,30,0.2,-20.99
 batch1216,I8b,"engine adopted, scaled path",design 2010-06 to 2017,62,0.516,-4.64,-0.72,-8.03,60,"fail (vs base +4.81, t 0.74)",2026-12-16,IWM-SPY 20d z<-2 -> IWM bull call H10
 batch1216,I9,"engine adopted, scaled path",design 2010-06 to 2017,59,0.475,-9.89,-1.53,-14.27,60,"fail (vs base -2.37, t -0.36)",2026-12-16,3 down days with VIX up -> bull call H5
 batch1216,I10,"engine adopted, scaled path",design 2010-06 to 2017,84,0.452,-11.17,-2.06,-14.18,60,"fail (vs base -3.20, t -0.52)",2026-12-16,opex-week Monday -> bull call to Friday H4
+batch1217,J1,"engine adopted, scaled path",design 2010-06 to 2017,315,0.438,-13.43,-4.83,-18.72,60,"fail (vs base -7.52, t -1.97)",2026-12-17,weekly put-write Monday -> SPY bull put H4
+batch1217,J2,"engine adopted, scaled path",design 2010-06 to 2017,588,0.554,-1.82,-0.9,-5.51,60,"fail (vs base +5.63, t 2.43)",2026-12-17,earnings season days 8-35 -> bull call H5
+batch1217,J3,"engine adopted, scaled path",design 2010-06 to 2017,255,0.502,-6.85,-2.21,-10.38,60,"fail (vs base +0.73, t 0.22)",2026-12-17,SPY 252d closing high -> bull call H10
+batch1217,J4,"engine adopted, scaled path",design 2010-06 to 2017,93,0.301,-18.72,-3.97,-23.68,60,"fail (vs base -7.49, t -1.55)",2026-12-17,SPY >3% above SMA20 -> bear put H5
+batch1217,J5,"engine adopted, scaled path",design 2010-06 to 2017,20,0.4,-19.12,-1.72,-25.21,60,"fail (vs base -15.15, t -1.36)",2026-12-17,golden cross within 5 sessions -> bull call H20
+batch1217,J6,"engine adopted, scaled path",design 2010-06 to 2017,231,0.481,-9.29,-2.85,-12.58,60,"fail (vs base -1.84, t -0.53)",2026-12-17,NR7 and close>SMA50 -> bull call H5
+batch1217,J7,"engine adopted, scaled path",design 2010-06 to 2017,50,0.52,-5.03,-0.73,-11.17,60,"fail (vs base +8.63, t 1.23)",2026-12-17,QQQ gap-up >1% closing green -> QQQ bull call H5

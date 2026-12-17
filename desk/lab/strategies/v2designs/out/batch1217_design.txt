@@ -1,0 +1,7 @@
+J1 SPY bull_put H4: n 315 mean -13.43 t -4.83 win 0.438 x1.5 -18.72 | base bear_call n 348 mean -5.91 | vs base -7.52 t -1.97 -> fail
+J2 SPY bull_call H5: n 588 mean -1.82 t -0.90 win 0.554 x1.5 -5.51 | base bull_call n 1881 mean -7.45 | vs base +5.63 t 2.43 -> fail
+J3 SPY bull_call H10: n 255 mean -6.85 t -2.21 win 0.502 x1.5 -10.38 | base bull_call n 1817 mean -7.58 | vs base +0.73 t 0.22 -> fail
+J4 SPY bear_put H5: n 93 mean -18.72 t -3.97 win 0.301 x1.5 -23.68 | base bear_put n 1900 mean -11.22 | vs base -7.49 t -1.55 -> fail
+J5 SPY bull_call H20: n 20 mean -19.12 t -1.72 win 0.400 x1.5 -25.21 | base bull_call n 1654 mean -3.98 | vs base -15.15 t -1.36 -> fail
+J6 SPY bull_call H5: n 231 mean -9.29 t -2.85 win 0.481 x1.5 -12.58 | base bull_call n 1881 mean -7.45 | vs base -1.84 t -0.53 -> fail
+J7 QQQ bull_call H5: n 50 mean -5.03 t -0.73 win 0.520 x1.5 -11.17 | base bull_call n 1812 mean -13.67 | vs base +8.63 t 1.23 -> fail

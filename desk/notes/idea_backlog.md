@@ -14,12 +14,12 @@ Untested ideas (seed list, add more as they come up)
 - High VIX (over 30) -> SPY bull call spread 30 days out.
 - Overnight vs intraday: buy SPY call spread at close only after down days with VIX rising.
 - Holiday effect: session before US market holidays, SPY 1-wide bull put to next expiry.
-- Weekly put-write: sell SPY 15-delta 1-wide put every Monday to Friday, skip event weeks.
-- Earnings season (weeks 2-4 after quarter end) vs other weeks for SPY credit spreads.
 - QQQ/SPY relative strength: QQQ 5-day return minus SPY over 2% -> SPY call spread.
 - IWM vs SPY mean reversion: spread of 20-day returns over 2 standard deviations.
 
 Tested
 - H3 one-night bull put (2026-12-15): fail on design, all 3 variants negative.
 - batch1216 (2026-12-16), all fail on design: VIX spike, gap-down reversal, quarter end, quiet-market condor (infeasible), VIX over 30 (no fit), pre-holiday, QQQ leads SPY, IWM-SPY stretch both ways, three down days with VIX up, opex week. See desk/results/batch1216.md.
+- batch1217 (2026-12-17), all fail on design: weekly put-write, earnings season, 52-week high, overextended above SMA20, golden cross, NR7 in uptrend, QQQ gap-up continuation. See desk/results/batch1217.md.
+- Skipped 12/17: IV-inversion calendar (no historical IV term structure), turn of month (same flow mechanism as I3).
 - Not testable on design data: FOMC day and CPI morning (events calendar starts 2022). Need an events file for 2005-2021 first.
