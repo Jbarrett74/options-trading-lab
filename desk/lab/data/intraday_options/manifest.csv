@@ -4,3 +4,4 @@ date,ticker,contracts,bars,real_bars,note
 2026-12-15,IWM,0,0,0,skipped: one SPY instrument page alone was ~25k tokens and bars must be retyped into files; full spec too costly. Bars stay available ~7-9 sessions. Awaiting rescope.
 2026-12-15,SPY,8,104,104,catch-up. Spec contracts 688/689 exp 12/16 (close 688.535) plus 696/697 exp 12/17. 30-minute bars. No interpolated flag or volume returned; the 14:30Z bar is flat (open=high=low=close) on every contract and looks like a carried price
 2026-12-16,SPY,8,104,104,spec contracts 696/697 exp 12/17 (close 696.09 from last trade 20:59:59Z) plus 688/689 exp 12/16 (0DTE). 30-minute bars. No interpolated flag or volume returned; 14:30Z bar flat on every contract
+2026-12-17,SPY,4,52,52,"close 719.09 (20:55Z bar); 719/720 C+P exp 2026-12-18; no interpolated flag or volume returned; 4 flat bars (all 14:30Z)"
