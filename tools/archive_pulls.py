@@ -29,7 +29,8 @@ SKIP = {"get_accounts", "get_bank_accounts", "get_banking_transactions", "get_cr
 WEB = {"WebSearch", "WebFetch"}
 ACCT = "469488530"
 PRIVATE = [ACCT, "barret53", "miamioh"]
-SAVED = re.compile(r"Full output saved to: (\S+)")
+# Two wordings seen: "Full output saved to: <path>" and "Output has been saved to <path>."
+SAVED = re.compile(r"(?:Full output saved to:|Output has been saved to)\s+(/\S+?)\.?(?=\s|$)")
 
 
 def mask(s):
