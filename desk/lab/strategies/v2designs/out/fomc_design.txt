@@ -1,0 +1,4 @@
+meetings in design: 61
+F1: n 60 mean -11.47 t -1.82 win 0.433 x1.5 -14.18 | base bull call every day n 1902 mean -7.61 | vs base -3.86 t -0.60 -> fail
+F2: n 61 mean -5.38 t -0.85 win 0.459 x1.5 -8.25 | base opposite direction n 60 mean -6.02 | vs base +0.64 t 0.07 -> fail
+F3: n 61 mean -19.80 t -3.36 win 0.311 x1.5 -23.64 | base opposite direction n 61 mean -3.87 | vs base -15.93 t -1.82 -> fail

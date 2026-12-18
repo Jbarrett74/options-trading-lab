@@ -39,3 +39,6 @@ batch1217,J7,"engine adopted, scaled path",design 2010-06 to 2017,50,0.52,-5.03,
 k1,K1a,"engine adopted, scaled path",design 2010-06 to 2017,37,0.568,-0.25,-0.03,-4.54,60,"fail (vs base +7.36, t 0.89)",2026-12-17,SPY +2% day -> bull call H1
 k1,K1b,"engine adopted, scaled path",design 2010-06 to 2017,34,0.5,-8.11,-0.93,-13.68,60,"fail (vs base -0.66, t -0.07)",2026-12-17,SPY +2% day -> bull call H5
 k1,K1c,"engine adopted, scaled path",design 2010-06 to 2017,37,0.351,-18.05,-2.3,-25.34,60,"fail (vs base -6.83, t -0.86)",2026-12-17,SPY +2% day -> bear put H5 (fade)
+fomc,F1,"engine adopted, scaled path",design 2010-06 to 2017,60,0.433,-11.47,-1.82,-14.18,60,"fail (vs base -3.86, t -0.60)",2026-12-18,pre-FOMC drift: day before decision -> bull call H1
+fomc,F2,"engine adopted, scaled path",design 2010-06 to 2017,61,0.459,-5.38,-0.85,-8.25,60,"fail (vs base +0.64, t 0.07)",2026-12-18,5d momentum into FOMC -> direction spread H1
+fomc,F3,"engine adopted, scaled path",design 2010-06 to 2017,61,0.311,-19.8,-3.36,-23.64,60,"fail (vs base -15.93, t -1.82)",2026-12-18,decision-day direction follow-through -> spread H3
