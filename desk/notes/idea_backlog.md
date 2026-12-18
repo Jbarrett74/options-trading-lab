@@ -24,3 +24,5 @@ Tested
 - cpi (2026-12-18), all fail on design: pre-CPI long, pre-CPI premium sale, CPI-day follow-through. CPI dates 2008-2021 in data/reference/cpi_2005_2021.json. See desk/results/cpi.md.
 - event_fade (2026-12-18): CPI fade -15.03 (n 58) and FOMC fade -14.79 (n 38) on validation 2018-2022, both worse than following the move. The design-period hint did not hold. See desk/results/event_fade.md.
 - Earlier note: fading the CPI-day move (C3 baseline) was about flat (-$0.18, n 89) and fading the FOMC-day move lost $3.87. Seen on design data, so any test of an event-day fade must be pre-registered and judged on validation 2018-2022 only, with this look flagged.
+- batch1218 (2026-12-18), all fail on design: VIX one-day crush, rich premium (VIX over realized vol), low-VIX complacency, 20-day low in an uptrend, year-end last 5 sessions. See desk/results/batch1218.md.
+- realprice_retest (2026-12-18): engine checked against 428 real SPY option closes. Not too harsh overall; call spreads about $4 too pessimistic, put spreads about $3.6 too optimistic. Earlier conclusions stand. See desk/results/realprice_retest.md.

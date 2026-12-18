@@ -1,0 +1,6 @@
+id,ticker,kind,h,n,win,mean,t,x15,verdict
+L1,SPY,bull_call,5,25,0.64,6.56,0.67,2.56,"fail (vs base +14.01, t 1.42)"
+L2,SPY,bull_put,7,132,0.326,-25.94,-6.45,-35.02,"fail (vs base -7.62, t -1.79)"
+L3,SPY,bear_put,20,389,0.355,-11.27,-4.72,-16.87,"fail (vs base +8.67, t 3.31)"
+L4,SPY,bull_call,10,96,0.542,-4.19,-0.82,-9.34,"fail (vs base +3.39, t 0.65)"
+L5,SPY,bull_call,5,35,0.571,-0.39,-0.05,-4.29,"fail (vs base +7.06, t 0.82)"
