@@ -1,0 +1,4 @@
+id,ticker,base,n,win,mean,t,x15,verdict
+C1,SPY,bull call every day,90,0.467,-9.93,-1.94,-12.29,"fail (vs base -2.32, t -0.44)"
+C2,SPY,bull put every day,86,0.43,-14.51,-2.78,-18.44,"fail (vs base -3.32, t -0.62)"
+C3,SPY,opposite direction,90,0.367,-15.5,-3.05,-19.12,"fail (vs base -15.32, t -2.11)"

@@ -1,0 +1,4 @@
+CPI releases in design: 90
+C1: n 90 mean -9.93 t -1.94 win 0.467 x1.5 -12.29 | base bull call every day n 1902 mean -7.61 | vs base -2.32 t -0.44 -> fail
+C2: n 86 mean -14.51 t -2.78 win 0.430 x1.5 -18.44 | base bull put every day n 1762 mean -11.19 | vs base -3.32 t -0.62 -> fail
+C3: n 90 mean -15.50 t -3.05 win 0.367 x1.5 -19.12 | base opposite direction n 89 mean -0.18 | vs base -15.32 t -2.11 -> fail

@@ -3,7 +3,6 @@
 Rules: one line per idea. Mark each one tested with its registry family and verdict. Each new idea must be a different mechanism from everything in desk/registry.csv, not a parameter tweak of a failed one. Pre-register in desk/specs/ before running. Design period first, stop at the first failed stage.
 
 Untested ideas (seed list, add more as they come up)
-- CPI morning: short SPY strangle-style spread (iron condor) entered at the prior close, held to the next weekly expiry.
 - VIX term structure: VIX above its 20-day mean by X points -> SPY bull put spread 7-14 days out.
 - Post-gap fade: SPY gaps down over 1% and closes green -> 1-wide call spread to the next Friday.
 - Month-end flows: last 3 sessions of the quarter, SPY put spread sold vs random 3-session windows.
@@ -22,4 +21,5 @@ Tested
 - batch1217 (2026-12-17), all fail on design: weekly put-write, earnings season, 52-week high, overextended above SMA20, golden cross, NR7 in uptrend, QQQ gap-up continuation. See desk/results/batch1217.md.
 - Skipped 12/17: IV-inversion calendar (no historical IV term structure), turn of month (same flow mechanism as I3).
 - fomc (2026-12-18), all fail on design: pre-FOMC drift, momentum into FOMC, decision-day follow-through. FOMC dates 2005-2021 now in data/reference/fomc_2005_2021.json. See desk/results/fomc.md.
-- CPI morning still untested: needs CPI release dates before 2022 (bls.gov is not allowed on this network).
+- cpi (2026-12-18), all fail on design: pre-CPI long, pre-CPI premium sale, CPI-day follow-through. CPI dates 2008-2021 in data/reference/cpi_2005_2021.json. See desk/results/cpi.md.
+- Observed, not tested: fading the CPI-day move (C3 baseline) was about flat (-$0.18, n 89) and fading the FOMC-day move lost $3.87. Seen on design data, so any test of an event-day fade must be pre-registered and judged on validation 2018-2022 only, with this look flagged.
