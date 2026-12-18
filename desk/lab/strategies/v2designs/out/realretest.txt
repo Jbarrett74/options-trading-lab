@@ -1,0 +1,11 @@
+trades priced 214, dropped (missing/interpolated leg) 0
+R1 bull call: n 107 | debit real 0.545 vs engine mid 0.573 (engine minus real +0.028, t 8.25)
+   pnl_real_mid: mean -9.07 t -1.91 win 0.449
+   pnl_real_cons: mean -14.57 t -3.06 win 0.449
+   pnl_eng_cons: mean -18.48 t -3.88 win 0.449
+   leg mid gap engine minus real: long +0.155, short +0.127
+R2 bear put: n 107 | debit real 0.422 vs engine mid 0.376 (engine minus real -0.046, t -8.49)
+   pnl_real_mid: mean 9.02 t 1.89 win 0.514
+   pnl_real_cons: mean 3.61 t 0.76 win 0.514
+   pnl_eng_cons: mean 7.25 t 1.52 win 0.514
+   leg mid gap engine minus real: long -0.142, short -0.096
