@@ -22,4 +22,5 @@ Tested
 - Skipped 12/17: IV-inversion calendar (no historical IV term structure), turn of month (same flow mechanism as I3).
 - fomc (2026-12-18), all fail on design: pre-FOMC drift, momentum into FOMC, decision-day follow-through. FOMC dates 2005-2021 now in data/reference/fomc_2005_2021.json. See desk/results/fomc.md.
 - cpi (2026-12-18), all fail on design: pre-CPI long, pre-CPI premium sale, CPI-day follow-through. CPI dates 2008-2021 in data/reference/cpi_2005_2021.json. See desk/results/cpi.md.
-- Observed, not tested: fading the CPI-day move (C3 baseline) was about flat (-$0.18, n 89) and fading the FOMC-day move lost $3.87. Seen on design data, so any test of an event-day fade must be pre-registered and judged on validation 2018-2022 only, with this look flagged.
+- event_fade (2026-12-18): CPI fade -15.03 (n 58) and FOMC fade -14.79 (n 38) on validation 2018-2022, both worse than following the move. The design-period hint did not hold. See desk/results/event_fade.md.
+- Earlier note: fading the CPI-day move (C3 baseline) was about flat (-$0.18, n 89) and fading the FOMC-day move lost $3.87. Seen on design data, so any test of an event-day fade must be pre-registered and judged on validation 2018-2022 only, with this look flagged.

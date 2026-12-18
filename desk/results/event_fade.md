@@ -1,0 +1,3 @@
+# Event-day fade, validation 2018-2022 (seen on design first, disclosed)
+
+Both fail, and the hint from the design period did not hold. [Certain] Fading the CPI-day move lost $15.03 per trade over 58 releases (t -2.34, win 36%) and did worse than following the move (-$6.84). Fading the FOMC-day move lost $14.79 over 38 meetings (t -1.83), also worse than following (-$2.08). In 2010-2017 the fade had been the less-bad side (-$0.18 and -$3.87); in 2018-2022 it flipped. [Likely] The design-period result was noise, which is the reason PREREG keeps validation data untouched. Both would have failed gate 3 anyway (negative in design). Script desk/lab/strategies/v2designs/event_fade.py.
