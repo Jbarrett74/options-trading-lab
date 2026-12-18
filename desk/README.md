@@ -20,3 +20,5 @@ How a day works
 1. Claude runs the research and paper side on its own.
 2. A real trade is proposed only from a strategy that passed PREREG.md, with the exact spread, limit and max loss.
 3. Jack says yes or no.
+4. At the end of every run or chat session, Claude saves every pull: `python3 tools/archive_pulls.py`, then commits data/archive. Raw Robinhood calls per day are in data/archive/robinhood/, web searches in data/archive/web/, and flat tables of every option quote, option contract and stock quote seen are in data/archive/*.csv.gz. Over time the option quote table becomes our own bid/ask history.
+5. paper_trading/scorecard.md is the all-time real-money record, from Robinhood's realized P&L. Update it whenever a real position is marked, opened or closed.
