@@ -32,7 +32,7 @@ The engine has a skew error on SPY near-the-money 1-wide spreads 5 sessions out.
 - It prices put spreads about 5 cents too low, which made bearish put-spread backtests about $3.6 per trade too optimistic.
 - Leg level: engine mids run about 13-16 cents above real call closes and 10-14 cents below real put closes.
 
-None of the earlier bullish call-spread failures were within $4 of passing gate 3 in all three periods, so this does not flip any result. Not checked one by one yet.
+Whether a $4 correction would move any earlier bullish call-spread failure past gate 3 has not been checked one by one. The pre-registered rule does not call for it.
 
 ## Limits
 
