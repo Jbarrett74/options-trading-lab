@@ -94,6 +94,18 @@ def load_day(path):
     return out
 
 
+def write_gz_text(path, text):
+    """Write gzip with mtime 0 and no stored name, and skip the write when the bytes
+    are unchanged, so re-runs do not rewrite every old day in git."""
+    data = gzip.compress(text.encode("utf-8"), mtime=0)
+    if os.path.exists(path):
+        with open(path, "rb") as f:
+            if f.read() == data:
+                return
+    with open(path, "wb") as f:
+        f.write(data)
+
+
 def append_rows(path, header, rows, key):
     """Merge rows into a gzip CSV, deduplicated on the key columns."""
     seen, old = set(), []
@@ -107,9 +119,10 @@ def append_rows(path, header, rows, key):
         k = tuple(str(r.get(c, "")) for c in key)
         if k not in seen:
             seen.add(k); old.append(r)
-    with gzip.open(path, "wt", newline="") as f:
-        w = csv.DictWriter(f, fieldnames=header, extrasaction="ignore")
-        w.writeheader(); w.writerows(old)
+    buf = io.StringIO(newline="")
+    w = csv.DictWriter(buf, fieldnames=header, extrasaction="ignore")
+    w.writeheader(); w.writerows(old)
+    write_gz_text(path, buf.getvalue())
     return len(old)
 
 
@@ -168,9 +181,8 @@ def main():
         allr = load_day(path)
         for r in recs:
             allr[r["id"]] = r
-        with gzip.open(path, "wt") as f:
-            for r in sorted(allr.values(), key=lambda r: r["ts_utc"]):
-                f.write(json.dumps(r) + "\n")
+        write_gz_text(path, "".join(json.dumps(r) + "\n"
+                                    for r in sorted(allr.values(), key=lambda r: r["ts_utc"])))
         by = {}
         for r in allr.values():
             by[r["tool"]] = by.get(r["tool"], 0) + 1
