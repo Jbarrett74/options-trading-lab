@@ -11,3 +11,12 @@ User decisions, 2026-12-13
 Proposed by Claude (limits only, they never allow more risk; the user can strike them)
 - Kill switch: stop proposing real trades for the rest of the week after $120 realized loss in a week (two max losses), or after 3 losses in a row.
 - Defined-risk structures only (verticals, condors). No naked options. Level 3 account ending 8530.
+
+Small real trades (user decision, 2026-12-18, chosen over paper-only picks)
+- Jack chose "Small real trades" after seeing the all-time record (realized +$26, about -$11 with the open IWM spread).
+- One small trade open at a time, max loss $30 including fees. The existing IWM spread is outside this count. Total open real risk stays under $200.
+- Tickers SPY, QQQ, IWM unless Jack says otherwise. Debit spreads or other defined-risk structures only.
+- Exits fixed before entry: a take-profit at +50% of the debit (a GTC order, placed only with Jack's yes), and a time-stop date. The daily run flags the time stop as the first action item that morning, and Claude sells only after Jack's yes in chat.
+- These are bets with no proven edge. Claude says so on every proposal, with odds, max loss and max gain. Every trade goes on paper_trading/scorecard.md. After 20 of these trades, judge the sleeve on its total.
+- The kill switch above still applies (3 losses in a row, or $120 realized loss in a week, stops new proposals for the rest of that week).
+- CLAUDE.md is unchanged: every real order still needs Jack's explicit yes for that order.
