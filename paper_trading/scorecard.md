@@ -41,3 +41,4 @@ Source: Robinhood realized P&L and trade history, pulled 2026-12-18 3:11pm ET. R
 | 12/16 | SPY 690/689 put spread exp 12/18, 0.50 (paper test only) | -$50.04, expired worthless 12/18 (SPY 727.32 at the last 5-minute bar) |
 | 12/18 | SPY 740/742 call spread exp 12/31, 0.50 | withdrawn by Claude, no edge, not placed |
 | 12/18 | SPY 739/740 call spread exp 12/31, 0.28 (first small real trade) | waiting on Jack |
+| 12/19 | SPY 734/735 call spread exp 1/8, 0.49 (alternative to the 739/740, $30 cap lifted to $60) | waiting on Jack |

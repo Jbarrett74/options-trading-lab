@@ -115,3 +115,4 @@ date,group,tool,calls
 2026-12-18,robinhood,get_portfolio,1
 2026-12-18,robinhood,get_realized_pnl,1
 2026-12-18,web,WebSearch,3
+2026-12-19,robinhood,get_option_quotes,1
