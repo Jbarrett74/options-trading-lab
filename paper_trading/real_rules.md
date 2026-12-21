@@ -20,3 +20,6 @@ Small real trades (user decision, 2026-12-18, chosen over paper-only picks)
 - These are bets with no proven edge. Claude says so on every proposal, with odds, max loss and max gain. Every trade goes on paper_trading/scorecard.md. After 20 of these trades, judge the sleeve on its total.
 - The kill switch above still applies (3 losses in a row, or $120 realized loss in a week, stops new proposals for the rest of that week).
 - CLAUDE.md is unchanged: every real order still needs Jack's explicit yes for that order.
+
+Cap changes recorded for a single trade
+- OVR-2026-12-21-01, user decision, 2026-12-21 6:15pm ET, in chat "you can raise the cap to 60". The $30 small-trade cap is $60 including fees for the SPY 733/734 call spread exp 2027-01-08 only (proposal id SPY-733-734C-20270108). Every other small trade keeps the $30 cap. One small trade at a time, the +50% take-profit, the time stop, the $60 per-trade limit, the $200 total limit and the kill switch all still apply. This raises the cap only. The order still needs its own yes.
