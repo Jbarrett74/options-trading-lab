@@ -14,6 +14,7 @@ Untested ideas (seed list, add more as they come up)
 - Holiday effect: session before US market holidays, SPY 1-wide bull put to next expiry.
 - QQQ/SPY relative strength: QQQ 5-day return minus SPY over 2% -> SPY call spread.
 - IWM vs SPY mean reversion: spread of 20-day returns over 2 standard deviations.
+- Added 2026-12-21, pre-registered in desk/specs/batch_2026-12-21.md (M1-M9): close at the day's low (IBS), fear into strength (VIX up on an SPY up day), Halloween half-year seasonal, intraday selling under overnight buying, narrow leadership (SPY high, IWM lagging), high-volume up day, failed breakout, calm streak ends (long volatility), month-end rebalancing against the month.
 
 Tested
 - H3 one-night bull put (2026-12-15): fail on design, all 3 variants negative.
