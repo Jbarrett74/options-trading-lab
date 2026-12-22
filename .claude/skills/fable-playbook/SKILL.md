@@ -42,7 +42,7 @@ The main session plans, checks reports against raw data and writes the answer. T
 6. The risk gate, before showing and again right before placing: fresh pulls, then tools/archive_pulls.py, tools/build_snapshot.py and tools/risk_gate.py (usage at the top of each file). It checks size, pauses and stale data, not whether trades fight.
 7. One exact order with its +50% sell order and last sell date, the words "no proven edge", and one question.
 
-If the user still wants it after a fail: a conflict or bad odds is advice, so say it once and then it is the user's call. A limit, one at a time, or the pause changes only when the user says so about that rule. Write the words and the date in real_rules.md, then rerun the gate. A gate FAIL is never skipped.
+If the user still wants it after a fail: a conflict or bad odds is advice, so say it once and then it is the user's call. A limit, one at a time, or the pause changes only when the user says so about that rule. Write the words and the date in real_rules.md, put the number in real_rules.json (the gate reads that file), then rerun the gate. A gate FAIL is never skipped.
 
 ## 4. Carrying out a yes
 Tools: get_option_positions, get_option_orders, get_option_quotes, cancel_option_order, review_option_order, place_option_order (load each with ToolSearch first).

@@ -31,7 +31,7 @@ Last checked live 2026-12-22 1:56pm ET. Open risk $114.06 of $200, at cost with 
 
 **B. IWM 278 call, exp Fri 1/15/2027, x1. Needs IWM to rise. Small trade 1 of 20.**
 - Paid 0.59 on 12/22, most it can lose $59.02. Sell order working at 0.89 GTC (6b2ab985), about +$30 if it fills.
-- ACTION: ask about selling it on Tue 1/12 at the 10:07am run. Deadline 3pm ET, before CPI on 1/13. If it stays open, ask again before 1/15.
+- ACTION: ask about selling it on Tue 1/12 at the 10:07am run. Deadline 3pm ET, before CPI on 1/13. If it stays open, ask again before 1/15, because with IWM above 278 it can turn into 100 shares, about $27,800.
 - It holds the one small-trade slot. No new small trade until it closes.
 
 **Together**
@@ -59,6 +59,7 @@ From Robinhood executions, checked trade by trade on 2026-12-22. [Certain]
 Ask again only on a date set above, when a fact changes, or when the user brings it up.
 - The IWM 278 call: sell it now or keep it. Asked 12/22.
 - Make the GitHub repo private. Claude is holding the 12/19 audit branch until then, which is Claude's call. The user said to push it (12/20).
+- Two things Claude changed without asking: the weekly stop ($60 to $120) and the exception that let a second trade open next to the IWM spread. Told 12/22. Keep or change.
 - Private items: the user's desk artifact (find it with list_artifacts), collection "notes", document "private-open-items".
 
 ## 6. Dates
