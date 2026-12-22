@@ -74,6 +74,6 @@ Asked once. No answer means nothing changes. Raise again only when a fact change
 - The SPY 1-minute file is in US/Eastern time, stored newest first until October 2025. Sort it before use.
 - The gamma log has no closing row for any of its 6 SPY sessions. Fill them in.
 - managed_agents/ still holds older, lower limits. Nothing runs from it.
-- Three SPY paper spreads that expired 12/18 were never settled and are not counted.
+- Three SPY paper spreads that expired 12/18 were closed without a score, because no final price was saved.
 - tools/risk_gate.py does not check whether two trades fight. That check is by hand, first.
 - The bar-saving task's UTC times are an hour off once daylight time starts on 3/14/2027.

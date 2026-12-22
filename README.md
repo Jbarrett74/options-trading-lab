@@ -4,6 +4,8 @@ Personal research notebook for a small Robinhood options account. It holds the b
 
 This is research, not advice and not a signal service. Nothing here has shown a trading edge.
 
+Current state, open trades and dates are in `STATUS.md`. The limits are in `paper_trading/real_rules.md`. The table below is the November work, kept as a record.
+
 ## Results so far
 
 | Test | Data | Result |
@@ -11,7 +13,7 @@ This is research, not advice and not a signal service. Nothing here has shown a 
 | Single long calls/puts, AAPL NVDA SPY MSFT TSLA | Daily bars 2024-08 to 2026-11, 136,170 simulated trades, last 30% held out | No rule beat a random-direction baseline out of sample. Median trade -50% to -100%. 87-100% of simulated $273 accounts went broke at $80 per trade. |
 | Debit vertical spreads costing $50 or less, same tickers | Same data and split | Worse than single options. 0% of configurations positive out of sample. 85-100% of simulated accounts fell below $50. |
 | Credit spreads (put, call, iron condor) on SPY and QQQ, 0.10-0.20 delta, 1-3 strikes wide, 7-21 days | Daily bars 2017-06 to 2026-11, 1.48M simulated trades, last 30% (from 2024-01-25) held out | No setup passed. Selling on every day averaged about zero return on risk out of sample at IV factor 1.2 and under a VIX-based IV, negative at 1.0, positive only at 1.4. No timing rule beat random entry. Stops and early exits made results worse. |
-| Paper test, SPY / QQQ / IWM spreads up to $150 max loss | Live Robinhood quotes, 2026-11-11 to 2026-11-24 | In progress. See `paper_trading/log.csv`. |
+| Paper test, SPY / QQQ / IWM spreads up to $150 max loss | Live Robinhood quotes, 2026-11-11 to 2026-11-24 | Ended. Every entry is in `paper_trading/log.csv`. |
 
 Both backtests price options with Black-Scholes on trailing realized volatility times a premium factor (1.0, 1.2, 1.4) calibrated against a small sample of real Robinhood option prices. They have no volatility skew in the base case, use rule-of-thumb bid/ask costs, and cover a mostly rising market. Treat any positive cell as an upper bound.
 
@@ -23,10 +25,10 @@ Both backtests price options with Black-Scholes on trailing realized volatility 
 - `paper_trading/log.csv` - every paper entry, exit and no-trade day, with the reason.
 - `paper_trading/gex/` - daily gamma-exposure snapshots built from Robinhood option quotes.
 - `skills/` - seven Claude skills from [tradermonty/claude-trading-skills](https://github.com/tradermonty/claude-trading-skills), MIT licensed (see `skills/LICENSE-tradermonty`). Tests removed.
-- `.claude/agents/` - the research subagents as reusable Claude Code agents: `ticker-researcher`, `source-cross-checker`, `options-backtester`, `gamma-mapper`, `paper-trader`. All are read-only toward the broker.
+- `.claude/agents/` - the research subagents as reusable Claude Code agents: `ticker-researcher`, `source-cross-checker`, `options-backtester`, `gamma-mapper`, and `paper-trader` (retired). All are read-only toward the broker.
 - `quant/formulas.py` - Black-Scholes, Greeks, implied vol, expected move, four realized-vol estimators, spread math and probabilities, GEX and zero-gamma flip, Kelly and losing-streak odds. `quant/test_formulas.py` checks them (`python3 quant/test_formulas.py` or pytest).
 - `docs/equations.md` - the math behind each function, with sources.
-- `automation/scheduled_tasks.md` - the scheduled tasks that run the paper test and manage open positions, with the account number removed.
+- `automation/scheduled_tasks.md` - the two scheduled tasks that are live now.
 
 The large per-trade CSVs (about 80 MB) are not committed. Rerun the backtest scripts to regenerate them.
 

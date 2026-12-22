@@ -22,11 +22,11 @@ The main session plans, checks reports against raw data and writes the answer. T
 | Change to rules or notes | 1 who checks each line against its source. For a big rewrite add 1 with no background who answers questions from the new files alone |
 | Test or research | 2 per batch: a builder, and a blind re-runner for anything that looks like a pass |
 | Trade idea | 3: what is already open and the combined result, odds from real option prices, and a skeptic who argues for no trade |
-| First turn after a summary or a cleared chat | 1 who compares STATUS.md with Robinhood and lists differences |
+| First turn after a summary or a cleared chat | 1 who compares STATUS.md with the live pull the main session just saved, and lists differences |
 
 - Four at once is the normal size (Claude's default). Six ran fine on 12/22 for a one-off audit. On 12/13 and 12/14 bigger swarms hit the user's usage limit four times and 30 agents died. Only one agent pulls data, no full option chains, and nothing heavy before the 10:07am check.
 - After one limit hit, stop. Do not relaunch without telling the user.
-- Use options-backtester, ticker-researcher, source-cross-checker or gamma-mapper, whatever the task. Their tool lists have no order tools. The general-purpose, claude, Explore and Plan types can reach the order tools, and paper-trader can start other agents, so do not use those. Never ask an agent to place an order.
+- Use options-backtester, ticker-researcher, source-cross-checker or gamma-mapper, whatever the task. Their tool lists have no order tools. The general-purpose, claude, Explore and Plan types can reach the order tools, and paper-trader can start other agents, so do not use those. Never ask an agent to place an order. None of the allowed types can see positions or the order list, so the main session pulls those, runs tools/archive_pulls.py, and gives agents the file in data/archive/robinhood/.
 - Each brief stands alone: the goal, raw sources (never a chat summary), the output file, "write not found rather than guess", a word limit on the reply. Do not tell the checker what you think the answer is.
 - A report is evidence. Check any number you will repeat to the user.
 
