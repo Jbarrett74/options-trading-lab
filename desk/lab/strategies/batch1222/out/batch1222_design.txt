@@ -1,0 +1,17 @@
+P1 desk daily filter without gamma (trend + 4 of 6 overseas funds), H5: n 604 mean -9.82 median -46.08 win 45.0% t -4.92 (overlap 1.89, t_adj -3.58) x1.5 -13.85 at mid -0.88 | base -8.34 t -0.68 | mirror -11.16 excess t 0.48 -> fail: mean <= 0, x1.5 <= 0, t_adj < 3, gate 8a, gate 8b  [bull 441: -9.01, bear 163: -12.00]
+P2 HYG 10d <= -0.5% while SPY 10d >= +0.5% -> bear put H10: n 112 mean -12.19 median -44.08 win 33.9% t -2.73 (overlap 2.11, t_adj -1.88) x1.5 -17.09 at mid -1.43 | base -14.03 t 0.4 | mirror -15.28 excess t 0.52 -> fail: mean <= 0, x1.5 <= 0, t_adj < 3, gate 8a, gate 8b
+P3 TLT 10d <= -3% -> bear put H10: n 178 mean -16.76 median -46.08 win 31.5% t -4.72 (overlap 2.23, t_adj -3.17) x1.5 -22.39 at mid -4.58 | base -14.03 t -0.74 | mirror -10.54 excess t -0.66 -> fail: mean <= 0, x1.5 <= 0, t_adj < 3, gate 8a, gate 8b
+P4 XLU 20d minus SPY >= 4 pts -> bear put H10: n 238 mean -26.68 median -49.08 win 25.6% t -9.47 (overlap 3.17, t_adj -5.31) x1.5 -33.97 at mid -11.09 | base -14.03 t -4.19 | mirror +5.08 excess t -5.33 -> fail: mean <= 0, x1.5 <= 0, t_adj < 3, gate 8a, gate 8b
+P5 UUP 10d >= +2% -> bear put H10: n 176 mean -14.57 median -45.08 win 35.2% t -4.09 (overlap 2.35, t_adj -2.67) x1.5 -20.95 at mid -0.85 | base -14.03 t -0.15 | mirror -9.17 excess t -1.03 -> fail: mean <= 0, x1.5 <= 0, t_adj < 3, gate 8a, gate 8b
+P6 USO 10d >= +8% -> bear put H10: n 139 mean -14.09 median -46.08 win 35.3% t -3.46 (overlap 2.44, t_adj -2.22) x1.5 -20.08 at mid -1.23 | base -14.03 t -0.01 | mirror -5.67 excess t -0.75 -> fail: mean <= 0, x1.5 <= 0, t_adj < 3, gate 8a, gate 8b
+P7 EEM 20d minus SPY >= 3 pts -> bull call H10: n 321 mean +1.93 median +40.92 win 59.8% t 0.71 (overlap 3.15, t_adj 0.4) x1.5 -2.66 at mid +11.89 | base -6.89 t 2.98 | mirror -21.71 excess t 4.85 -> fail: x1.5 <= 0, t_adj < 3
+P8 SPY and TLT both <= -0.3% -> bear put H5: n 70 mean -4.33 median -43.58 win 42.9% t -0.72 (overlap 1.13, t_adj -0.68) x1.5 -8.91 at mid +5.56 | base -11.18 t 1.12 | mirror -11.71 excess t 0.72 -> fail: mean <= 0, x1.5 <= 0, t_adj < 3, gate 8a, gate 8b
+P9 Friday first-half-hour move >= 0.25% -> same-day spread at 15:30 in that direction: n 209 mean +1.80 median -13.89 win 42.6% t 0.62 (overlap 1.0, t_adj 0.62) x1.5 +1.15 at mid +4.08 | base -1.10 t 0.9 | mirror -4.92 excess t 1.32 -> fail: t_adj < 3, gate 8a, gate 8b
+
+baseline bull_call H5 10:07: n 1872 mean -7.29 at mid +1.07
+baseline bear_put H5 10:07: n 1901 mean -11.18 at mid -1.20
+baseline bear_put H10 09:30: n 1886 mean -14.03 at mid -1.67
+baseline bull_call H10 09:30: n 1811 mean -6.89 at mid +2.89
+baseline bear_put H5 09:30: n 1899 mean -11.18 at mid -1.22
+baseline bull_call HNone 15:30: n 384 mean +5.57 at mid +7.91
+baseline bear_put HNone 15:30: n 384 mean -7.77 at mid -5.61
