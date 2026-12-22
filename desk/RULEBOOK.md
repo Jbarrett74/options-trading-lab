@@ -18,7 +18,7 @@ Money limits live in paper_trading/real_rules.md, with who set each one. The tes
 1. git pull, then the start-of-task files and the desk notes (desk artifact database, collection "notes"). Answer any new note from the user there.
 2. Open real trades first: positions, working orders, quotes, and any dated action in STATUS.md. Anything the user must decide today goes in the first lines of the report. This run asks the dated questions.
 3. SPY only: trend, overseas markets, events before expiry, and the gamma map (desk/lab/gamma/PULL.md, logged to desk/lab/gamma/log.csv every day, trade or not). Add the last session's close_am row from Robinhood's bars, never by guess (desk/lab/gamma/FORWARD_TEST.md).
-4. Proposals this run starts are SPY only, at most one a day, only if the small-trade slot is free, and only when trend, overseas and gamma all agree (told to the user 12/15). When the user asks for a trade, use the playbook, section 3, instead. Agreement is a minimum, not a reason: tested on 12/22 it did no better than random days. Otherwise say "no trade today" and why.
+4. Proposals this run starts are SPY only, at most one a day, only if the small-trade slot is free, and only when trend, overseas and gamma all agree (told to the user 12/15). When the user asks for a trade, use the playbook, section 3, instead. Agreement is a minimum, not a reason. Trend plus overseas did no better than random days when tested on 12/22, and gamma cannot be tested on past data. Otherwise say "no trade today" and why.
 5. Research: new ideas from desk/notes/idea_backlog.md under desk/PREREG.md, every variant logged in desk/registry.csv.
 6. Save, commit, push, update the desk status, report in under 15 lines.
 

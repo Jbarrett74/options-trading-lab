@@ -58,7 +58,7 @@ From Robinhood executions, checked trade by trade on 2026-12-22. [Certain]
 ## 5. Waiting on the user
 Ask again only on a date set above, when a fact changes, or when the user brings it up.
 - The IWM 278 call: sell it now or keep it. Asked 12/22.
-- Make the GitHub repo private. Claude is holding the 12/19 audit branch until then, which is Claude's call. The user said to push it (12/21).
+- Make the GitHub repo private. Claude is holding the 12/19 audit branch until then, which is Claude's call. The user said to push it (12/20).
 - Private items: the user's desk artifact (find it with list_artifacts), collection "notes", document "private-open-items".
 
 ## 6. Dates
