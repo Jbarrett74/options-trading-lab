@@ -72,9 +72,11 @@ def trade(row, win, call, delay=0, early=0):
     T = 0.0 if same else (row.next - d).days / 365
     left = lambda m: (1 - PAR["w_on"]) * (390 - m) / 390 + (0 if same else 1)
     v0, v1 = E.vix_est(d, row.entry), E.vix_est(d, row.exit)
-    K = (math.floor(S0) + 1 + np.arange(120)) if call else (math.ceil(S0) - 1 - np.arange(120))
+    K = (math.floor(S0) + 1 + np.arange(500)) if call else (math.ceil(S0) - 1 - np.arange(500))
     p0, z0 = mid(S0, K, v0, left(m0), T, same, call)
     h0 = half(p0, z0, v0); ask = np.ceil((p0 + h0) * 100 - 1e-6) / 100
+    if not (ask <= MAX_ASK).any():
+        return [np.nan] * 5  # no contract fits the $60 cap, so no trade
     k = int(np.argmax(ask <= MAX_ASK))
     p1, z1 = mid(S1, K[k], v1, left(m1), T, same, call); h1 = half(p1, z1, v1)
     out = []
@@ -98,7 +100,11 @@ def price_all(t, win, **kw):
     t = t.copy()
     t[["pnl", "pnl15", "K", "ask", "dmid"]] = a
     t["mirror"] = [x[0] for x in b]
-    return t
+    lost = t.pnl.isna() | t.mirror.isna()
+    if lost.any():
+        print(f"no contract fits the cap on {int(lost.sum())} days: {t.day[lost].tolist()[:10]}")
+    assert t.ask.max() <= MAX_ASK and t.pnl.min() >= -100 * MAX_ASK - 2 * FEE - 1e-9
+    return t[~lost]
 
 
 def line(name, t):

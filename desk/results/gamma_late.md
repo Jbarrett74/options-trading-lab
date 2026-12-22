@@ -21,3 +21,16 @@ P&L in dollars per one-contract trade after costs. t is the lower of the plain a
 - Weak spots seen in design: L-Q lost a little in 2016 and 2017, and without its five best trades it makes +$2.32. On L-N the plain move has a t under 1, and part of its P&L comes from big moves in either direction, not from the direction being right.
 
 Finalists written here before the validation run: L-Q, L-N.
+
+## Step 2, validation 2018 to 2022
+First run 3:38pm ET had a bug: on four days (2020-03-12, 03-16, 03-18, 03-23) no strike within the code's 120-strike search cost $0.59 or less, and the code bought the at-the-money option at $14 to $21 instead of following the spec. It showed L-N +4.53 (t 0.37) and L-Q +4.26 (t 0.48). The search was widened to 500 strikes and the $60 cap is now enforced by an assert. The design output did not change by a digit. The valid run:
+
+| Variant | Period | n | Move (bp) | P&L | t | P&L at x1.5 | Mirror | Beats mirror, t | Beats control P, t |
+|---|---|---|---|---|---|---|---|---|---|
+| L-Q | validation | 219 | +4.2 | +5.06 | 1.25 | +3.70 | +0.01 | 0.86 | 1.62 |
+| L-Q | design + validation | 385 | +6.0 | +5.47 | 2.14 | +4.23 | -2.44 | 2.10 | 2.24 |
+| L-N | validation | 154 | +9.2 | +5.67 | 1.67 | +4.19 | -2.05 | 1.51 | 2.07 |
+| L-N | design + validation | 216 | +9.2 | +6.57 | 2.41 | +5.10 | -2.41 | 2.07 | 2.50 |
+| L-P control | design + validation | 938 | +2.1 | -0.53 | -0.67 | -1.69 | -2.83 | 1.60 | |
+
+Both finalists pass step 2 as written. Every t sits just above the 2.0 bar, and 2021 and 2022 were about zero or negative for both.
