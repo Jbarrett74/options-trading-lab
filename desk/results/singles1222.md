@@ -2,6 +2,8 @@
 
 The user turned down the spreads in alt1222.md and asked for single calls and puts for now. This compares the call and the put closest to the $30 cap (fees included) on SPY, QQQ and IWM at three expirations. It is a screen, not a PREREG test. Nothing here has a proven edge.
 
+The $30 cap was dropped at 12:43pm ET the same day. The last section redoes this with up to $60 a trade and changes the pick to the IWM 1/15 278 call.
+
 Setup
 - Quotes from 12:08 to 12:36pm ET (singles_quotes.csv). SPY 724.85, QQQ 663.91, IWM 264.85, VIX 18.05.
 - Buy at the ask, sell at +50% with a resting order, or at the mid minus half the quote width on the time stop. Fee $0.04 each way. Time stops 3pm ET on 12/30, 1/7 and 1/12.
@@ -48,3 +50,36 @@ What this shows
 - The user already holds the IWM 253/251 put spread for 1/15. The two bets point opposite ways, and both lose if IWM goes nowhere ($84.12 at risk in total).
 
 Scripts: desk/lab/strategies/alt1222/ (compare.py, real8.py, same_date.py, single.py, single2.py).
+
+## Up to $60 a trade (added 12:52pm ET)
+
+At 12:43pm ET the user dropped the $30 cap ("when did i say it had to be 30 it can be whatever you think"). It had been Claude's number. Same test and same quotes, now for every saved call and put with an ask of 0.20 to 0.59 (wide.py). This is the priciest call that fits at each expiration.
+
+| Contract | Bid / ask | Distance | Average $ | Wins % | Same date, wins of 26 |
+|---|---|---|---|---|---|
+| IWM 1/15 278 call | 0.56 / 0.58 | +4.9% | +5.6 / +1.6 / -1.4 | 69 / 65 / 62 | 17 / 15 / 14 |
+| IWM 1/8 275 call | 0.51 / 0.55 | +3.7% | +5.3 / +2.1 / -0.1 | 68 / 65 / 62 | 16 / 16 / 13 |
+| IWM 12/31 271 call | 0.52 / 0.55 | +2.2% | +6.6 / +4.8 / +3.5 | 67 / 66 / 64 | 15 / 14 / 14 |
+| SPY 1/15 765 call | 0.33 / 0.35 | +5.5% | -0.6 / -5.2 / -8.9 | 62 / 54 / 48 | 14 / 13 / 11 |
+| SPY 1/8 753 call | 0.54 / 0.57 | +3.8% | +0.2 / -4.6 / -8.1 | 62 / 58 / 54 | 15 / 13 / 13 |
+| SPY 12/31 744 call | 0.53 / 0.56 | +2.6% | -0.7 / -3.7 / -6.0 | 59 / 57 / 55 | 13 / 13 / 13 |
+| QQQ 1/15 725 call | 0.30 / 0.31 | +9.2% | -1.5 / -6.5 / -10.1 | 59 / 50 / 43 | 14 / 13 / 9 |
+| QQQ 1/8 705 call | 0.55 / 0.57 | +6.1% | -0.8 / -6.3 / -10.8 | 61 / 55 / 51 | 14 / 13 / 13 |
+| QQQ 12/31 692 call | 0.57 / 0.59 | +4.2% | -1.8 / -5.7 / -8.4 | 58 / 54 / 52 | 15 / 12 / 12 |
+
+Every put lost on average again.
+
+What this shows
+- On modeled prices the 278 call does a little better per dollar than the 282 call (+10 / +3 / -2% of the price against +9 / -2 / -10%), because it sits closer to today's price.
+- At real prices there is no difference (real8.py). Calls like the 278 hit +50% in the same 5 of the last 8 Decembers as the 282 type, and both averaged -4% of the price paid. The 2020 win is counted at the target only, because that day's opening price looks like a stray quote.
+- So going from $30 to $60 doubles the swing and adds little to the odds. [Likely]
+- The 12/31 call scored best on modeled prices, but its type hit in only 1 of 8 real Decembers (above), so it stays out. The 1/8 type was not checked at real prices.
+- Sell target (targets278.py, 12:50pm quotes, vol shift 0.3 / 0.5). Selling at +50% averaged +$0.7 / -$2.5 a trade with 64% / 60% wins. Selling at triple averaged +$6.5 / +$2.1 with 35% / 33% wins, ahead in all three periods (2000-2008, 2009-2017, 2018-2026) and in 19 / 18 of 27 years. The +50% target stays. Winning 1 time in 3 would likely trip the 3-loss stop, and the gain is modeled, not proven.
+
+Pick if a trade is wanted: IWM 1/15 278 call at 0.59 or less, sell order at 0.89, out by 3pm ET Tue 1/12.
+- Risk gate PASS at 12:49pm ET. Max loss $59.04, open risk $55.08 to $114.12 of $200.
+- A win makes $29.92, so break-even needs about 66% wins. Tests give 60 to 69%. No proven edge.
+- It needs IWM near 268.1 on 12/23, 270.0 by 12/28, 271.2 by 12/31, 273.4 by 1/5 and 274.8 by 1/8 (265.19 at 12:50pm ET).
+- It points against the open IWM 253/251 put spread. If IWM sits near today's price into mid January both lose, up to $114.12 in total.
+
+Scripts added: wide.py, targets278.py. real8.py and real8_bars.csv now include the eight contracts like the 278 call.
