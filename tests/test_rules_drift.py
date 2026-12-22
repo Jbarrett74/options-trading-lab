@@ -52,6 +52,14 @@ class Drift(unittest.TestCase):
             if "Real cap is $160 total" in line or "MULTI-LEG orders are still rejected" in line:
                 self.assertRegex(line, "SUPERSEDED|OUT OF DATE")
 
+    def test_core_stays_short_and_real(self):
+        self.assertLessEqual(len(read("STATUS.md").split()), 1200, "STATUS.md is over its cap, move old items to docs/status_history.md")
+        core = ("CLAUDE.md", "STATUS.md", ".claude/skills/fable-playbook/SKILL.md", "desk/README.md", "desk/RULEBOOK.md",
+                "paper_trading/real_rules.md", "automation/scheduled_tasks.md")
+        for page in core:
+            for m in re.findall(r"(?<![\w/])((?:desk|docs|tools|paper_trading|automation|data|managed_agents|\.claude)/[\w./-]+)", read(page)):
+                self.assertTrue(os.path.exists(os.path.join(ROOT, m.rstrip(".,)"))), f"{page} names {m}, which does not exist")
+
     @unittest.skip("known drift, the user decides: managed_agents/agents/*.md still use the v1 $45 and $125 limits; "
                    "they deploy only with `ant apply` from the user's computer (audit 2026-12-19)")
     def test_managed_agents(self):

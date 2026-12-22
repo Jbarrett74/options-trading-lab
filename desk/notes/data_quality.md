@@ -8,3 +8,11 @@ get_equity_historicals with adjustment_type "all" and interval "day" for SPY, 20
 - Days where the adjusted and raw daily returns differ by more than 1 point: 48 to 185 a year in 2000-2012, 8 to 21 a year in 2013-2016, 0 to 9 a year from 2017 on.
 
 Use raw closes (desk/lab/data/*_daily.csv) and handle dividends explicitly, or pick windows that do not cross an ex-dividend date. The two raw pulls are kept in data/archive/robinhood/2026-12-18.jsonl.gz.
+
+## Wrong prices in desk/lab/data/iwm_daily.csv (rechecked 2026-12-22)
+
+Skip 2000-06-07 to 2000-06-13, 2005-02-17, 2005-02-24, 2005-03-30, 2005-03-31 and 2005-06-09 (a split that was never adjusted).
+
+## The SPY 1-minute file runs in US/Eastern time (found 2026-12-22)
+
+backtests/spy_1min/data/candles_1m.csv.gz is stored newest first until October 2025, then oldest first. Sort it by time before use, and do not convert it from UTC. The studies in docs/findings.md sections 7 to 12 read the wrong bars because of this. The corrected numbers are in the data warning in that file. The no-edge results did not change.

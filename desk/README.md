@@ -10,6 +10,7 @@ What lives here
 - lab/engine.py: data loader, option pricer (calibrated to real Robinhood quotes) and spread simulator.
 - results/: one result file per strategy family.
 - notes/: decisions, ideas to test, data quality.
+- ../automation/scheduled_tasks.md: the two scheduled runs.
 
 Settings
 - Tickers SPY, QQQ, IWM. Robinhood account ending 8530, options Level 3.

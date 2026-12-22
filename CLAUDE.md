@@ -1,6 +1,6 @@
 # Options Trading Lab
 
-At the start of every task in this repo (user request, scheduled run, message from another session, or the first turn after the chat was cleared or summarized), read and follow `.claude/skills/fable-playbook/SKILL.md`, then read `STATUS.md` and `desk/README.md`. Then pull positions, working orders and quotes live from Robinhood before saying anything about them.
+At the start of every task in this repo (user request, scheduled run, message from another session, or the first turn after the chat was cleared or summarized), read and follow `.claude/skills/fable-playbook/SKILL.md`, then read `STATUS.md` and `desk/README.md`. For anything about real money also read `paper_trading/real_rules.md`. For the daily run also read `desk/RULEBOOK.md`. Then pull positions, working orders and quotes live from Robinhood before saying anything about them.
 
 Hard rules:
 - Never place, cancel, replace or close a real order, and never change a scheduled task, without the user's explicit yes in this conversation for that specific action.
