@@ -1,9 +1,9 @@
 # STATUS: the core. Start here.
 
-Rebuilt 2026-12-22 from Robinhood's order list, the raw chat log and the code, then checked line by line by a second agent. The old page is docs/status_history.md, for lookups only.
+Rebuilt 2026-12-22 from raw sources and checked line by line by a second agent. The old page is docs/status_history.md, for lookups only.
 
 - Never take prices, positions or order states from here. Pull them live.
-- A chat summary is not a source. If a fact is not here, in Robinhood or in the repo, it is unknown until checked.
+- A chat summary is not a source. If a fact is only there, check it first.
 - Fix a line in the same turn it changes. Stay under 1,200 words (a test enforces it). Move finished items to docs/status_history.md.
 
 ## 1. What the user wants, in the user's words
@@ -50,7 +50,7 @@ From Robinhood executions, checked trade by trade on 2026-12-22. [Certain]
 ## 4. What the testing says
 - Nothing has passed every gate in desk/PREREG.md. The registries (desk/registry.csv and desk/results) hold 356 rows, 336 variants, 218 of them priced as option trades. [Certain]
 - So every real trade today is a bet with no proven edge. Say that in every pitch.
-- Costs are the main drag. $1-wide SPY spreads near the money come out near zero at the mid price and lose $7 to $11 after the bid/ask (modeled). Trend plus overseas did no better than trading every day.
+- Costs are the main drag. $1-wide SPY spreads near the money lose $7 to $11 a trade after the bid/ask (modeled). Trend plus overseas did no better than trading every day.
 - The 278 call showed no edge. It breaks even only if it hits 0.89 about 66% of the time.
 - Gamma: 6 SPY mornings logged of 100 needed. It supports no claim yet.
 - Full check: docs/evidence_check_2026-12-22.md.
@@ -71,6 +71,5 @@ Ask again only on a date set above, when a fact changes, or when the user brings
 
 ## 7. Known problems
 - Some price files have bad dates or a wrong sort order. Read desk/notes/data_quality.md before any test.
-- The gamma log has no close_am rows. The daily run adds them (desk/lab/gamma/FORWARD_TEST.md).
 - managed_agents/ holds older, lower limits. No record that it was ever switched on.
 - The bar-saving task needs new UTC times when daylight time starts on 3/14/2027, with the user's yes.
