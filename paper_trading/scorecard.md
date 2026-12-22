@@ -1,6 +1,6 @@
 # Real-money scorecard (account ending 8530)
 
-Source: Robinhood realized P&L and trade history, pulled 2026-12-18 3:11pm ET. Robinhood is the authority. Every run that touches a real position updates this file.
+Source: Robinhood realized P&L and trade history, pulled 2026-12-18 3:11pm ET. Open positions and account value updated 2026-12-22 12:57pm ET. Robinhood is the authority. Every run that touches a real position updates this file.
 
 ## All time
 
@@ -12,12 +12,13 @@ Source: Robinhood realized P&L and trade history, pulled 2026-12-18 3:11pm ET. R
 | 11/16 | SPY 760/759 put spread | 0.37 on 11/12 | 0.81 | +$44 |
 | 12/3 | SPY 755 call exp 12/4 | 0.31 on 12/1 | 0.03 | -$28 |
 | 12/8 | NVDA 170/172 call spread exp 12/18 | 0.80 on 11/12 | 0.04 | -$76 |
-| open | IWM 253/251 put spread exp 1/15 | 0.55 on 12/15 | worth 0.195 mid, 0.17 to sell now | about -$36 to -$38 |
+| open | IWM 253/251 put spread exp 1/15 | 0.55 on 12/15 | worth 0.205 mid, 0.18 to sell now, sell order 1.10 working | about -$35 to -$37 |
+| open | IWM 278 call exp 1/15 (small trade 1 of 20) | 0.59 on 12/22 | worth 0.59 mid, 0.58 to sell now, sell order 0.89 working | about $0 to -$1 |
 
 - Realized: +$26 (Robinhood). The repo ledger says +$25.76, the gap is rounding.
-- Including the open IWM spread: about -$10 to -$12 all time.
-- First four closed trades (11/11 to 11/16): +$130. Everything since (12/1 on, IWM included): about -$142.
-- Account value $340.18 (cash $320.18, options $20) at 3:11pm ET 12/18.
+- Including the two open IWM trades: about -$9 to -$12 all time.
+- First four closed trades (11/11 to 11/16): +$130. Everything since (12/1 on, open IWM trades included): about -$139 to -$142.
+- Account value $342.16 (cash $261.16, options $81) at 12:55pm ET 12/22. It was $340.18 at 3:11pm ET 12/18.
 
 ## What happened after each exit (from Robinhood daily closes)
 
@@ -29,7 +30,7 @@ Source: Robinhood realized P&L and trade history, pulled 2026-12-18 3:11pm ET. R
 
 ## What this does and does not show
 
-- Seven trades. That is far too few to tell skill from luck in either direction.
+- Eight trades, two of them still open. That is far too few to tell skill from luck in either direction.
 - The winners were held 1 to 4 days and sold into a sharp move. The losers were held while the move went the other way.
 - Exits moved the result more than entries: KKR's early sale was right, RGTI's early sale and the NU sale cost money.
 - No tested strategy has an edge yet (about 340 variants, desk/registry.csv).
@@ -40,5 +41,5 @@ Source: Robinhood realized P&L and trade history, pulled 2026-12-18 3:11pm ET. R
 |---|---|---|
 | 12/16 | SPY 690/689 put spread exp 12/18, 0.50 (paper test only) | -$50.04, expired worthless 12/18 (SPY 727.32 at the last 5-minute bar) |
 | 12/18 | SPY 740/742 call spread exp 12/31, 0.50 | withdrawn by Claude, no edge, not placed |
-| 12/18 | SPY 739/740 call spread exp 12/31, 0.28 (first small real trade) | waiting on Jack |
-| 12/19 | SPY 734/735 call spread exp 1/8, 0.49 (alternative to the 739/740, $30 cap lifted to $60) | waiting on Jack |
+| 12/18 | SPY 739/740 call spread exp 12/31, 0.28 (first small real trade) | skipped by the user 12/21 on Claude's advice, not placed |
+| 12/19 | SPY 734/735 call spread exp 1/8, 0.49 (alternative to the 739/740, $30 cap lifted to $60) | never approved, not placed. Spreads are off for now (12/22) |

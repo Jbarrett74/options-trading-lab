@@ -83,3 +83,24 @@ Pick if a trade is wanted: IWM 1/15 278 call at 0.59 or less, sell order at 0.89
 - It points against the open IWM 253/251 put spread. If IWM sits near today's price into mid January both lose, up to $114.12 in total.
 
 Scripts added: wide.py, targets278.py. real8.py and real8_bars.csv now include the eight contracts like the 278 call.
+
+## The call and the put spread together (added 1:05pm ET)
+
+The 278 call filled at 0.59 at 12:55pm ET. The user then asked why the put spread is still open against the same trade. Each proposal said the two point opposite ways, but the pair had not been tested. both.py runs both through the same past IWM moves with their own exits. The call sells at 0.89 or on 1/12. The spread sells at 1.10 or is held to 1/15. Quotes 12:57pm ET, IWM 265.13, VIX 17.65, spread 0.205 mid and 0.18 to sell now. Ranges cover moves scaled to today's VIX or left raw, and an implied vol shift of 0.3 or 0.5.
+
+| Past windows | Call hits 0.89 | Spread hits 1.10 | Both hit | Neither hits | Pair ends ahead | Holding the spread is worth |
+|---|---|---|---|---|---|---|
+| All since 2000 (6,659, overlapping) | 60 to 64% | 22 to 24% | 7 to 10% | 22 to 25% | 11 to 15% | $25 to $28 |
+| 2018 on (2,233, overlapping) | 61 to 65% | 23 to 26% | 7 to 10% | 20 to 23% | 13 to 17% | $26 to $30 |
+| Same date, 26 years | 54 to 65% | 15% | 8 to 12% | 31 to 38% | 8 to 12% | $17 |
+
+"Pair ends ahead" counts the full price of both, $114.
+
+What this shows
+- They were never a planned pair. The spread was a bearish call on small caps on 12/15 at IWM 258.72. The 278 call came out of today's screen as the least bad price among single calls and puts, not from a view that IWM must rise.
+- The usual result is about -$25: the call makes $30 and the spread expires worthless for -$55. One win does not cover the other trade.
+- About $35 to $37 of that is already lost on the spread and does not come back by selling it. Selling now gets about $18. Holding was worth $17 to $30 on average, so there is no money reason to sell. [Likely]
+- The spread pays when IWM drops, which is when the call loses. In those windows it was worth $42 to $50 on average over the full history, but only $10 to $20 in the same-date years. [Uncertain, 26 windows]
+- Selling the spread at a loss would be the third loss in a row and would stop new proposals for the rest of this week.
+
+View: leave the spread. Script added: both.py.
