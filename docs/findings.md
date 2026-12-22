@@ -105,5 +105,21 @@ SPY 2000-2026, one entry per week: 1-wide debit spread, short strike about 2% ou
 - The at-the-money 704/703 at 0.51 also fails the reward/risk rule (0.49 / 0.51 = 0.96).
 - Verdict: no edge. Moving closer to spot cuts the loss but does not remove it. The friction of a 1-wide spread is the main cost. A wider spread would cut that friction per dollar risked but breaks the $45 max loss, so the rule as written has no tested way to win. Caveat: one day of quotes at elevated IV (27-29%) used as a fixed debit, no option model.
 
-## Data warning (2026-12-13): sections 7 to 12 used shifted intraday times
-The SPY 1-minute file stores US/Eastern times, but those scripts read them as UTC. Their "10:07am" entry was really about 2:07pm ET (3:07pm in winter), and their exit "close" came from the last bar up to 8pm ET, an after-hours price. The no-edge verdicts are probably unchanged, because the conclusions came from losses of $8 to $24 per trade [Likely], but the exact numbers are wrong. desk/lab/engine.py is fixed; new desk results use the fixed times.
+## Data warning (2026-12-13, corrected 2026-12-22): sections 7 to 12 read the wrong price bars
+The SPY 1-minute file holds US/Eastern times and is stored newest bar first until October 2025. The scripts behind sections 7 to 12 read the times as UTC, took the first row they met as the "10:07am" entry and the last row as the "close". So through October 2025 the entry was really the last evening bar (about 8pm ET) and the "close" was about 1:30pm or 2:30pm ET. The 12/13 version of this note had it the other way round.
+
+The six studies were rerun on 2026-12-22 with the bars sorted and the right clock. Every "no edge" verdict holds. The quoted dollar averages change:
+
+| Section | Quoted | Corrected |
+|---|---|---|
+| 7, bear spread with trend filter, lowest volatility setting | -$2.77 | -$3.30 |
+| 8, every Monday | -$16.27 | -$15.55 |
+| 8, trend down and similar volatility | -$3.39 | -$10.12 |
+| 8, after CPI with trend down | +$3.92 (15 trades) | -$5.31 (13 trades) |
+| 9, no event / both events in the window | -$15.96 / -$11.40 | -$15.77 / -$10.11 |
+| 10, call spread with trend up | -$21.10 | -$18.51 |
+| 10, call spread with trend down, 2018 on | +$2.71 (t 0.46) | +$3.29 (t 0.56) |
+| 11, down open with trend down | -$15.36 (512 entries) | -$12.89 (312 entries) |
+| 12, trend down, at the money / 1.4% out | -$7.79 / -$16.28 | -$7.03 / -$15.19 |
+
+desk/lab/engine.py and the 0DTE and Saty loaders sort the file, so they are not affected by the order. Do not quote study_long_otm.py or spy_baserate.py until they are rerun. They read the file the same faulty way.

@@ -1,35 +1,38 @@
-# Rulebook v2 (2026-12-13)
+# Rulebook v2 (2026-12-13, tidied 2026-12-22)
 
-Replaces the v1 rules (paper_trading/real_rules_v1_2026-12-03.md). Money limits live in paper_trading/real_rules.md. The test bar lives in desk/PREREG.md. This file says how a trading day runs.
+Money limits live in paper_trading/real_rules.md, with who set each one. The test bar lives in desk/PREREG.md. This file says how a trading day runs.
 
 ## 1. What can trade
-- Real money: only strategies in the "ready" stage on the desk, meaning they passed every PREREG gate including 20 paper trades. Today: none.
-- Paper: any strategy in the "paper" stage, plus the gamma forward test.
-- Research: everything else.
+- Small real trades (user, 2026-12-18): one at a time, max loss $60, single long calls or puts for now (user, 2026-12-22). They have no proven edge, and every proposal says so.
+- Strategy trades: only a strategy that passed every PREREG gate. Today: none.
+- Paper: strategies in the "paper" stage, plus the gamma forward test.
 
-## 2. Limits (from the user, 2026-12-13)
-- $60 max loss per trade including fees. $200 total open real risk.
-- Claude asks before every real order and places nothing without the user's yes for that order.
-- Kill switch (proposed by Claude): stop proposing real trades for the week after $120 realized loss in the week or 3 losses in a row.
-- Defined risk only. No naked options.
+## 2. Limits
+- $60 max loss per trade including fees. $200 total open real risk. Set by the user, 2026-12-13.
+- Every real order needs the user's yes for that order.
+- Loss pause (the user asked for one, the numbers are Claude's): no new real trades for the rest of the week after $120 realized loss in the week or 3 losses in a row.
+- No naked options.
+- Every real proposal is checked against the open trades first, then goes through tools/risk_gate.py, once before it is shown and once right before an approved order.
 
-## 3. The daily run (weekdays, about 10:08am ET)
-1. git pull. Read this file, STATUS.md, desk/README.md and the desk notes (ArtifactData list on collection "notes" of the desk artifact). Answer any new note from Jack in the desk notes.
-2. Real account: positions and working orders (read-only). Mark anything open. Open real risk goes in meta/status.
-3. Market inputs: SPY/QQQ/IWM quotes and daily bars, VIX, events today and before each candidate's expiry.
-4. Gates: desk/lab/strategies/regime/gates.py gates_for(today) once it exists. Gamma: desk/lab/gamma/PULL.md then gamma_check.py, logged to desk/lab/gamma/log.csv every day, trade or not.
-5. Strategies: for each paper or ready strategy, apply its exact rules from desk/specs. A trade happens only if every rule of that strategy is met. No discretion, no "close enough".
-6. Paper trades go in paper_trading/log.csv with conservative fills, the gamma reading and the gate states.
-7. A ready strategy's signal becomes a proposal: exact legs, limit, max loss, max gain, expiry and the rule that fired. Write it to the desk "proposals" collection and to the chat. Nothing is placed without Jack's yes.
-8. Update the desk (strategies, status), commit and push, report in under 15 lines.
+## 3. The daily run (weekdays, 10:07am ET)
+1. git pull, then the start-of-task files and the desk notes (desk artifact database, collection "notes"). Answer any new note from the user there.
+2. Open real trades first: positions, working orders, quotes, and any dated action in STATUS.md. Anything the user must decide today goes in the first lines of the report.
+3. SPY only: trend, overseas markets, events before expiry, and the gamma map (desk/lab/gamma/PULL.md, logged to desk/lab/gamma/log.csv every day, trade or not).
+4. At most one proposal a day, only if the small-trade slot is free, and only when trend, overseas and gamma all agree (told to the user 12/15). Agreement is a minimum, not a reason: tested on 12/22 it did no better than random days. Otherwise say "no trade today" and why.
+5. Research: new ideas from desk/notes/idea_backlog.md under desk/PREREG.md, every variant logged in desk/registry.csv.
+6. Save, commit, push, update the desk status, report in under 15 lines.
 
 ## 4. Exits
-- Each strategy's exits come from its spec (target, stop, time). Paper trades follow them exactly.
-- Real positions: Claude never closes, cancels or replaces without Jack's yes on that exact action, except a pre-agreed exit order that Jack approved together with the entry.
+- Set before entry: a take-profit order and a last date to sell.
+- Claude never closes, cancels or replaces a real order without the user's yes on that exact action. The one exception is an exit order the user approved together with the entry.
 
 ## 5. Changing the rules
-- Jack can change any rule in chat or in a desk note. Claude records the change here with the date.
-- Claude can propose a change but cannot make it alone. A strategy's rules never change after its validation run. A new version is a new strategy and starts at the spec stage.
+- The user can change any rule in chat or in a desk note. Claude writes it into paper_trading/real_rules.md the same minute, with the user's words and the date.
+- Claude can suggest a change but cannot make one alone. A strategy's rules never change after its validation run. A new version is a new strategy.
 
 ## Changes
 - 2026-12-13: created (rules v2).
+- 2026-12-15 (user): daily map and daily tests cut to SPY, ten new ideas a day, and a strategy that passes every gate may trade without a yes per order.
+- 2026-12-18 (user): small real trades without waiting for a passed test, one at a time.
+- 2026-12-22 (user): single calls and puts only for now, size up to $60, a swarm on every task.
+- 2026-12-22 (Claude): this file tidied, the 12/15 and 12/18 changes written in late, the risk gate added to the main branch.

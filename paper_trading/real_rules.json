@@ -1,0 +1,32 @@
+{
+  "version": "v2 + small-trade sleeve",
+  "who_set_what": "See paper_trading/real_rules.md. Not every number here is the user's: the pause numbers are Claude's defaults.",
+  "source_docs": ["paper_trading/real_rules.md", "CLAUDE.md", "desk/RULEBOOK.md"],
+  "note": "Machine-readable copy of paper_trading/real_rules.md for tools/risk_gate.py. If the two disagree, real_rules.md wins and tests/test_rules_drift.py fails until they match. Every real order still needs the user's explicit yes in conversation.",
+  "per_trade_max_loss": 60.0,
+  "total_open_risk": 200.0,
+  "allowed_tickers": ["SPY", "QQQ", "IWM"],
+  "defined_risk_only": true,
+  "fee_per_contract_per_leg": 0.04,
+  "kill_switch": {"weekly_realized_loss": 120.0, "loss_streak": 3, "timezone": "America/New_York"},
+  "sleeves": {
+    "small": {
+      "max_loss": 60.0,
+      "max_open": 1,
+      "take_profit_pct": 50,
+      "requires_time_stop": true,
+      "outside_count": ["IWM 2027-01-15 253/251 put spread"]
+    },
+    "prereg": {"requires_registry_pass": true}
+  },
+  "freshness_seconds": {
+    "quote": {"propose": 900, "place": 60},
+    "snapshot": {"propose": 3600, "place": 120},
+    "approval": 1800,
+    "reconciliation": 3600
+  },
+  "wide_quote_warning_pct": 10,
+  "overrides": [
+    {"id": "OVR-2026-12-21-01", "proposal_id": "SPY-733-734C-20270108", "path": "sleeves.small.max_loss", "value": 60, "approved_quote": "you can raise the cap to 60", "approved_at": "2026-12-21T23:15:31.437Z", "recorded_in": "paper_trading/real_rules.md"}
+  ]
+}

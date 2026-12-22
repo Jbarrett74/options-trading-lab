@@ -1,5 +1,6 @@
 #!/usr/bin/env bash
-# Downloads 1-minute SPY candles (2000-01 to 2026-04-09, UTC timestamps) from the public repo prsdro/spy.
+# Downloads 1-minute SPY candles (2000-01 to 2026-04-09) from the public repo prsdro/spy.
+# Timestamps are US/Eastern wall-clock time, and rows are stored newest first until October 2025. Sort by time before use.
 # No license was found for that repo, so the data is NOT committed here. It stays local and is ignored by git.
 set -euo pipefail
 cd "$(dirname "$0")"

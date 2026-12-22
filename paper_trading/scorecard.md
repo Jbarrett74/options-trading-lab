@@ -1,6 +1,6 @@
 # Real-money scorecard (account ending 8530)
 
-Source: Robinhood realized P&L and trade history, pulled 2026-12-18 3:11pm ET. Open positions and account value updated 2026-12-22 12:57pm ET. Robinhood is the authority. Every run that touches a real position updates this file.
+Source: Robinhood realized P&L and trade history, pulled 2026-12-18. Every fill rechecked against Robinhood's order list on 2026-12-22. Open positions and account value as of 2026-12-22 1:48pm ET. Robinhood is the authority. Every run that touches a real position updates this file.
 
 ## All time
 
@@ -12,21 +12,21 @@ Source: Robinhood realized P&L and trade history, pulled 2026-12-18 3:11pm ET. O
 | 11/16 | SPY 760/759 put spread | 0.37 on 11/12 | 0.81 | +$44 |
 | 12/3 | SPY 755 call exp 12/4 | 0.31 on 12/1 | 0.03 | -$28 |
 | 12/8 | NVDA 170/172 call spread exp 12/18 | 0.80 on 11/12 | 0.04 | -$76 |
-| open | IWM 253/251 put spread exp 1/15 | 0.55 on 12/15 | worth 0.205 mid, 0.18 to sell now, sell order 1.10 working | about -$35 to -$37 |
-| open | IWM 278 call exp 1/15 (small trade 1 of 20) | 0.59 on 12/22 | worth 0.59 mid, 0.58 to sell now, sell order 0.89 working | about $0 to -$1 |
+| open | IWM 253/251 put spread exp 1/15 | 0.55 on 12/15 | worth 0.175 mid, 0.16 to sell now, sell order 1.10 working | about -$38 to -$39 |
+| open | IWM 278 call exp 1/15 (small trade 1 of 20) | 0.59 on 12/22 | worth 0.68 mid, 0.67 to sell now, sell order 0.89 working | about +$8 to +$9 |
 
-- Realized: +$26 (Robinhood). The repo ledger says +$25.76, the gap is rounding.
-- Including the two open IWM trades: about -$9 to -$12 all time.
-- First four closed trades (11/11 to 11/16): +$130. Everything since (12/1 on, open IWM trades included): about -$139 to -$142.
-- Account value $342.16 (cash $261.16, options $81) at 12:55pm ET 12/22. It was $340.18 at 3:11pm ET 12/18.
+- Realized: +$26 (Robinhood, before fees). The repo ledger says +$25.76. The $0.24 gap is fees taken off three rows. The exact fees charged in November: not found.
+- Including the two open IWM trades: about -$3 to -$5 all time.
+- First four closed trades (11/11 to 11/16): +$130. Everything since (12/1 on, open IWM trades included): about -$133 to -$135.
+- Account value $346.16 (cash $261.16, options $85) at 1:48pm ET 12/22. It was $340.18 at 1:52pm ET 12/18.
 
 ## What happened after each exit (from Robinhood daily closes)
 
 - KKR: fell to 88.54 by 11/20. Selling at 1.30 was right, the call would have expired worthless.
-- RGTI: fell to 7.16 by 11/20. The put would have been worth about 3.34 at expiry ($334). Selling at 0.58 left about $300.
+- RGTI: fell to 7.16 by 11/20. The put would have been worth about 3.34 at expiry ($334). Selling at 0.58 left about $276.
 - NU: jumped to 13.22 on 11/13, the day after the unapproved sale. The calls closed at 0.80, so the pair was worth $160 against $68 paid (+$92). Selling at 0.27 got -$14, so the sale cost about $106 against that close. Held to 11/20 they went to 0.01.
 - NVDA: closed 166.19 on the day the spread was bought and fell to about 130. Held four weeks into a near-total loss.
-- IWM: 258.72 at entry, 266.85 on 12/18. The bearish view has been wrong so far. About 15% odds of finishing above breakeven by Robinhood's model.
+- IWM put spread (still open): IWM was 258.72 at entry, 266.81 at the 12/18 close and 266.17 at 1:48pm ET 12/22. It makes money at expiry only with IWM under 252.45. The bearish view has been wrong so far.
 
 ## What this does and does not show
 

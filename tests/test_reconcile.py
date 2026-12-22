@@ -1,0 +1,173 @@
+"""Tests for tools/reconcile.py with mock broker data (no broker calls)."""
+import csv, json, os, sys, tempfile, unittest
+from datetime import date
+
+ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+sys.path.insert(0, os.path.join(ROOT, "tools"))
+import reconcile as R  # noqa: E402
+
+TODAY = date(2026, 12, 21)
+HDR = ["date", "ticker", "action", "structure", "legs", "price", "max_loss", "max_gain", "pnl", "reason"]
+RULES = {"sleeves": {"small": {"outside_count": ["IWM 2027-01-15 253/251 put spread"]}}}
+
+
+def leg(oid, side, effect, strike, right, execs, expiry="2027-01-15", ratio=1):
+    return {"option_id": oid, "side": side, "position_effect": effect, "ratio_quantity": ratio,
+            "expiration_date": expiry, "strike_price": f"{strike:.4f}", "option_type": "put" if right == "P" else "call",
+            "executions": [{"quantity": f"{q}", "price": f"{p}", "timestamp": ts} for q, p, ts in execs]}
+
+
+def order(oid, state, direction, price, qty, done, legs, created="2026-12-15T17:53:38Z", tif="gfd", ticker="IWM"):
+    return {"id": oid, "chain_symbol": ticker, "state": state, "direction": direction, "price": f"{price}",
+            "quantity": f"{qty}", "processed_quantity": f"{done}", "time_in_force": tif, "placed_agent": "agentic",
+            "created_at": created, "legs": legs, "processed_premium": None}
+
+
+def pos(oid, typ, qty, avg, expiry="2027-01-15", ticker="IWM", **pending):
+    p = {"option_id": oid, "chain_symbol": ticker, "type": typ, "quantity": f"{qty}", "average_price": f"{avg}",
+         "expiration_date": expiry}
+    p.update({k: f"{v}" for k, v in pending.items()})
+    return p
+
+
+TS = "2026-12-15T17:53:38.983Z"
+OPEN = order("aaaaaaaa-0000", "filled", "debit", 0.56, 1, 1,
+             [leg("L253", "buy", "open", 253, "P", [(1, 4.40, TS)]), leg("S251", "sell", "open", 251, "P", [(1, 3.85, TS)])])
+TP = order("bbbbbbbb-0000", "confirmed", "credit", 1.10, 1, 0,
+           [leg("L253", "sell", "close", 253, "P", []), leg("S251", "buy", "close", 251, "P", [])], tif="gtc")
+POSITIONS = [pos("L253", "long", 1, 440), pos("S251", "short", 1, -385)]
+OPEN_ROW = ["2026-12-15", "IWM", "open", "bear put debit spread 253/251 exp 2027-01-15 x1",
+            "buy 253P @4.40 / sell 251P @3.85 (order aaaaaaaa)", "0.55 debit + $0.04 fees", "55.04", "144.96", "", ""]
+TP_ROW = ["2026-12-15", "IWM", "take_profit_order", "bear put debit spread 253/251 exp 2027-01-15 x1",
+          "limit 1.10 credit GTC (order bbbbbbbb)", "1.10 credit - $0.04 fees", "", "", "", ""]
+
+
+def ledger(rows):
+    f = tempfile.NamedTemporaryFile("w", suffix=".csv", delete=False, newline="")
+    w = csv.writer(f); w.writerow(HDR); w.writerows(rows); f.close()
+    out = R.read_ledger(f.name)
+    os.unlink(f.name)
+    return out
+
+
+def codes(out, sev=None):
+    return [x["code"] for x in out["findings"] if sev is None or x["severity"] == sev]
+
+
+class Reconcile(unittest.TestCase):
+    def test_clean(self):
+        out = R.reconcile([OPEN, TP], POSITIONS, ledger([OPEN_ROW, TP_ROW]), equity=[], today=TODAY, rules=RULES)
+        self.assertEqual(out["status"], "clean", out["findings"])
+        p = out["snapshot_fragment"]["positions"][0]
+        self.assertEqual(p["sleeve"], "legacy")
+        self.assertAlmostEqual(p["net_debit"], 0.55)
+        self.assertEqual({l["side"] for l in p["legs"]}, {"long", "short"})
+        self.assertEqual(out["snapshot_fragment"]["working_orders"][0]["effect"], "close")
+
+    def test_two_trades_same_expiry_stay_separate(self):
+        """2026-12-22: a 278 call bought next to the 253/251 put spread was merged with it into one three-leg position."""
+        ts = "2026-12-22T17:55:06.662Z"
+        call = order("dddddddd-0000", "filled", "debit", 0.59, 1, 1, [leg("C278", "buy", "open", 278, "C", [(1, 0.59, ts)])], created=ts)
+        row = ["2026-12-22", "IWM", "open", "long call 278 exp 2027-01-15 x1", "buy 278C @0.59 (order dddddddd)",
+               "0.59 debit + $0.02 fees", "59.02", "", "", ""]
+        out = R.reconcile([call, OPEN, TP], POSITIONS + [pos("C278", "long", 1, 59)], ledger([OPEN_ROW, TP_ROW, row]), today=TODAY, rules=RULES)
+        self.assertEqual(out["status"], "clean", out["findings"])
+        got = {p["sleeve"]: p for p in out["snapshot_fragment"]["positions"]}
+        self.assertEqual(sorted(got), ["legacy", "small"])
+        self.assertEqual([len(got["legacy"]["legs"]), len(got["small"]["legs"])], [2, 1])
+        self.assertAlmostEqual(got["legacy"]["net_debit"], 0.55)
+        self.assertAlmostEqual(got["small"]["net_debit"], 0.59)
+
+    def test_same_contract_bought_twice_is_one_position(self):
+        ts = "2026-12-22T17:55:06.662Z"
+        buy = lambda i: order(f"{i}", "filled", "debit", 0.59, 1, 1, [leg("C278", "buy", "open", 278, "C", [(1, 0.59, ts)])], created=ts)
+        out = R.reconcile([buy("eeeeeeee-0000"), buy("ffffffff-0000")], [pos("C278", "long", 2, 59)], ledger([]), today=TODAY, rules=RULES)
+        got = out["snapshot_fragment"]["positions"]
+        self.assertEqual([(p["qty"], p["sleeve"]) for p in got], [(2, "small")])
+
+    def test_missing_ledger_row_and_unknown_working_order(self):
+        out = R.reconcile([OPEN, TP], POSITIONS, ledger([]), today=TODAY)
+        self.assertIn("fill_missing_from_ledger", codes(out, "block"))
+        self.assertIn("working_order_not_in_ledger", codes(out, "block"))
+        self.assertIn("position_not_in_ledger", codes(out, "block"))
+
+    def test_price_mismatch(self):
+        row = list(OPEN_ROW); row[5] = "0.56 debit + $0.04 fees"
+        out = R.reconcile([OPEN, TP], POSITIONS, ledger([row, TP_ROW]), today=TODAY)
+        self.assertIn("price_mismatch", codes(out, "block"))
+
+    def test_match_without_order_id_uses_date_and_price(self):
+        row = list(OPEN_ROW); row[4] = "buy 253P / sell 251P"
+        out = R.reconcile([OPEN, TP], POSITIONS, ledger([row, TP_ROW]), today=TODAY)
+        self.assertEqual(out["status"], "clean", out["findings"])
+        row[0] = "2026-12-16"
+        out = R.reconcile([OPEN, TP], POSITIONS, ledger([row, TP_ROW]), today=TODAY)
+        self.assertIn("ledger_row_unmatched", codes(out, "block"))
+
+    def test_partial_and_uneven_fills(self):
+        part = order("cccccccc-0000", "cancelled", "debit", 0.56, 2, 1,
+                     [leg("L253", "buy", "open", 253, "P", [(1, 4.40, TS)]), leg("S251", "sell", "open", 251, "P", [(1, 3.85, TS)])])
+        row = list(OPEN_ROW); row[3] = row[3].replace("x1", "x2"); row[4] = "(order cccccccc)"
+        out = R.reconcile([part, TP], POSITIONS, ledger([row, TP_ROW]), today=TODAY)
+        self.assertIn("partial_fill", codes(out, "warn"))
+        self.assertIn("qty_mismatch", codes(out, "block"))
+        uneven = order("dddddddd-0000", "filled", "debit", 0.56, 1, 1,
+                       [leg("L253", "buy", "open", 253, "P", [(1, 4.40, TS)]), leg("S251", "sell", "open", 251, "P", [])])
+        out = R.reconcile([uneven], [pos("L253", "long", 1, 440)], ledger([]), today=TODAY)
+        self.assertIn("uneven_leg_fill", codes(out, "block"))
+
+    def test_expiry_assignment_and_shares(self):
+        out = R.reconcile([OPEN, TP], [pos("L253", "long", 1, 440), pos("S251", "short", 1, -385, pending_assignment_quantity=1)],
+                          ledger([OPEN_ROW, TP_ROW]), equity=[{"symbol": "IWM", "quantity": "-100"}], today=TODAY)
+        self.assertIn("pending_assignment_quantity", codes(out, "block"))
+        self.assertIn("shares_in_underlying", codes(out, "block"))
+        out = R.reconcile([OPEN, TP], POSITIONS, ledger([OPEN_ROW, TP_ROW]), today=date(2027, 1, 16))
+        self.assertIn("past_expiry_position", codes(out, "block"))
+        out = R.reconcile([OPEN, TP], POSITIONS, ledger([OPEN_ROW, TP_ROW]), today=date(2027, 1, 14))
+        self.assertIn("short_leg_near_expiry", codes(out, "warn"))
+
+    def test_position_gone_after_expiry_and_orphan_order(self):
+        out = R.reconcile([OPEN, TP], [], ledger([OPEN_ROW, TP_ROW]), today=date(2027, 1, 19))
+        self.assertIn("expired_or_assigned", codes(out, "block"))
+        self.assertIn("orphan_closing_order", codes(out, "block"))
+        self.assertIn("ledger_open_not_at_broker", codes(out, "block"))
+
+    def test_realized_fifo_history_and_ledger_pnl(self):
+        o = order("eeeeeeee-0000", "filled", "debit", 0.37, 1, 1,
+                  [leg("P760", "buy", "open", 760, "P", [(1, 5.32, "2026-11-12T17:50:48Z")], "2026-11-20"),
+                   leg("P759", "sell", "open", 759, "P", [(1, 4.95, "2026-11-12T17:50:48Z")], "2026-11-20")],
+                  created="2026-11-12T17:50:47Z", ticker="SPY")
+        c = order("ffffffff-0000", "filled", "credit", 0.78, 1, 1,
+                  [leg("P760", "sell", "close", 760, "P", [(1, 17.71, "2026-11-16T17:55:54Z")], "2026-11-20"),
+                   leg("P759", "buy", "close", 759, "P", [(1, 16.90, "2026-11-16T17:55:54Z")], "2026-11-20")],
+                  created="2026-11-16T17:55:53Z", ticker="SPY")
+        rows = [["2026-11-12", "SPY", "open", "put debit spread exp 2026-11-20 x1", "buy 760P / sell 759P",
+                 "0.37 debit + $0.08 fees", "", "", "", ""],
+                ["2026-11-16", "SPY", "close", "put debit spread exp 2026-11-20 x1", "sell 760P / buy 759P",
+                 "0.81 credit - $0.08 fees", "", "", "43.84", ""]]
+        hist = [{"symbol": "SPY", "timestamp": "2026-11-16T17:55:54Z", "realized_gain": "44"}]
+        out = R.reconcile([o, c], [], ledger(rows), history=hist, today=TODAY)
+        self.assertEqual(out["status"], "clean", out["findings"])
+        self.assertAlmostEqual(out["closed_trades"][0]["pnl_gross"], 44.0)
+        self.assertAlmostEqual(out["closed_trades"][0]["pnl"], 43.84)
+        self.assertIn("ledger_fee_netting", codes(out, "info"))
+        rows[1][8] = "40.00"
+        self.assertIn("ledger_pnl_mismatch", codes(R.reconcile([o, c], [], ledger(rows), today=TODAY), "block"))
+        hist[0]["realized_gain"] = "30"
+        self.assertIn("realized_mismatch", codes(R.reconcile([o, c], [], ledger(rows), history=hist, today=TODAY), "block"))
+
+    def test_cli(self):
+        with tempfile.TemporaryDirectory() as d:
+            op, pp, lp = (os.path.join(d, n) for n in ("o.json", "p.json", "l.csv"))
+            json.dump({"data": {"orders": [OPEN, TP]}}, open(op, "w"))
+            json.dump({"data": {"positions": POSITIONS}}, open(pp, "w"))
+            with open(lp, "w", newline="") as f:
+                w = csv.writer(f); w.writerow(HDR); w.writerows([OPEN_ROW, TP_ROW])
+            args = ["--orders", op, "--positions", pp, "--ledger", lp, "--today", "2026-12-21", "--json"]
+            self.assertEqual(R.main(args + ["--as-of", "2026-12-21T15:00:00Z"]), 0)
+            self.assertEqual(R.main(["--orders", op, "--ledger", lp]), 2)
+            self.assertEqual(R.main(["--orders", os.path.join(d, "none.json"), "--positions", pp]), 2)
+
+
+if __name__ == "__main__":
+    unittest.main()

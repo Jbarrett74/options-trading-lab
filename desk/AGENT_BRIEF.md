@@ -9,7 +9,7 @@ Hard rules
 - Max loss per trade must be <= $60 including fees ($0.04 per contract per leg each way). Defined risk only.
 
 Data
-- SPY 1-minute 2000-01-03 to 2026-04-09: backtests/spy_1min/data/candles_1m.csv.gz (ts UTC,o,h,l,c,v). Loader example: backtests/spy_1min/study_put_spread_distance.py.
+- SPY 1-minute 2000-01-03 to 2026-04-09: backtests/spy_1min/data/candles_1m.csv.gz (ts,o,h,l,c,v). ts is US/Eastern wall-clock time and rows are newest first until October 2025, so sort first. Loader example: desk/lab/engine.py. Do not copy the loaders in backtests/spy_1min/, they read the file wrong.
 - desk/lab/data/: spy/qqq/iwm daily, spy/qqq/iwm 5-minute (recent), vix_daily_rh.csv. VIX history 1993-2026: backtests/vrp_study/prices_spy_vix.csv.
 - Events 2022+: data/reference/events_calendar.json.
 - Option prices: desk/lab/engine.py (calibrated model) once it exists with desk/lab/calibration.md. If it is not there yet, do the signal stage only, and use a clearly labelled stand-in (Black-Scholes, IV = VIX/100 times a skew factor, half-spread 0.05 per leg) marked PROVISIONAL. Re-run with the engine if it appears before you finish.
@@ -25,9 +25,7 @@ Outputs (only your own files, to avoid git conflicts)
 - desk/results/<family>.md: question, method, every variant tried, finalists, validation/holdout outcomes, verdict, caveats.
 - desk/results/<family>_registry.csv with header: family,variant,source,period,n,win_rate,mean_pnl,t_stat,cost_x1.5_mean,max_loss,verdict,date,notes
 - Scripts under desk/lab/strategies/<family>/.
-- Commit only your files; message ends with:
-  Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>
-  Claude-Session: https://claude.ai/code/session_014cJEeDLjQsbbd9S14Z8Q5t
+- Commit only your files. End the message with the attribution lines your session gives you,
   then git pull --rebase origin main and git push origin main (retry up to 4 times).
 
 Report back in under 30 lines: finalists, the design/validation/holdout table, verdict per finalist, the biggest caveat, commit hash.

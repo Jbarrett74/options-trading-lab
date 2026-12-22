@@ -11,8 +11,8 @@ What it writes (all gzip, safe to re-run, deduplicated by tool call id):
 - data/archive/equity_quotes.csv.gz           one row per stock/ETF quote seen
 - data/archive/index.csv                      calls per day and tool
 
-Privacy: account numbers are masked to "ending-NNNN" (last 4 digits) and account, banking and
-credit tools are skipped. No account number or private name is stored in this file: account
+Privacy: account numbers are masked to "ending-NNNN" (last 4 digits) and account, banking,
+credit and account-security tools are skipped. No account number or private name is stored in this file: account
 numbers are learned at run time from the session logs (account_number fields), and the user's
 private name tokens are checked by SHA-256 only. The script refuses to write if any of them survives.
 Days are US Eastern dates. Times are UTC as the tools returned them.
@@ -27,7 +27,8 @@ LOGS = glob.glob("/root/.claude/projects/*options-trading-lab*/**/*.jsonl", recu
 ET = ZoneInfo("America/New_York")
 SKIP = {"get_accounts", "get_bank_accounts", "get_banking_transactions", "get_credit_card_account",
         "get_credit_transactions", "get_crypto_account_onboarding_info", "get_limited_margin_upgrade_info",
-        "get_option_level_upgrade_info"}
+        "get_option_level_upgrade_info", "get_trade_approval_setting", "get_trade_approvals",
+        "decline_trade_approval"}
 WEB = {"WebSearch", "WebFetch"}
 # SHA-256 of lower-case private tokens (the user's email handle and school label). The plain
 # strings are kept out of the repo on purpose. Matching tokens are replaced with "[redacted]".
@@ -36,6 +37,8 @@ PRIVATE_SHA = {"317e918e4ee5313a9c19c9de84c075e33a6017cd6e63ac92c4f337ff15160df8
 PRIVATE_LENS = {8, 7}
 TOKEN = re.compile(r"[A-Za-z0-9]+")
 ACCT_FIELD = re.compile(r'((?:\\)?"(?:rhs_)?account_number(?:\\)?"\s*:\s*(?:\\)?")(\d{5,12})')
+# Broker setting on order reviews. The value is dropped, null keeps the JSON valid.
+SETTING = re.compile(r'(\\*"customer_approval_required\\*"\s*:\s*)(?:true|false)')
 KNOWN_ACCTS = set()   # filled by scan() from account_number fields seen in the logs
 # Two wordings seen: "Full output saved to: <path>" and "Output has been saved to <path>."
 SAVED = re.compile(r"(?:Full output saved to:|Output has been saved to)\s+(/\S+?)\.?(?=\s|$)")
@@ -76,6 +79,7 @@ def mask(s):
     for n in sorted(KNOWN_ACCTS, key=len, reverse=True):
         s = s.replace(n, "ending-" + n[-4:])
     s = ACCT_FIELD.sub(lambda m: m.group(1) + "ending-" + m.group(2)[-4:], s)
+    s = SETTING.sub(lambda m: m.group(1) + "null", s)
     return TOKEN.sub(lambda m: _redact(m.group(0)), s)
 
 
@@ -84,6 +88,8 @@ def leaks(s):
     out = [f"account number ending {n[-4:]}" for n in KNOWN_ACCTS if n in s]
     if ACCT_FIELD.search(s):
         out.append("unmasked account_number field")
+    if SETTING.search(s):
+        out.append("broker approval setting")
     if any(_private_spans(t) for t in TOKEN.findall(s) if len(t) >= min(PRIVATE_LENS)):
         out.append("private name token")
     return out
@@ -234,6 +240,8 @@ def main():
         for r in recs:
             allr[r["id"]] = r
         for r in allr.values():
+            if isinstance(r.get("output"), str) and leaks(r["output"]):   # days saved before a mask existed
+                r["output"] = mask(r["output"])
             bad = leaks(json.dumps(r))
             if bad:
                 sys.exit(f"refusing to write: {', '.join(bad)} in {path} {r['tool']} {r['id']}")

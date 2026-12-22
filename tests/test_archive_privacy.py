@@ -30,6 +30,17 @@ class Masking(unittest.TestCase):
         self.assertIn("ending-4321", out)
         self.assertEqual(A.leaks(out), [])
 
+    def test_account_security_is_never_saved(self):
+        for t in ("get_accounts", "get_trade_approval_setting", "get_trade_approvals", "decline_trade_approval"):
+            self.assertIsNone(A.kind("mcp__Robinhood_Trading__" + t), t)
+        self.assertEqual(A.kind("mcp__Robinhood_Trading__get_option_quotes"), ("robinhood", "get_option_quotes"))
+        for raw in ('{"customer_approval_required": false, "x": 1}', json.dumps({"output": '{"customer_approval_required":true,"x":1}'})):
+            self.assertTrue(A.leaks(raw))
+            out = A.mask(raw)
+            self.assertEqual(A.leaks(out), [])
+            json.loads(out)
+            self.assertNotRegex(out, "true|false")
+
     def test_other_numbers_untouched(self):
         A.learn_accounts('"account_number": "123456789"')
         s = '{"volume": 987654320, "open_interest": 12345}'
@@ -68,6 +79,7 @@ class CommittedArchive(unittest.TestCase):
             with gzip.open(path, "rt") as f:
                 text = f.read()
             self.assertIsNone(A.ACCT_FIELD.search(text), path)
+            self.assertIsNone(A.SETTING.search(text), path)
             hits = [t for t in A.TOKEN.findall(text) if len(t) >= min(A.PRIVATE_LENS) and A._private_spans(t)]
             self.assertEqual(hits, [], path)
 
