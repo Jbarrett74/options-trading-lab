@@ -23,3 +23,8 @@ Small real trades (user decision, 2026-12-18, chosen over paper-only picks)
 
 Cap changes recorded for a single trade
 - OVR-2026-12-21-01, user decision, 2026-12-21 6:15pm ET, in chat "you can raise the cap to 60". The $30 small-trade cap is $60 including fees for the SPY 733/734 call spread exp 2027-01-08 only (proposal id SPY-733-734C-20270108). Every other small trade keeps the $30 cap. One small trade at a time, the +50% take-profit, the time stop, the $60 per-trade limit, the $200 total limit and the kill switch all still apply. This raises the cap only. The order still needs its own yes.
+
+Preference for now (user decision, 2026-12-22 12:34pm ET, in chat "just for now i want to do single calls and puts")
+- New proposals are single long calls or puts only, no spreads, until the user says otherwise. Keep the explanation short and simple.
+- Nothing else changes: the $30 small-trade cap including fees, one small trade at a time, the +50% take-profit, the time stop, $60 per trade, $200 total and the kill switch. A long call or put can lose no more than its price plus fees, so it is a defined-risk trade.
+- The open IWM 253/251 put spread is not affected.
