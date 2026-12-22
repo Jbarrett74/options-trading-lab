@@ -11,11 +11,13 @@ What it writes (all gzip, safe to re-run, deduplicated by tool call id):
 - data/archive/equity_quotes.csv.gz           one row per stock/ETF quote seen
 - data/archive/index.csv                      calls per day and tool
 
-Privacy: the account number is masked to "ending-8530" and account, banking and
-credit tools are skipped. The script refuses to write if a known private string survives.
+Privacy: account numbers are masked to "ending-NNNN" (last 4 digits) and account, banking and
+credit tools are skipped. No account number or private name is stored in this file: account
+numbers are learned at run time from the session logs (account_number fields), and the user's
+private name tokens are checked by SHA-256 only. The script refuses to write if any of them survives.
 Days are US Eastern dates. Times are UTC as the tools returned them.
 """
-import csv, glob, gzip, io, json, os, re, sys
+import csv, glob, gzip, hashlib, io, json, os, re, sys
 from datetime import datetime, timezone
 from zoneinfo import ZoneInfo
 
@@ -27,17 +29,64 @@ SKIP = {"get_accounts", "get_bank_accounts", "get_banking_transactions", "get_cr
         "get_credit_transactions", "get_crypto_account_onboarding_info", "get_limited_margin_upgrade_info",
         "get_option_level_upgrade_info"}
 WEB = {"WebSearch", "WebFetch"}
-ACCT = "469488530"
-PRIVATE = [ACCT, "barret53", "miamioh"]
+# SHA-256 of lower-case private tokens (the user's email handle and school label). The plain
+# strings are kept out of the repo on purpose. Matching tokens are replaced with "[redacted]".
+PRIVATE_SHA = {"317e918e4ee5313a9c19c9de84c075e33a6017cd6e63ac92c4f337ff15160df8",
+               "f831c3a29d05f41f18e811d354c1e6f60be815534a2f71a17c426527f09eb1b3"}
+PRIVATE_LENS = {8, 7}
+TOKEN = re.compile(r"[A-Za-z0-9]+")
+ACCT_FIELD = re.compile(r'((?:\\)?"(?:rhs_)?account_number(?:\\)?"\s*:\s*(?:\\)?")(\d{5,12})')
+KNOWN_ACCTS = set()   # filled by scan() from account_number fields seen in the logs
 # Two wordings seen: "Full output saved to: <path>" and "Output has been saved to <path>."
 SAVED = re.compile(r"(?:Full output saved to:|Output has been saved to)\s+(/\S+?)\.?(?=\s|$)")
 
 
+def _private_spans(tok):
+    """(start, end) of every private token inside tok, matched case-insensitively anywhere in the
+    token (the old plain-text check matched substrings, so this keeps that behavior)."""
+    low, out = tok.lower(), []
+    for n in PRIVATE_LENS:
+        for i in range(len(low) - n + 1):
+            if hashlib.sha256(low[i:i + n].encode()).hexdigest() in PRIVATE_SHA:
+                out.append((i, i + n))
+    return sorted(out)
+
+
+def _redact(tok):
+    spans = _private_spans(tok) if len(tok) >= min(PRIVATE_LENS) else []
+    if not spans:
+        return tok
+    out, pos = [], 0
+    for a, b in spans:
+        if a < pos:          # overlapping hit: extend the redaction already written
+            pos = max(pos, b)
+            continue
+        out.append(tok[pos:a] + "[redacted]")
+        pos = b
+    return "".join(out) + tok[pos:]
+
+
+def learn_accounts(text):
+    """Remember every account number that appears in an account_number field."""
+    for m in ACCT_FIELD.finditer(text):
+        KNOWN_ACCTS.add(m.group(2))
+
+
 def mask(s):
-    s = s.replace(ACCT, "ending-8530")
-    for p in PRIVATE[1:]:
-        s = re.sub(re.escape(p), "[redacted]", s, flags=re.I)
-    return s
+    for n in sorted(KNOWN_ACCTS, key=len, reverse=True):
+        s = s.replace(n, "ending-" + n[-4:])
+    s = ACCT_FIELD.sub(lambda m: m.group(1) + "ending-" + m.group(2)[-4:], s)
+    return TOKEN.sub(lambda m: _redact(m.group(0)), s)
+
+
+def leaks(s):
+    """Reasons a masked string must not be written (empty list when clean)."""
+    out = [f"account number ending {n[-4:]}" for n in KNOWN_ACCTS if n in s]
+    if ACCT_FIELD.search(s):
+        out.append("unmasked account_number field")
+    if any(_private_spans(t) for t in TOKEN.findall(s) if len(t) >= min(PRIVATE_LENS)):
+        out.append("private name token")
+    return out
 
 
 def result_text(c):
@@ -71,8 +120,10 @@ def scan():
                         continue
                     if it.get("type") == "tool_use":
                         uses[it["id"]] = (o.get("timestamp"), it.get("name", ""), it.get("input", {}))
+                        learn_accounts(json.dumps(it.get("input", {})))
                     elif it.get("type") == "tool_result":
                         results[it.get("tool_use_id")] = result_text(it.get("content"))
+                        learn_accounts(results[it.get("tool_use_id")])
     return uses, results
 
 
@@ -170,11 +221,11 @@ def main():
                 q = r.get("quote") or {}
                 if q.get("symbol"):
                     eq.append({c: q.get(c, "") for c in EQ})
-    for p in PRIVATE:
-        for recs in days.values():
-            for r in recs:
-                if p.lower() in json.dumps(r).lower():
-                    sys.exit(f"refusing to write: private string found in {r['tool']} {r['id']}")
+    for recs in days.values():
+        for r in recs:
+            bad = leaks(json.dumps(r))
+            if bad:
+                sys.exit(f"refusing to write: {', '.join(bad)} in {r['tool']} {r['id']}")
     counts = []
     for (group, day), recs in sorted(days.items()):
         os.makedirs(os.path.join(ARCH, group), exist_ok=True)
@@ -182,6 +233,10 @@ def main():
         allr = load_day(path)
         for r in recs:
             allr[r["id"]] = r
+        for r in allr.values():
+            bad = leaks(json.dumps(r))
+            if bad:
+                sys.exit(f"refusing to write: {', '.join(bad)} in {path} {r['tool']} {r['id']}")
         write_gz_text(path, "".join(json.dumps(r) + "\n"
                                     for r in sorted(allr.values(), key=lambda r: r["ts_utc"])))
         by = {}
