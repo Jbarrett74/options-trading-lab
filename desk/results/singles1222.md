@@ -103,4 +103,7 @@ What this shows
 - The spread pays when IWM drops, which is when the call loses. In those windows it was worth $42 to $50 on average over the full history, but only $10 to $20 in the same-date years. [Uncertain, 26 windows]
 - Selling the spread at a loss would be the third loss in a row and would stop new proposals for the rest of this week.
 
-View: leave the spread. Script added: both.py.
+- From here, leaving out what the spread had already lost (mids 0.59 and 0.21), the pair ended higher in 62 to 80% of windows and averaged -$12 to +$16, so close to even. A call win with the spread at zero is about +$9, the worst case is -$80.
+- On 12/15 Claude had told the user not to hold a bullish IWM bet next to this spread because the two cancel out. The 278 pitch did not repeat that.
+
+View: leave the spread. At 1:10pm ET Claude also suggested undoing the call at about cost, since it has no proven edge and should not have been pitched next to the spread. Script added: both.py.
