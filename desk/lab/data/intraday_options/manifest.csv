@@ -7,3 +7,4 @@ date,ticker,contracts,bars,real_bars,note
 2026-12-17,SPY,4,52,52,"close 719.09 (20:55Z bar); 719/720 C+P exp 2026-12-18; no interpolated flag or volume returned; 4 flat bars (all 14:30Z)"
 2026-12-18,SPY,4,52,52,"close 727.32 (20:55Z bar); 727/728 C+P exp 2026-12-21; no interpolated flag or volume returned; 4 flat bars (all 14:30Z, likely carried prior prices)"
 2026-12-21,SPY,4,52,52,"close 731.57 (20:55Z bar); 731/732 C+P exp 2026-12-22; no interpolated flag or volume returned; 4 flat bars (all 14:30Z, likely carried prior prices)"
+2026-12-22,SPY,4,52,52,"close 728.69 (20:55Z bar); 728/729 C+P exp 2026-12-23; no interpolated flag or volume returned; 4 flat bars (all 14:30Z, likely carried prior prices)"
