@@ -38,7 +38,7 @@ Last checked live 2026-12-22 2:13pm ET. Open risk $114.06 of $200, at cost with 
 - Call sells and spread dies, about -$25. Spread sells and call dies, about -$4. Both die, about -$114. Both sell, about +$85.
 - Odds from 12/22 1:26pm prices: call sells at 0.89 about 62% (51 to 69), spread sells at 1.10 about 17% (14 to 21), neither about 26%. The pair ends ahead of the $114 paid about 10% of the time if both are kept, about 17% if the call is sold. [Likely, modeled]
 - DECISION, 12/22: "Keep both trades". Claude had suggested selling the call, about 60% sure, and the user said no. Do not raise it again before 1/12 unless a fact changes.
-- If the call ever closes under 0.60, that is a third loss in a row and pauses new trades for that week.
+- If the call closes under 0.60 before the spread wins, that is a third loss in a row and pauses new trades for that week.
 - To close either one: playbook section 4.
 
 ## 3. The record
