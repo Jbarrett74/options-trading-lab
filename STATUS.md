@@ -20,7 +20,7 @@ Rebuilt 2026-12-22 from raw sources and checked line by line by a second agent. 
 Who set each rule, Claude's own ones included: paper_trading/real_rules.md.
 
 ## 2. Open real trades (account ending 8530)
-Last checked live 2026-12-22 2:13pm ET. Open risk $114.06 of $200, at cost with Robinhood's real fees.
+Last checked live 2026-12-22 2:32pm ET. Open risk $114.06 of $200, at cost with Robinhood's real fees.
 
 **A. IWM 253/251 put spread, exp Fri 1/15/2027, x1. Needs IWM to fall.**
 - Paid 0.55 on 12/15, most it can lose $55.04. Makes money at expiry only with IWM under 252.45. Sell order working at 1.10 GTC (6b217f14), approved 12/15, about +$55 if it fills.
@@ -44,7 +44,7 @@ Last checked live 2026-12-22 2:13pm ET. Open risk $114.06 of $200, at cost with 
 ## 3. The record
 From Robinhood executions, checked trade by trade on 2026-12-22. [Certain]
 - Six closed trades, three wins and three losses: KKR +65, RGTI +35, NU -14, SPY put spread +44, SPY call -28, NVDA -76. Total +$26 before fees.
-- With the two open trades at 2:13pm ET prices, about -$2 to -$4 all time.
+- With the two open trades at 2:32pm ET prices, about $0 to -$3 all time.
 - The last two closes were losses (12/3 and 12/8). Nothing has closed in the week of 12/21.
 - Every fill is in paper_trading/real_trades.csv, readable in paper_trading/scorecard.md. Deposits: not found.
 
