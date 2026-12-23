@@ -37,7 +37,7 @@ Last checked live 2026-12-23 10:16am ET. Open risk $114.06 of $200, at cost with
 - Odds from 12/22 1:26pm prices: call sells at 0.89 about 62% (51 to 69), spread sells at 1.10 about 17% (14 to 21), neither about 26%. The pair ends ahead of the $114 paid about 10% of the time if both are kept, about 17% if the call is sold. [Likely, modeled]
 - DECISION, 12/22: "Keep both trades". Claude had suggested selling the call, about 60% sure, and the user said no. Do not raise it again before 1/12 unless a fact changes.
 - If the call closes under 0.60 before the spread wins, that is a third loss in a row and pauses new trades for that week.
-- ADVICE, 12/23 1:45am: nothing new Wednesday, let both sell orders work. The call needs IWM near 268 today and 269.60 by Monday, the spread near 247.
+- ADVICE, 12/23 1:45am: nothing new Wednesday, let both sell orders work. At 10:16am prices the call needs IWM near 268 today, 269.60 by Monday, the spread near 247.
 - To close either one: playbook section 4.
 
 ## 3. The record

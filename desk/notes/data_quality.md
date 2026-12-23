@@ -24,3 +24,7 @@ backtests/spy_1min/data/candles_1m.csv.gz has no bars for August 2016 (23 sessio
 ## Robinhood's daily highs for cheap options are often wrong (found 2026-12-23)
 
 Checked on 2,346 option days (IWM and SPY calls, 2018 to 2026). The high is more than 10% above fair value on 17% of days, sometimes 10 times too high. Closes are clean. Never count a high as a fill unless the ETF's own high that day supports the price at that day's implied vol. Do not add a cushion to the vol: 15% more vol makes a cheap option look worth 1.69 times as much. Working filter: rule "fixed" in desk/lab/strategies/exit_rule/real.py.
+
+## SPY daily closes in 2005 to 2008 are about 4:15pm prices (found 2026-12-23)
+
+desk/lab/data/spy_daily.csv against the last regular minute (3:59pm bar) of the 1-minute file: the typical gap is 0.06% to 0.14% in 2005 to 2008, 0.02% in 2009 and about 0.01% after that. SPY kept trading until 4:15pm in those years. [Likely the cause] engine.spot_at at 16:00 returns the daily close, so it has the same problem. Any test that compares the close with an intraday price must use the last regular minute instead. It turned idea Q7 of 12/23 from +$2.15 to -$1.08 a trade. Tests that start in 2010 or later are not affected.
