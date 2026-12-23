@@ -159,3 +159,8 @@ Read this first when picking up the work.
 
 ### Paused
 - Daily real-money proposal task (12:41pm ET).
+
+## Moved here 2026-12-23
+- ADVICE, 12/22, VRT calls (the user asked): pass, bad odds and the slot is taken. [Likely] desk/notes/2026-12-22_vrt_calls.md
+- gamma_late (12/22), buying SPY's late-day move when dealers are short gamma: failed on 2023 to 2026 (+$0.08 a trade). Retired.
+- Costs are the main drag. $1-wide SPY spreads lose $7 to $11 a trade after the bid/ask (modeled).
