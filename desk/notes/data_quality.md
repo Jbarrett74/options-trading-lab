@@ -16,3 +16,7 @@ Skip 2000-06-07 to 2000-06-13, 2005-02-17, 2005-02-24, 2005-03-30, 2005-03-31 an
 ## The SPY 1-minute file runs in US/Eastern time (found 2026-12-22)
 
 backtests/spy_1min/data/candles_1m.csv.gz is stored newest first until October 2025, then oldest first. Sort it by time before use, and do not convert it from UTC. The studies in docs/findings.md sections 7 to 12 read the wrong bars because of this. The corrected numbers are in the data warning in that file. The no-edge results did not change.
+
+## The SPY 1-minute file has no August 2016 (found 2026-12-22)
+
+backtests/spy_1min/data/candles_1m.csv.gz has no bars for August 2016 (23 sessions). July 2016 is stored twice instead, 15,318 exact copies. desk/lab/engine.py and the desk strategies drop the copies, so July is right and August 2016 is simply missing from every SPY intraday test. Daily closes are not affected.

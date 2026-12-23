@@ -71,3 +71,29 @@ Real Robinhood 5-minute option bars, pulled 2026-12-22 (real_check.py, real_bars
 - Total +$84 real against +$33 modeled. Some last marks are a few minutes old. With those smoothed the real total is +$77.
 - At 3:30pm the model was within 2 to 8 cents of the real marks on average, on options priced $0.25 to $1.00.
 - Four trades prove nothing about an edge. What they show is that the model did not flatter the rule on these days.
+
+## Independent rebuild (finished before the holdout was looked at)
+A second agent wrote its own pricer and trade builder from the spec and got the same count, mean, t, mirror and higher-cost result for L-N, L-Q and the L-P control through 2022, to the cent. It did not reprice the day-window variants or L-A. Its t against the control is a little higher (2.58 and 2.35 against 2.50 and 2.24), because it combines the errors differently. Full report: desk/results/gamma_late_rebuild.md. Its main attacks on 2011 to 2022:
+- The profit is mostly size of move, not direction. If option prices are set so that buying in a random direction is fair, both rules net about zero (L-N -$0.07, L-Q -$0.11).
+- On the 4 low-gamma dates that have real closes, options cost about 17% more in volatility than the model says. At that level L-N makes +$2.07 (t 1.11).
+- L-N earned only on up days: +$12.00 on calls, -$0.10 on puts. The dealer story predicts both.
+- The best L-Q trade (2018-02-05, +$475) uses a VIX estimate of about 20 when VIX closed at 37.3. At the real level it makes about +$120.
+
+## Step 3, holdout 2023-01-03 to 2026-12-11 (one look, 2026-12-22 7:01pm ET)
+| Variant | n | Move (bp) | P&L | t | P&L at x1.5 | Mirror | Beats control P by | Verdict |
+|---|---|---|---|---|---|---|---|---|
+| L-N | 32 | +6.2 | +0.08 | 0.02 | -1.18 | -6.96 | +3.52 (t 0.79) | FAIL, negative at higher costs |
+| L-Q | 97 | -3.3 | -4.14 | -1.67 | -5.39 | -0.30 | -0.70 (t -0.25) | FAIL |
+| L-P control | 380 | -1.8 | -3.44 | -2.90 | -4.50 | +0.41 | | |
+
+- By year, L-N: 2023 +2.59 (15 trades), 2024 -6.08 (1), 2025 +5.35 (7), 2026 -7.52 (9). Without its single best trade (2023-03-14, +$108) the mean is -$3.40.
+- By year, L-Q: 2023 +6.10 (11), 2024 -5.83 (12), 2025 -2.67 (32), 2026 -7.46 (42).
+- Up to 2020 L-N made +$10.37 a trade (130 trades). Since 2021 it makes +$0.61 (118 trades). L-Q went from +$8.21 (286) to -$3.29 (196), and its worst drawdown over all years is $876 against a limit of $400.
+
+## Verdict: no edge. The family is retired.
+Both finalists fail step 3, so by the spec they stop here. No paper trades. The four trigger days after the window (+$84 at real prices) do not change this: one of them made $67, and four trades cannot outweigh 97.
+The pattern was real from 2011 to 2020 and has paid about nothing since 2021 [Likely]. The paper describing it came out in 2021. Whether publication caused the fade is not shown here.
+
+## Outside facts checked 2026-12-22
+- Paper: Baltussen, Da, Lammers and Martens, "Hedging demand and market intraday momentum", Journal of Financial Economics 142(1), 2021, pages 377 to 403. The abstract says the last 30 minutes follow the rest of the day. The link to negative gamma was read in summaries only (alphaarchitect.com/hot-topic-does-gamma-hedging-actually-affect-stock-prices), not in the full text.
+- Robinhood lets you open same-day expiring stock and ETF options only until 3:30pm ET (robinhood.com/us/en/support/articles/options-trading-hours). Any rule that buys at or after 3:30pm has to use the next session's expiry. [Certain for the page, not tried with an order]

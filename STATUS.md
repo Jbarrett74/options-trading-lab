@@ -1,6 +1,6 @@
 # STATUS: the core. Start here.
 
-Rebuilt 2026-12-22 from raw sources and checked line by line by a second agent. The old page is docs/status_history.md, for lookups only.
+Rebuilt 2026-12-22 from raw sources. The old page is docs/status_history.md.
 
 - Never take prices, positions or order states from here. Pull them live.
 - A chat summary is not a source. If a fact is only there, check it first.
@@ -20,7 +20,7 @@ Rebuilt 2026-12-22 from raw sources and checked line by line by a second agent. 
 Who set each rule, Claude's own ones included: paper_trading/real_rules.md.
 
 ## 2. Open real trades (account ending 8530)
-Last checked live 2026-12-22 2:32pm ET. Open risk $114.06 of $200, at cost with Robinhood's real fees.
+Last checked live 2026-12-22 6:55pm ET. Open risk $114.06 of $200, at cost with real fees.
 
 **A. IWM 253/251 put spread, exp Fri 1/15/2027, x1. Needs IWM to fall.**
 - Paid 0.55 on 12/15, most it can lose $55.04. Makes money at expiry only with IWM under 252.45. Sell order working at 1.10 GTC (6b217f14), approved 12/15, about +$55 if it fills.
@@ -39,6 +39,7 @@ Last checked live 2026-12-22 2:32pm ET. Open risk $114.06 of $200, at cost with 
 - Odds from 12/22 1:26pm prices: call sells at 0.89 about 62% (51 to 69), spread sells at 1.10 about 17% (14 to 21), neither about 26%. The pair ends ahead of the $114 paid about 10% of the time if both are kept, about 17% if the call is sold. [Likely, modeled]
 - DECISION, 12/22: "Keep both trades". Claude had suggested selling the call, about 60% sure, and the user said no. Do not raise it again before 1/12 unless a fact changes.
 - If the call closes under 0.60 before the spread wins, that is a third loss in a row and pauses new trades for that week.
+- ADVICE, 12/22, VRT calls (the user asked): pass. What fits $60 past this week needs VRT up 24% by 1/8 or 32% by 1/15. The better one (240, 0.41) averages about -$20 to +$4 a trade with a +50% sale, and the slot is taken. [Likely] desk/notes/2026-12-22_vrt_calls.md
 - To close either one: playbook section 4.
 
 ## 3. The record
@@ -49,7 +50,8 @@ From Robinhood executions, checked trade by trade on 2026-12-22. [Certain]
 - Every fill is in paper_trading/real_trades.csv, readable in paper_trading/scorecard.md. Deposits: not found.
 
 ## 4. What the testing says
-- Nothing has passed every gate in desk/PREREG.md. The registries (desk/registry.csv and desk/results) hold 356 rows, 336 variants, 218 of them priced as option trades. [Certain]
+- Nothing has passed every gate in desk/PREREG.md. The registries (desk/registry.csv and desk/results) hold 380 rows, 356 variants, 238 of them priced as option trades. [Certain]
+- gamma_late (12/22), buying SPY's late-day move when dealers are short gamma: passed through 2022, failed on 2023 to 2026 (+$0.08 a trade, -$1.18 at higher costs). Retired.
 - So every real trade today is a bet with no proven edge. Say that in every pitch.
 - Costs are the main drag. $1-wide SPY spreads near the money lose $7 to $11 a trade after the bid/ask (modeled). Trend plus overseas did no better than trading every day.
 - The 278 call showed no edge. It breaks even only if it hits 0.89 about 66% of the time.
