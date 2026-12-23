@@ -35,14 +35,14 @@ The main session plans, checks reports against raw data and writes the answer. T
 
 ## 3. Trade idea, in this order. Stop at the first fail.
 1. What is already open, and the two trades added together. If they fight each other, settle the open one first or pass. The combined result is the first line of any pitch.
-2. The small-trade slot is free, the trade fits $60 and $200, and no loss pause is on. It is a single call or put on SPY, QQQ or IWM.
-3. The price is what it really costs: buy at the ask, sell at the bid, plus fees. The odds come from real option prices and past moves, with the max loss, the max gain and the average result.
+2. One of the two small-trade slots is free, the trade fits $60 and $200, and no loss pause is on. It is a single call or put on SPY, QQQ, IWM or another big, heavily traded stock or fund (numbers in real_rules.md, the gate checks them). Before pitching a stock, read the private notes on the desk page.
+3. The price is what it really costs: buy at the ask, sell at the bid, plus fees. The odds come from real option prices and past moves (tools/idea_odds.py), with the max loss, the max gain and the average result.
 4. If your own numbers say break-even or worse, say "pass". Attach an order only if the user still wants it after that.
 5. Every economic report, Fed meeting and market holiday before expiry, with the weekday checked. The gamma read if there is a map for that ticker, or "no gamma map".
 6. The risk gate, before showing and again right before placing: fresh pulls, then tools/archive_pulls.py, tools/build_snapshot.py and tools/risk_gate.py (usage at the top of each file). It checks size, pauses and stale data, not whether trades fight.
 7. One exact order with its +50% sell order and last sell date, the words "no proven edge", and one question.
 
-If the user still wants it after a fail: a conflict or bad odds is advice, so say it once and then it is the user's call. A limit, one at a time, or the pause changes only when the user says so about that rule. Write the words and the date in real_rules.md, put the number in real_rules.json (the gate reads that file), then rerun the gate. A gate FAIL is never skipped.
+If the user still wants it after a fail: a conflict or bad odds is advice, so say it once and then it is the user's call. A limit, the number of trades at once, or the pause changes only when the user says so about that rule. Write the words and the date in real_rules.md, put the number in real_rules.json (the gate reads that file), then rerun the gate. A gate FAIL is never skipped.
 
 ## 4. Carrying out a yes
 Tools: get_option_positions, get_option_orders, get_option_quotes, cancel_option_order, review_option_order, place_option_order (load each with ToolSearch first).

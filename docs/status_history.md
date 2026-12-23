@@ -26,7 +26,7 @@ Do not use this page for decisions. It mixes three sets of money limits, lists a
 - For the 12/18 daily run (the user: "check spy tomorrow"): include Micron's 12/17 after-close earnings reaction and premarket SPY move, note 12/18 is quarterly expiration (big gamma roll-off at the close), and settle the PAPER SPY 690/689 at the 4pm close (paper_close row).
 - 2026-12-17 daily run: IWM spread -$23.08 conservative (IWM 263.31, +1.84%), take-profit working. PAPER SPY 690/689 at 0.04 conservative (-$46.08), settles 12/18. SPY 712.01 (+2.28%): gamma positive +$4.32B (bullish), overseas up, trend still down (below SMA20 718.06) -> no SPY trade. Research batch1217: 7 ideas, all fail on design (desk/results/batch1217.md). About 322 variants tested, none passed.
 - 2026-12-18 daily run: IWM spread -$36.08 conservative (IWM 266.46), take-profit working. PAPER SPY 690/689 worth 0 (SPY 718.84), settles at today's close for about -$50.04. SPY gamma positive +$2.86B but near flip 715-722, trend mixed (above SMA20 717.51, below SMA50 742.93), overseas mixed -> no SPY trade. Real-price retest: engine not too harsh overall (desk/results/realprice_retest.md). Research batch1218: 5 ideas, all fail on design. About 340 variants tested, none passed.
-- 2026-12-18 1:55pm ET: the user asked for an upside option into the holidays. Proposed REAL SPY 740/742 call spread exp 12/31 at 0.50 limit (max loss $50.04, max gain about $150, breakeven 740.50, odds about 1 in 4), discretionary, not a PREREG pass. Alternative: SPY Jan 8 736/737 at about 0.47, close by 3:30pm ET 1/7 before the jobs report. Waiting on the user; no order placed. Account $340.18, buying power $320.18.
+- 2026-12-18 1:55pm ET: the user asked for an upside option into the holidays. Proposed REAL SPY 740/742 call spread exp 12/31 at 0.50 limit (max loss $50.04, max gain about $150, breakeven 740.50, odds about 1 in 4), discretionary, not a PREREG pass. Alternative: SPY Jan 8 736/737 at about 0.47, close by 3:30pm ET 1/7 before the jobs report. Waiting on the user; no order placed.
 - 2026-12-18 3:15pm ET: the user is down all time and wants profits and all data saved. Real record from Robinhood: realized +$26 (KKR +65, RGTI +35, NU -14, SPY put spread +44, SPY 755C -28, NVDA -76), open IWM about -$36 to -$38, so about -$11 all time. Scorecard in paper_trading/scorecard.md. Every pull is now archived with tools/archive_pulls.py into data/archive/ (run it at the end of every run and commit). SPY 740/742 proposal withdrawn, never placed. Waiting on the user: how to trade from here.
 - 2026-12-18 3:25pm ET: the user chose SMALL REAL TRADES (rules in paper_trading/real_rules.md: one at a time, $30 max loss ($60 since 2026-12-22), +50% take-profit GTC, time-stop date, scored on paper_trading/scorecard.md). First proposal: SPY 739/740 call spread exp 12/31 at 0.28 limit (max loss $28.04), take-profit 0.42 GTC, time stop 3pm ET Tue 12/29. Waiting on the user's yes; no order placed. If filled, the 12/29 daily run must flag the time stop first.
 - PAPER (not real), CLOSED: SPY 690/689 put spread exp 2026-12-18 expired worthless at the 12/18 close, -$50.04 (paper_close row in paper_trading/log.csv).
@@ -108,7 +108,6 @@ Do not use this page for decisions. It mixes three sets of money limits, lists a
 Read this first when picking up the work.
 
 ### Account (Robinhood, MCP account ending 8530, options Level 3)
-- Account about $422 before this week's last trades; cash about $380 after NU sold.
 - (One line about broker settings removed 2026-12-22.)
 
 ### Open real positions
@@ -125,7 +124,7 @@ Read this first when picking up the work.
 | NU 12.5C x2 | -$14 (sold by the agent without asking; the user did not want it sold) |
 
 ### Live check 2026-11-18 12:16pm ET
-- Account $442.33 (cash $399.33, options $43). Only open real position: NVDA 170/172 call spread, value 0.425 mid / 0.39 at bid-ask (cost 0.80, about -$41). NVDA 151.64. No working orders.
+- Only open real position: NVDA 170/172 call spread, value 0.425 mid / 0.39 at bid-ask (cost 0.80, about -$41). NVDA 151.64. No working orders.
 - Open risk counted at entry max loss: $80 of $125, so $45 room for one new trade. Recommendation on record: close NVDA (below 160, earnings pop faded); skip the SPY 727/726 put spread (sandbox backtest showed no edge, backtests/sandbox/).
 
 ### Standing rules from the user
@@ -147,7 +146,7 @@ Read this first when picking up the work.
 - Setups: SPY put 0.15 delta $1 wide ~21 days (always); XLU and EEM put 0.20 delta $1 wide ~21 days (high-vol rule); XLE call 0.10 delta $1 wide ~21 days.
 - Open: SPY 732/731 put spread exp 12/4, credit $0.049, max loss $95.08.
 - Width test (paper only, added 2026-11-12 at the user's request): SPY 732/729 (credit $0.259, max loss $274.08) and 732/727 (credit $0.439, max loss $456.08), both exp 12/4. The morning run adds 1-, 3- and 5-wide SPY entries each eligible day and compares P&L per $100 of risk.
-- Real-money cap recommendation (2026-11-12, account $440.55): $45 per trade, $65 only for a setup that passed backtest and paper, about $110 total open risk. CONFIRMED by the user 2026-11-12: $45 max loss per real trade, $125 total open real risk while the NVDA spread is open. Real trades are learning trades (debit spreads first). Each still needs the user's yes on the specific trade.
+- Real-money cap recommendation (2026-11-12): $45 per trade, $65 only for a setup that passed backtest and paper, about $110 total open risk. CONFIRMED by the user 2026-11-12: $45 max loss per real trade, $125 total open real risk while the NVDA spread is open. Real trades are learning trades (debit spreads first). Each still needs the user's yes on the specific trade.
 - Digest of all findings: `docs/findings.md`.
 
 ### Paper test (SPY, QQQ, IWM), 2026-11-11 to 2026-11-24
@@ -170,3 +169,8 @@ Read this first when picking up the work.
 - The user said no to closing the IWM put spread on 12/17.
 - The 12/15 advice "Don't hold both" was about a bullish IWM trade next to the put spread.
 - 12/23, 1:43am: "i want to risk my whole account on this now actaully" (a short-term trade Wednesday morning). NOT applied. ADVICE, 5am: pass, stay at $60. Asked: raise it to all the cash for one trade today? No answer means no.
+
+## Moved from STATUS.md on 2026-12-23, 1:30pm ET
+- 12/23, 11:30am: "start giving me trades every single fucking day", and "I need to either up my limit" or "start doing my own thing. You tell me". Claude asked for a yes to three changes. The user said yes at about 1:14pm ET ("Make the three changes", "yes").
+- Until then: one small trade at a time, and SPY, QQQ, IWM only.
+- Eight cheaper stocks and funds (12/23): best was a NU 13.5 call, about break-even. desk/notes/2026-12-23_single_stock_idea.md

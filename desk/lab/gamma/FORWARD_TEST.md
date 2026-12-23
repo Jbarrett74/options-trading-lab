@@ -2,7 +2,7 @@
 
 Gamma cannot be backtested here: there is no historical open interest (PREREG.md, specs/INDEX.md "Gamma"). These four tests run forward on live Robinhood chains. The sample sizes and decision rules below are fixed now. Changes go under "Amendments" with a reason and date, never after looking at the log.
 
-Jack's setting stands: gamma checks stay in every live decision. A failed test changes what the check is allowed to do (vote, target, block). It does not stop it being computed and logged. Any change to the paper or real rules is a recommendation to Jack, who decides.
+The user's setting stands: gamma checks stay in every live decision. A failed test changes what the check is allowed to do (vote, target, block). It does not stop it being computed and logged. Any change to the paper or real rules is a recommendation to the user, who decides.
 
 ## The log: desk/lab/gamma/log.csv
 
@@ -32,14 +32,14 @@ gate_vote mapping (fixed; this is the mapping the lab already used on 12/10): re
 - Sample: 100 sessions with both rows, with at least 30 positive and 30 negative. If either group has fewer than 30 at 100 sessions, continue to 150 sessions, then decide with what exists and label the result underpowered. No interim decisions.
 - Decision rule:
   - Effect confirmed if a one-sided Mann-Whitney test gives p < 0.05 and median move (negative) / median move (positive) >= 1.25. Same test reported on range_pct as a secondary result. The regime may then be used as a volatility label in new strategy rules, each pre-registered on its own.
-  - Otherwise there is no effect. Recommend to Jack that the regime stop counting as a vote in the paper check (a) ("two of gamma, trend and overseas agree"). It stays computed and logged.
+  - Otherwise there is no effect. Recommend to the user that the regime stop counting as a vote in the paper check (a) ("two of gamma, trend and overseas agree"). It stays computed and logged.
 - QQQ and IWM rows are logged and reported, but the decision uses SPY only.
 
 ## Test 2: wall pin (SPY, 0DTE)
 
 - Question: is the 15:55 price closer to the nearer 14:30 0DTE wall than to the 14:30 spot? This is YichengYang's decisive test. On SPX the walls were 15% to 44% worse than "no change", over 952 days.
 - Data: pin_1430 and pin_1555 rows.
-- Needs two extra runs per day (14:30 and 15:55 ET). No scheduled task does this today. Adding one is a change to scheduled tasks and needs Jack's yes. Until then the test collects only on days when a session happens to be running at those times.
+- Needs two extra runs per day (14:30 and 15:55 ET). No scheduled task does this today. Adding one is a change to scheduled tasks and needs the user's yes. Until then the test collects only on days when a session happens to be running at those times.
 - Sample: 100 sessions with both rows and a wall.
 - Decision rule: walls count as pin levels only if mean(err_wall) < mean(err_flat), with a one-sided paired Wilcoxon p < 0.05, and wall_closer = 1 on at least 55% of sessions. Otherwise walls are for display only: never a target, stop or entry level in any rule.
 
@@ -49,7 +49,7 @@ gate_vote mapping (fixed; this is the mapping the lab already used on 12/10): re
 - Data: candidate and candidate_closed rows joined on candidate_id. pnl is at conservative fills with fees.
 - First look: at 20 closed paper trades per strategy (PREREG step 7). Descriptive only, no decision.
 - Sample for the decision: 100 closed paper trades pooled across strategies, with at least 30 agree and 30 disagree (playbook 4.6). Trades opened on the same day in the same direction count as one bet: their pnl is averaged into one observation. Abstain trades are reported separately and not used.
-- Decision rule: the gate has value only if mean pnl (agree) minus mean pnl (disagree) > 0 with a one-sided Welch t >= 2.0. Then recommend keeping agreement as a required check. Otherwise the gate has no measured value. It stays logged in every decision (Jack's setting), but it does not approve or block trades on its own.
+- Decision rule: the gate has value only if mean pnl (agree) minus mean pnl (disagree) > 0 with a one-sided Welch t >= 2.0. Then recommend keeping agreement as a required check. Otherwise the gate has no measured value. It stays logged in every decision (the user's setting), but it does not approve or block trades on its own.
 
 ## Test 4: flip definition comparison (bookkeeping)
 
@@ -65,4 +65,4 @@ gate_vote mapping (fixed; this is the mapping the lab already used on 12/10): re
 (none)
 
 ## Amendments
-- 2026-12-15, scope cut at Jack's request (usage): from 2026-12-16 the daily run maps SPY only. QQQ and IWM map_am rows stop. No decision rule changes: Tests 1, 2 and 4 already decide on SPY only, and Test 3 uses the SPY gate_vote.
+- 2026-12-15, scope cut at the user's request (usage): from 2026-12-16 the daily run maps SPY only. QQQ and IWM map_am rows stop. No decision rule changes: Tests 1, 2 and 4 already decide on SPY only, and Test 3 uses the SPY gate_vote.

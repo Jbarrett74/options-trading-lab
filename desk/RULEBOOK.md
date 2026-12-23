@@ -3,7 +3,7 @@
 Money limits live in paper_trading/real_rules.md, with who set each one. The test bar lives in desk/PREREG.md. This file says how a trading day runs.
 
 ## 1. What can trade
-- Small real trades (picked by the user from Claude's options, 2026-12-18): one at a time, max loss $60, single long calls or puts for now (user, 2026-12-22). They have no proven edge, and every proposal says so.
+- Small real trades (picked by the user from Claude's options, 2026-12-18): two at a time (user, 2026-12-23), max loss $60 each, single long calls or puts for now (user, 2026-12-22), on any big, heavily traded stock or fund (user, 2026-12-23). They have no proven edge, and every proposal says so.
 - Strategy trades: only a strategy that passed every PREREG gate. Today: none.
 - Paper: a strategy that reached the 20-paper-trade step in PREREG.md (none now), plus the gamma forward test. Never offered to the user as a pick.
 
@@ -18,7 +18,12 @@ Money limits live in paper_trading/real_rules.md, with who set each one. The tes
 1. git pull, then the start-of-task files and the desk notes (desk artifact database, collection "notes"). Answer any new note from the user there.
 2. Open real trades first: positions, working orders, quotes, and any dated action in STATUS.md. Anything the user must decide today goes in the first lines of the report. This run asks the dated questions.
 3. SPY only: trend, overseas markets, events before expiry, and the gamma map (desk/lab/gamma/PULL.md, logged to desk/lab/gamma/log.csv every day, trade or not). Add the last session's close_am row from Robinhood's bars, never by guess (desk/lab/gamma/FORWARD_TEST.md).
-4. Proposals this run starts are SPY only, at most one a day, only if the small-trade slot is free, and only when trend, overseas and gamma all agree (told to the user 12/15). When the user asks for a trade, use the playbook, section 3, instead. Agreement is a minimum, not a reason. Trend plus overseas did no better than random days when tested on 12/22, and gamma cannot be tested on past data. Otherwise say "no trade today" and why.
+4. One idea every market day (user, 2026-12-23): a single call or put on any big, heavily traded stock or fund. It no longer waits for the SPY checks to agree. Trend plus overseas did no better than random days when tested on 12/22, and gamma cannot be tested on past data.
+   - Check the open trades and the private desk notes first. Pick 6 to 12 candidates with an ask of 0.59 or less, two to five weeks left and no earnings before the last sell date. Do not repeat a SKIP from the last five ideas.
+   - Run tools/idea_odds.py on all of them and log the top one in desk/ideas.csv. Say TAKE or SKIP as the tool says. It is also a SKIP if it fights an open trade.
+   - Only a TAKE with a free slot goes through the risk gate, and only a PASS ends in an order question. With no free slot or a pause on, send the idea anyway and say it cannot be placed.
+   - Fill in the result of older ideas once they hit the sale price or reach the sell date.
+   - When the user asks for a trade, use the playbook, section 3.
 5. Research: new ideas from desk/notes/idea_backlog.md under desk/PREREG.md, every variant logged in desk/registry.csv.
 6. Save, commit, push, update the desk status, report in under 15 lines.
 
@@ -36,3 +41,4 @@ Money limits live in paper_trading/real_rules.md, with who set each one. The tes
 - 2026-12-18 (user): small real trades without waiting for a passed test, one at a time.
 - 2026-12-22 (user): single calls and puts only for now, size up to $60, a swarm on every task.
 - 2026-12-22 (Claude): this file tidied, the 12/15 and 12/18 changes written in late, the risk gate added to the main branch.
+- 2026-12-23 (user): any big, heavily traded stock or fund, two small trades at once, one idea every market day.

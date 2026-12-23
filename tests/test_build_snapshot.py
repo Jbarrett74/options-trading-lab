@@ -53,6 +53,26 @@ class EndToEnd(unittest.TestCase):
         out = G.check_proposal(self.prop, snap, G.load_rules(), now=NOW)
         self.assertEqual(out["result"], "PASS", out["reasons"])
 
+    def test_other_ticker_facts_and_partial_order_lists(self):
+        d = self.tmp.name
+        extra = [dict(id="c", ts_utc="2026-12-21T15:29:40+00:00", tool="get_option_orders", input={"state_group": "open"},
+                      output=json.dumps({"data": {"orders": [TP]}})),            # newer, but only part of the list
+                 dict(id="d", ts_utc="2026-12-21T15:28:00+00:00", tool="get_equity_fundamentals", input={"symbols": ["NU"]},
+                      output=json.dumps({"data": {"results": [{"symbol": "NU", "market_cap": "64000000000", "average_volume_30_days": "40000000"}]}}))]
+        with gzip.open(os.path.join(d, "robinhood", "2026-12-21.jsonl.gz"), "at") as f:
+            f.write("".join(json.dumps(r) + "\n" for r in extra))
+        gz_csv(os.path.join(d, "option_quotes.csv.gz"), ["instrument_id", "updated_at", "bid_price", "ask_price", "open_interest"],
+               [["nu", "2026-12-21T15:20:00Z", "0.34", "0.37", "717"], ["nu", "2026-12-21T15:29:30Z", "0.35", "0.38", ""]])
+        gz_csv(os.path.join(d, "option_instruments.csv.gz"), ["id", "symbol", "expiration_date", "type", "strike", "state"],
+               [["nu", "NU", "2027-01-15", "call", "13.5000", "active"]])
+        prop = dict(self.prop, ticker="NU", expiry="2027-01-15", limit=0.38, take_profit=0.57, time_stop="2027-01-12T15:00:00-05:00",
+                    legs=[{"right": "C", "strike": 13.5, "side": "long", "instrument_id": "nu"}])
+        snap = B.build(prop, arch_root=d, ledger=self.ledger, today=date(2026, 12, 21))
+        self.assertEqual(snap["reconciliation"]["status"], "clean", snap["reconciliation_findings"])
+        self.assertEqual((snap["quotes"]["nu"]["ask"], snap["quotes"]["nu"]["open_interest"]), (0.38, 717.0))
+        out = G.check_proposal(prop, snap, G.load_rules(), now=NOW)
+        self.assertEqual(out["result"], "PASS", out["reasons"])
+
     def test_unreconciled_or_stale_archive_fails_the_gate(self):
         with open(self.ledger, "w", newline="") as f:                       # ledger lost the open row
             w = csv.writer(f); w.writerow(HDR); w.writerow(TP_ROW)

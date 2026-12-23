@@ -1,0 +1,2 @@
+date,time_et,symbol,kind,strike,expiry,contract_id,stock,bid,ask,cost,sale,sell_by,implied_pct,hit_all,avg_all,hit_all_nodrift,avg_all_nodrift,hit_3y,avg_3y,hit_3y_nodrift,avg_3y_nodrift,verdict,real_trade,result_usd,result_date,result_note
+2026-12-23,11:44,NU,call,13.5,2027-01-15,6aeca8b2-562e-43ce-9c22-d021207a7a71,13.255,0.35,0.38,38.04,0.57,2027-01-12,35,69,2.00,68,1.73,63,-0.88,61,-1.89,SKIP,no,,,

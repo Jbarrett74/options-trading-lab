@@ -72,13 +72,20 @@ def unwrap(obj, key):
     raise ValueError(f"no '{key}' list in input")
 
 
+# get_option_orders inputs that return only part of the list. Such a pull cannot be reconciled.
+PARTIAL = ("state_group", "states", "order_id", "chain_ids", "created_at_gte", "updated_at_gte", "placed_agent",
+           "agent_initiated", "underlying_type", "cursor", "limit")
+
+
 def latest_archived(tool, arch=ARCH):
-    """(output_json, ts_utc) of the newest archived call of a tool, or (None, None)."""
+    """(output_json, ts_utc) of the newest archived call of a tool, or (None, None). Filtered order lists are skipped."""
     for path in sorted(glob.glob(os.path.join(arch, "*.jsonl.gz")), reverse=True):
         best = None
         with gzip.open(path, "rt") as f:
             for line in f:
                 r = json.loads(line)
+                if tool == "get_option_orders" and any((r.get("input") or {}).get(k) not in (None, "", []) for k in PARTIAL):
+                    continue
                 if r.get("tool") == tool and (best is None or r["ts_utc"] > best["ts_utc"]):
                     best = r
         if best is not None:
@@ -384,7 +391,7 @@ def reconcile(orders, positions, ledger_rows, equity=None, history=None, today=N
                     {float(x) for x in m.group(3).split("/")} == {l["strike"] for l in legs}:
                 item["sleeve"] = "legacy"
         if ok and outside:
-            item.setdefault("sleeve", "small")   # every open trade not on the outside list counts against the one-at-a-time limit
+            item.setdefault("sleeve", "small")   # every open trade not on the outside list counts against the small-trade limit
         frag_pos.append(item)
     frag_orders = [dict(id=w["id"][:8], ticker=w["ticker"], effect=w["effect"], qty=int(w["qty"]),
                         direction=w["direction"], limit=w["limit"],

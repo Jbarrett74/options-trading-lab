@@ -1,6 +1,6 @@
 # Real-money scorecard (account ending 8530)
 
-Source: Robinhood realized P&L and trade history, pulled 2026-12-18. Every fill rechecked against Robinhood's order list on 2026-12-22. Open positions as of 2026-12-23 10:16am ET, account value as of 2026-12-22 2:32pm ET. Robinhood is the authority. Every run that touches a real position updates this file.
+Source: Robinhood realized P&L and trade history, pulled 2026-12-18. Every fill rechecked against Robinhood's order list on 2026-12-22. Open positions as of 2026-12-23 10:16am ET. Robinhood is the authority. Every run that touches a real position updates this file.
 
 ## All time
 
@@ -18,7 +18,7 @@ Source: Robinhood realized P&L and trade history, pulled 2026-12-18. Every fill 
 - Realized: +$26 (Robinhood, before fees). The repo ledger says +$25.76. The $0.24 gap is fees taken off three rows. The exact fees charged in November: not found.
 - Including the two open IWM trades: about -$16 to -$18 all time.
 - First four closed trades (11/11 to 11/16): +$130. Everything since (12/1 on, open IWM trades included): about -$146 to -$148.
-- Account value $349.16 (cash $261.16, options $88) at 2:32pm ET 12/22. It was $340.18 at 1:52pm ET 12/18.
+- Account value and cash are kept off this public page.
 
 ## What happened after each exit (from Robinhood daily closes)
 

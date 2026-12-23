@@ -178,6 +178,61 @@ def position_risk(pos, fee_per_leg):
         return float(v) if isinstance(v, (int, float)) else None
 
 
+def other_ticker_problems(tk, expiry, legs, snapshot, rule, now):
+    """Why a ticker off the standing list may not trade. It must be big and heavily traded, and so must
+    the option. Missing or old facts count as a problem."""
+    out, days = [], float(rule["max_age_days"])
+
+    def old(t):
+        t = parse_time(t)
+        return t is None or not -300 <= (now - t).total_seconds() <= days * 86400   # a time in the future is bad data
+
+    def isnum(v):
+        return isinstance(v, (int, float)) and not isinstance(v, bool) and math.isfinite(v)
+
+    if len(legs) != 1 or legs[0].get("side") != "long":
+        out.append(f"{tk}: only one bought call or put is allowed on a ticker off the standing list")
+    f = (snapshot.get("fundamentals") or {}).get(tk) or {}
+    if old(f.get("as_of")):
+        out.append(f"size and volume of {tk} missing or not from the last {days:g} days: pull get_equity_fundamentals")
+    else:
+        for key, floor, what in (("market_cap", "min_size", "size in dollars"),
+                                 ("average_volume", "min_avg_daily_shares", "average daily shares")):
+            v = f.get(key)
+            if not isnum(v):
+                out.append(f"{tk} {what} not found")
+            elif v < float(rule[floor]):
+                out.append(f"{tk} {what} {v:,.0f} is under {float(rule[floor]):,.0f}")
+    for l in legs:
+        i, name = l.get("instrument_id", ""), f"{l['right']}{float(l['strike']):g}"
+        if i not in (snapshot.get("contracts") or {}):
+            out.append(f"contract facts missing for {name}: pull get_option_instruments")
+        q = (snapshot.get("quotes") or {}).get(i) or {}
+        if isnum(q.get("bid")) and isnum(q.get("ask")) and q["bid"] + q["ask"] > 0:
+            gap = (q["ask"] - q["bid"]) / ((q["ask"] + q["bid"]) / 2) * 100
+            if gap > float(rule["max_option_gap_pct"]) + 1e-9:
+                out.append(f"bid/ask gap on {name} is {gap:.1f}%, limit {float(rule['max_option_gap_pct']):g}%")
+        if not isnum(q.get("open_interest")) or old(q.get("open_interest_at")):
+            out.append(f"open interest missing or old for {name}: pull get_option_quotes")
+        elif q["open_interest"] < float(rule["min_open_interest"]):
+            out.append(f"open interest on {name} is {q['open_interest']:.0f}, under {float(rule['min_open_interest']):.0f}")
+    return out
+
+
+def contract_mismatches(tk, expiry, legs, snapshot):
+    """Legs whose contract id is known to belong to a different option than the proposal says."""
+    out = []
+    for l in legs:
+        c = (snapshot.get("contracts") or {}).get(l.get("instrument_id", ""))
+        if c is None:
+            continue
+        got = (c.get("symbol"), str(c.get("expiry")), c.get("right"), c.get("strike"))
+        want = (tk, str(expiry), l["right"], float(l["strike"]))
+        if got != want:
+            out.append(f"contract id of {l['right']}{l['strike']} belongs to {got}, not {want}")
+    return out
+
+
 # ----------------------------------------------------------------------------------------- the gate
 def check_proposal(proposal, snapshot, rules, now=None, root=ROOT):
     now = now or datetime.now(timezone.utc)
@@ -210,7 +265,8 @@ def check_proposal(proposal, snapshot, rules, now=None, root=ROOT):
         fail(f"proposal missing fields: {', '.join(missing)}")
         return dict(result="FAIL", reasons=reasons, warnings=warnings, numbers=numbers, overrides=applied)
     tk = proposal["ticker"]
-    if tk not in eff["allowed_tickers"]:
+    other = eff.get("other_tickers") if tk not in eff["allowed_tickers"] else None
+    if tk not in eff["allowed_tickers"] and not other:
         fail(f"{tk} is not an allowed ticker ({', '.join(eff['allowed_tickers'])})")
     try:
         qty = int(proposal["qty"])
@@ -295,7 +351,7 @@ def check_proposal(proposal, snapshot, rules, now=None, root=ROOT):
     else:
         fail(f"sleeve {sleeve!r} is not allowed for real money (small or prereg only)")
 
-    # 3. total open risk, counted without netting (SPY, QQQ and IWM move together)
+    # 3. total open risk, counted without netting (stocks and index funds tend to fall together)
     open_risk, unknown = 0.0, []
     for p in positions + opening:
         r = position_risk(p, fee)
@@ -379,6 +435,15 @@ def check_proposal(proposal, snapshot, rules, now=None, root=ROOT):
         fail(f"snapshot is {int((now - st).total_seconds())}s old, limit {fresh['snapshot'][stage]}s for {stage}")
     elif stage == "draft":
         warnings.append(f"snapshot age {int((now - st).total_seconds())}s (draft: not checked)")
+
+    # 5b. the ids point at the contracts named, and a ticker off the standing list is big and liquid
+    for msg in contract_mismatches(tk, proposal["expiry"], legs, snapshot):
+        fail(msg)
+    if any(l.get("instrument_id", "") not in (snapshot.get("contracts") or {}) for l in legs):
+        warnings.append("contract ids not checked against get_option_instruments")
+    if other:
+        for msg in other_ticker_problems(tk, proposal["expiry"], legs, snapshot, other, now):
+            fail(msg)
 
     # 6. quotes for every leg, priced conservatively
     quotes = snapshot.get("quotes") or {}

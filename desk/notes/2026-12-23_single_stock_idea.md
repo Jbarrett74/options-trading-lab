@@ -20,7 +20,7 @@ Eight liquid names where $60 buys an option close to the price: NU, F, PFE, AAL,
 - The windows overlap: about 104 and 62 separate ones. All of it is within noise of zero.
 - After a run-up like this one (over 10% in a month, above the 20 and 50-day averages), since 12/2023: 53%, -$6.49. One program only, 176 overlapping windows.
 - Runner-up: PFE 26 put, exp 1/15, 0.37: 64%, -$0.11 since 12/2021 and 56.5%, -$3.87 since 12/2023.
-- Rules: NU is not an allowed ticker (risk gate FAIL), and the one small-trade slot is held by the IWM 278 call.
+- Rules at the time: NU was not an allowed ticker (risk gate FAIL), and the one small-trade slot was held by the IWM 278 call. The user changed both at 1:14pm ET. The verdict is still skip.
 
 ## What $60 buys on Alphabet (11:43am ET, GOOGL 288)
 Exp 1/15: the 290 call is 8.30/8.50, so $850. The 320 is 0.87/0.95, $95. The 330 is 0.42/0.46, $46, and needs GOOGL up about 14.6% by expiry to break even.

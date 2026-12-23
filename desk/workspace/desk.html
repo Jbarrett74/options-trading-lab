@@ -1,4 +1,4 @@
-<title>Jack's desk</title>
+<title>The desk</title>
 <meta name="claude:search" content="A private options research desk shared by a trader and Claude. It shows each strategy moving along a pipeline from repo spec to backtest, validation, holdout, paper trading and real-money candidate, plus risk limits, trade proposals and a two-way notes thread. Looks like a newspaper markets page with a red tab and fine rules. Also called a strategy pipeline board or trading workspace.">
 <meta name="claude:viewport-fit-sides" content="cover">
 <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -70,7 +70,7 @@ button:focus-visible,textarea:focus-visible{outline:2px solid var(--slate);outli
   <div class="top">
     <div>
       <span class="tab">Rules v2 since 13 Dec</span>
-      <h1 id="headline">Jack's desk</h1>
+      <h1 id="headline">The desk</h1>
       <p class="lede" id="lede">Every strategy from your repo lists and Claude's own ideas moves left to right. Nothing reaches real money until it clears the holdout and 20 paper trades.</p>
     </div>
     <div class="figs" aria-label="Risk limits">
@@ -113,7 +113,7 @@ const STAGES=[
  {k:"validation",t:"Validation",g:"2018-2022, looked at once"},
  {k:"holdout",t:"Holdout",g:"2023 on, plus costs ×1.5"},
  {k:"paper",t:"Paper",g:"20 live trades with gamma gate"},
- {k:"ready",t:"Ready for Jack",g:"Can be proposed for real money"}];
+ {k:"ready",t:"Ready for the user",g:"Can be proposed for real money"}];
 const $=id=>document.getElementById(id);
 const esc=s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 const money=v=>typeof v==="number"?(v<0?"-$":"$")+Math.abs(v).toFixed(2):"";

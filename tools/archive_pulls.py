@@ -15,6 +15,8 @@ Privacy: account numbers are masked to "ending-NNNN" (last 4 digits) and account
 credit and account-security tools are skipped. No account number or private name is stored in this file: account
 numbers are learned at run time from the session logs (account_number fields), and the user's
 private name tokens are checked by SHA-256 only. The script refuses to write if any of them survives.
+A call that lists three or more tickers held in the user's other accounts is skipped too (the tickers are
+learned at run time and never written), and so is every id in data/archive/withheld_ids.txt.
 Days are US Eastern dates. Times are UTC as the tools returned them.
 """
 import csv, glob, gzip, hashlib, io, json, os, re, sys
@@ -42,6 +44,8 @@ ACCT_FIELD = re.compile(r'((?:\\)?"(?:rhs_)?account_number(?:\\)?"\s*:\s*(?:\\)?
 # Broker setting on order reviews. The value is dropped, null keeps the JSON valid.
 SETTING = re.compile(r'(\\*"customer_approval_required\\*"\s*:\s*)(?:true|false)')
 KNOWN_ACCTS = set()   # filled by scan() from account_number fields seen in the logs
+HELD = set()          # tickers in the user's other accounts, filled by main(). Never print or write these.
+WITHHELD = os.path.join(ARCH, "withheld_ids.txt")   # single calls left out by hand
 # Two wordings seen: "Full output saved to: <path>" and "Output has been saved to <path>."
 SAVED = re.compile(r"(?:Full output saved to:|Output has been saved to)\s+(/\S+?)\.?(?=\s|$)")
 
@@ -74,12 +78,18 @@ def _redact(tok):
 def learn_accounts(text):
     """Remember every account number that appears in an account_number field."""
     for m in ACCT_FIELD.finditer(text):
-        KNOWN_ACCTS.add(m.group(2))
+        if len(m.group(2)) >= 8:      # shorter ones are made-up test numbers, and they turn up inside real volumes
+            KNOWN_ACCTS.add(m.group(2))
+
+
+def whole(n):
+    """The number n standing alone, not as part of a longer one."""
+    return re.compile(rf"(?<!\d){n}(?!\d)")
 
 
 def mask(s):
     for n in sorted(KNOWN_ACCTS, key=len, reverse=True):
-        s = s.replace(n, "ending-" + n[-4:])
+        s = whole(n).sub("ending-" + n[-4:], s)
     s = ACCT_FIELD.sub(lambda m: m.group(1) + "ending-" + m.group(2)[-4:], s)
     s = SETTING.sub(lambda m: m.group(1) + "null", s)
     return TOKEN.sub(lambda m: _redact(m.group(0)), s)
@@ -87,7 +97,7 @@ def mask(s):
 
 def leaks(s):
     """Reasons a masked string must not be written (empty list when clean)."""
-    out = [f"account number ending {n[-4:]}" for n in KNOWN_ACCTS if n in s]
+    out = [f"account number ending {n[-4:]}" for n in KNOWN_ACCTS if whole(n).search(s)]
     if ACCT_FIELD.search(s):
         out.append("unmasked account_number field")
     if SETTING.search(s):
@@ -200,13 +210,37 @@ def other_account(inp):
     return any(str(inp[k])[-4:] != TRADING_ACCOUNT for k in ("account_number", "rhs_account_number") if inp.get(k))
 
 
+def learn_held(name, inp, txt):
+    """Remember what another account holds."""
+    if name.endswith("get_equity_positions") and other_account(inp):
+        d = payload(txt)
+        d = d.get("data") if isinstance(d, dict) else None
+        HELD.update(p["symbol"].upper() for p in (d or {}).get("positions", []) if p.get("symbol"))
+
+
+def shows_holdings(inp):
+    """True when one call lists three or more tickers from another account."""
+    syms = inp.get("symbols") if isinstance(inp, dict) else None
+    return isinstance(syms, list) and len({str(x).upper() for x in syms} & HELD) >= 3
+
+
+def withheld():
+    if not os.path.exists(WITHHELD):
+        return set()
+    with open(WITHHELD) as f:
+        return {l.strip() for l in f if l.strip() and not l.startswith("#")}
+
+
 def main():
     uses, results = scan()
+    for tid, (_, name, inp) in uses.items():
+        learn_held(name, inp, results.get(tid, ""))
+    out_ids = withheld()
     days = {}
     oq, oi, eq = [], [], []
     for tid, (ts, name, inp) in uses.items():
         k = kind(name)
-        if k is None or tid not in results or not ts or other_account(inp):
+        if k is None or tid not in results or not ts or tid in out_ids or other_account(inp) or shows_holdings(inp):
             continue
         group, tool = k
         t = datetime.fromisoformat(ts.replace("Z", "+00:00"))
@@ -245,7 +279,8 @@ def main():
     for (group, day), recs in sorted(days.items()):
         os.makedirs(os.path.join(ARCH, group), exist_ok=True)
         path = os.path.join(ARCH, group, f"{day}.jsonl.gz")
-        allr = {i: r for i, r in load_day(path).items() if r.get("tool") not in SKIP}
+        allr = {i: r for i, r in load_day(path).items()
+                if r.get("tool") not in SKIP and i not in out_ids and not shows_holdings(r.get("input"))}
         for r in recs:
             allr[r["id"]] = r
         for r in allr.values():

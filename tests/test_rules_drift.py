@@ -21,9 +21,13 @@ class Drift(unittest.TestCase):
         self.assertIn(f"${R['kill_switch']['weekly_realized_loss']:.0f} realized loss in a week", md)
         self.assertIn(f"{R['kill_switch']['loss_streak']} losses in a row", md)
         sm = R["sleeves"]["small"]
-        self.assertIn(f"One small trade open at a time, max loss ${sm['max_loss']:.0f} including fees", md)
+        many = {1: "One small trade", 2: "Two small trades", 3: "Three small trades"}[sm["max_open"]]
+        self.assertIn(f"{many} open at a time, max loss ${sm['max_loss']:.0f} each including fees", md)
         self.assertIn(f"+{sm['take_profit_pct']}% of the debit", md)
-        self.assertIn("Tickers " + ", ".join(R["allowed_tickers"]), md)
+        self.assertIn("not only " + ", ".join(R["allowed_tickers"]), md)
+        o = R["other_tickers"]
+        self.assertIn(f"at least ${o['min_size'] / 1e9:.0f} billion in size and {o['min_avg_daily_shares'] / 1e6:.0f} million shares traded a day", md)
+        self.assertIn(f"bid/ask gap of {o['max_option_gap_pct']}% or less and open interest of {o['min_open_interest']} or more", md)
         for o in R.get("overrides", []):
             self.assertIn(o["id"], read(o["recorded_in"]))
 

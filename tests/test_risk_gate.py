@@ -220,8 +220,9 @@ class Gate(unittest.TestCase):
         self.assertEqual(out["result"], "FAIL")
         out = self.run_gate(proposal(direction="credit", limit=1.0, legs=[{"right": "P", "strike": 700, "side": "short", "instrument_id": "c739"}]))
         self.assertTrue(any("naked short put" in x for x in out["reasons"]), out["reasons"])
-        out = self.run_gate(proposal(ticker="NVDA"))
-        self.assertTrue(any("not an allowed ticker" in x for x in out["reasons"]))
+        out = self.run_gate(proposal(ticker="NVDA"))                       # a spread, with no size or volume on file
+        self.assertTrue(any("only one bought call or put" in x for x in out["reasons"]), out["reasons"])
+        self.assertTrue(any("size and volume" in x for x in out["reasons"]), out["reasons"])
         legs = copy.deepcopy(proposal()["legs"])
         legs[1]["expiry"] = "2027-01-08"
         self.assertEqual(self.run_gate(proposal(legs=legs))["result"], "FAIL")
@@ -235,7 +236,10 @@ class Gate(unittest.TestCase):
         self.assertTrue(any("total open risk" in x for x in out["reasons"]), out["reasons"])
 
     def test_small_sleeve_bookkeeping(self):
-        s = snapshot(positions=[iwm_position(), dict(iwm_position("small"), id="other-small")])
+        tiny = dict(iwm_position("small"), net_debit=0.10)                   # two at once since 2026-12-23
+        s = snapshot(positions=[iwm_position(), dict(tiny, id="small-1")])
+        self.assertEqual(self.run_gate(proposal(), s=s)["result"], "PASS")
+        s = snapshot(positions=[iwm_position(), dict(tiny, id="small-1"), dict(tiny, id="small-2")])
         self.assertTrue(any("already open" in x for x in self.run_gate(proposal(), s=s)["reasons"]))
         pos = iwm_position(); del pos["sleeve"]
         self.assertTrue(any("no sleeve tag" in x for x in self.run_gate(proposal(), s=snapshot(positions=[pos]))["reasons"]))
@@ -243,6 +247,45 @@ class Gate(unittest.TestCase):
         self.assertTrue(any("time stop" in x for x in self.run_gate(proposal(time_stop="2027-01-05T15:00:00-05:00"))["reasons"]))
         self.assertTrue(any("PASS verdict" in x for x in self.run_gate(proposal(sleeve="prereg", strategy_id="nope"))["reasons"]))
         self.assertTrue(any("not allowed" in x for x in self.run_gate(proposal(sleeve="discretionary"))["reasons"]))
+
+    def test_other_big_liquid_stock(self):
+        def run(p=None, r=None, **change):
+            s = snapshot()
+            s["quotes"]["nu"] = {"bid": 0.35, "ask": 0.38, "updated_at": FRESH, "open_interest": 717, "open_interest_at": FRESH}
+            s["fundamentals"] = {"NU": {"as_of": FRESH, "market_cap": 64e9, "average_volume": 40e6}}
+            s["contracts"] = {"nu": {"symbol": "NU", "expiry": "2027-01-15", "right": "C", "strike": 13.5}}
+            for path, v in change.items():
+                a, b, c = path.split("__")
+                if v is None:
+                    del s[a][b][c]
+                else:
+                    s[a][b][c] = v
+            leg = {"right": "C", "strike": 13.5, "side": "long", "instrument_id": "nu"}
+            q = proposal(id="nu", ticker="NU", expiry="2027-01-15", limit=0.38, take_profit=0.57,
+                         time_stop="2027-01-12T15:00:00-05:00", legs=[leg], **(p or {}))
+            return G.check_proposal(q, s, r or rules(), now=NOW)
+        out = run()
+        self.assertEqual(out["result"], "PASS", out["reasons"])
+        old, ahead = "2026-12-14T15:00:00Z", "2026-12-28T15:00:00Z"
+        for word, change in (("size in dollars", dict(fundamentals__NU__market_cap=9.9e9)),
+                             ("size in dollars not found", dict(fundamentals__NU__market_cap=float("nan"))),
+                             ("average daily shares", dict(fundamentals__NU__average_volume=900000)),
+                             ("average daily shares not found", dict(fundamentals__NU__average_volume=None)),
+                             ("missing or not from", dict(fundamentals__NU__as_of=old)),
+                             ("missing or not from", dict(fundamentals__NU__as_of=ahead)),
+                             ("bid/ask gap", dict(quotes__nu__bid=0.30)),
+                             ("under 500", dict(quotes__nu__open_interest=499)),
+                             ("open interest missing", dict(quotes__nu__open_interest=None)),
+                             ("open interest missing", dict(quotes__nu__open_interest_at=old)),
+                             ("open interest missing", dict(quotes__nu__open_interest_at=ahead)),
+                             ("belongs to", dict(contracts__nu__symbol="NUE")),
+                             ("belongs to", dict(contracts__nu__strike=14.0)),
+                             ("belongs to", dict(contracts__nu__right="P"))):
+            out = run(**change)
+            self.assertEqual(out["result"], "FAIL", change)
+            self.assertTrue(any(word in x for x in out["reasons"]), (word, out["reasons"]))
+        r = rules(); del r["other_tickers"]                                  # rule removed: back to the standing list only
+        self.assertTrue(any("not an allowed ticker" in x for x in run(r=r)["reasons"]))
 
     def test_place_needs_exact_approval(self):
         p = proposal(stage="place")
