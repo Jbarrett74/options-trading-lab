@@ -18,7 +18,7 @@
 Who set each rule, Claude's own ones included: paper_trading/real_rules.md.
 
 ## 2. Open real trades (account ending 8530)
-Last checked live 2026-12-23 4:52am ET. Open risk $114.06 of $200, at cost with real fees.
+Last checked live 2026-12-23 10:16am ET. Open risk $114.06 of $200, at cost with real fees.
 
 **A. IWM 253/251 put spread, exp Fri 1/15/2027, x1. Needs IWM to fall.**
 - Paid 0.55 on 12/15, most it can lose $55.04. Makes money at expiry only with IWM under 252.45. Sell order working at 1.10 GTC (6b217f14), about +$55 if it fills.
@@ -37,23 +37,24 @@ Last checked live 2026-12-23 4:52am ET. Open risk $114.06 of $200, at cost with 
 - Odds from 12/22 1:26pm prices: call sells at 0.89 about 62% (51 to 69), spread sells at 1.10 about 17% (14 to 21), neither about 26%. The pair ends ahead of the $114 paid about 10% of the time if both are kept, about 17% if the call is sold. [Likely, modeled]
 - DECISION, 12/22: "Keep both trades". Claude had suggested selling the call, about 60% sure, and the user said no. Do not raise it again before 1/12 unless a fact changes.
 - If the call closes under 0.60 before the spread wins, that is a third loss in a row and pauses new trades for that week.
-- ADVICE, 12/23 1:45am: nothing new Wednesday, let both sell orders work. The call needs IWM near 267.80, the spread near 247.
+- ADVICE, 12/23 1:45am: nothing new Wednesday, let both sell orders work. The call needs IWM near 268 today and 269.60 by Monday, the spread near 247.
 - To close either one: playbook section 4.
 
 ## 3. The record
 From Robinhood executions, checked trade by trade on 2026-12-22. [Certain]
 - Six closed trades, three wins and three losses: KKR +65, RGTI +35, NU -14, SPY put spread +44, SPY call -28, NVDA -76. Total +$26 before fees.
-- With both open trades at Tuesday's close, about -$4 to -$8 all time.
+- With both open trades at Wednesday 10:16am prices, about -$16 to -$18 all time.
 - The last two closes were losses (12/3 and 12/8). Nothing has closed in the week of 12/21.
 - Every fill: paper_trading/real_trades.csv, readable in paper_trading/scorecard.md. Deposits: not found.
 
 ## 4. What the testing says
-- Nothing has passed every gate in desk/PREREG.md. The registries (desk/registry.csv and desk/results) hold 393 rows, 369 variants, 251 of them priced as option trades. [Certain]
+- Nothing has passed every gate in desk/PREREG.md. The registries (desk/registry.csv and desk/results) hold 403 rows, 379 variants, 261 of them priced as option trades. [Certain]
 - So every real trade is a bet with no proven edge. Say so in every pitch.
 - Sell rule (12/23, 196 IWM and SPY calls at real prices, 2018 to 2026): keep +50% and the 0.89 order. +50% averaged -$2 (61% won), double -$1 (46%), triple +$1 (32%). desk/results/exit_rule.md
+- Ten signals for single SPY options (12/23, modeled): none passed. desk/results/batch1223.md
 - One-day SPY calls or puts bought at 10am (12/23, modeled): break-even at best, most versions lose. desk/notes/2026-12-23_morning_trades.md
 - The 278 call has no edge. It needs 0.89 about 66% of the time, and calls like it got there 61%.
-- Gamma: 6 SPY mornings logged of 100 needed, so no claim yet.
+- Gamma: 7 SPY mornings logged of 100 needed, so no claim yet.
 - Full check: docs/evidence_check_2026-12-22.md.
 
 ## 5. Waiting on the user
@@ -64,7 +65,6 @@ Ask again only on a date set above, when a fact changes, or when the user brings
 - Private items: the user's desk artifact (find it with list_artifacts), collection "notes", document "private-open-items".
 
 ## 6. Dates
-- Wed 12/23, 8:30am ET: PCE, Q3 GDP, durable goods and jobless claims. New home sales 10am (official calendars).
 - Thu 12/24: closes 1pm ET. Closed Fri 12/25, Fri 1/1 and Mon 1/18.
 - Fri 1/8: jobs report. Wed 1/13: CPI. Both 8:30am ET.
 - Tue 1/12: the call question. Thu 1/14 and Fri 1/15: the spread question. Both trades expire Friday.

@@ -164,3 +164,4 @@ Read this first when picking up the work.
 - ADVICE, 12/22, VRT calls (the user asked): pass, bad odds and the slot is taken. [Likely] desk/notes/2026-12-22_vrt_calls.md
 - gamma_late (12/22), buying SPY's late-day move when dealers are short gamma: failed on 2023 to 2026 (+$0.08 a trade). Retired.
 - Costs are the main drag. $1-wide SPY spreads lose $7 to $11 a trade after the bid/ask (modeled).
+- Wed 12/23, 8:30am ET: PCE, Q3 GDP, durable goods and jobless claims. Core PCE for November came in at 3.4% on the year, 3.3% in October (https://www.bea.gov/news/2026/personal-income-and-outlays-november-2026). The other three: not checked. New home sales (10am): not checked.
