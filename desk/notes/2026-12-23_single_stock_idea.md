@@ -31,3 +31,11 @@ No. The sell-rule test at real prices (desk/results/exit_rule.md) averaged -$2 a
 ## Later the same day
 - NU again, with past earnings windows left out and past moves scaled to today: 60% and -$2.07 a trade in the worst of eight versions. Same verdict, skip.
 - Three trial runs of the new daily routine with live prices, 3:22pm, 3:31pm and 3:40pm ET: 22 options on 11 stocks picked from live scans. All skip. Funds were in the last scan and none passed the first cut. The closest was the RIG 5 call, exp 1/15, at 0.13: 59% and -$0.96 a trade at worst. Next PFE 27 call at 0.29: 60%, about -$2.10. Not logged in desk/ideas.csv, because the idea of that day was NU.
+
+## What I told the user for Thu 12/24 (5:41pm ET)
+- Expect no new trade. The idea still goes out at 10:07am with live prices.
+- Prices at which today's closest options would pass the test, same quotes as 3:40pm: PFE 27 call at 0.26 (ask 0.29), RIG 5 call at 0.11 (ask 0.13), RIVN 12 put at 0.25 (0.29), CMCSA 28 call at 0.25 (0.30). They move with the stock and the days left. A limit order under the market tends to fill when the stock is falling, so its real odds are worse than the test shows. [Likely]
+- RIG is worth $10.2 billion, barely over the $10 billion line. Under about $4.68 a share it no longer qualifies.
+- The last session before Christmas, 2000 to 2025: IWM moved 0.60% on average against 1.09% on all days, up 15 of 26. SPY 0.55% against 0.80%, up 17 of 26.
+- The 278 call's sell order at 0.89 needs IWM near 269.00 by 1pm ET on 12/24 (+0.8% from the 266.78 close, a high reached in 7 of the 26 sessions above), near 270.40 by the close on 12/28. With IWM flat the bid is about 0.55 on 12/24 and 0.37 on 12/28. [Likely, implied vol held at 13.65%]
+- At the closing quotes the call bid was 0.62 and the spread sold for 0.11, together -$41.
