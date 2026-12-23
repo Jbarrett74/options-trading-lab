@@ -22,11 +22,11 @@ Mine: 1,071 days, 2015 to 2026-12-11, desk/lab/strategies/morning_odds/morning_o
 | Whole stake five times in a row, down more than about 40% | 40 to 94% | 50 to 93% |
 
 - The ranges cover at the money and 0.5% out of the money, and two volatility levels (the quoted one, and one set so the option was fairly priced on these days). The checker's stake rows use the quoted level only.
-- Buying against the move came out around break-even at best. It is not a tested rule and nothing was picked from it.
+- Buying against the move is the only version with any sign of life, and it is weak. At the quoted price it averaged +1% to +4% on 528 days since 2023 (error about 3 points), about 0% in 2015 to 2019 and -12% to -24% in 2020 to 2022. The best row (Thursday expiry, at the money) is at -6% on 162 days in 2026. At the dearer price it is -6% to +1% since 2023. The checker, whose days stop at 2025, saw +3% to +10% since 2023 and -4% to -13% before. Seen after the fact, so it is a hint and not a result.
 - With a fair price and no edge, the same trade loses 2% to 5% from the bid/ask alone (checker's synthetic days). The history looks like that, plus a little worse.
 
 ## What this does not show
-- Prices are modeled. Real same-day option bars on file are too few to check them (11 contracts).
-- Release mornings like this one were not tested separately.
+- Prices are modeled. Real same-day option bars on file cannot check them (11 contracts, 10 of them with frozen prices). Against three real December mornings the checker's model was within 8% at the money and 31% further out.
+- Release mornings like this one were not tested separately, and neither were QQQ or IWM.
 - Going all in would also break the $60, $200 and one-at-a-time rules, which are the user's own numbers or picks.
 - Robinhood's current day-trade rule for this account: not confirmed. FINRA dropped the $25,000 minimum from 6/4/2026, and brokers have until 10/20/2027 to follow (https://www.finra.org/rules-guidance/notices/26-10). No same-day round trips in the orders since 12/1.
