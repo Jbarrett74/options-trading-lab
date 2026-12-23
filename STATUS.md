@@ -1,6 +1,6 @@
 # STATUS: the core. Start here.
 
-Rebuilt 2026-12-22 from raw sources. Old page: docs/status_history.md.
+Old page: docs/status_history.md.
 
 - Never take prices, positions or order states from here. Pull them live.
 - A chat summary is not a source. If a fact is only there, check it first.
@@ -20,10 +20,10 @@ Rebuilt 2026-12-22 from raw sources. Old page: docs/status_history.md.
 Who set each rule, Claude's own ones included: paper_trading/real_rules.md.
 
 ## 2. Open real trades (account ending 8530)
-Last checked live 2026-12-23 12:00am ET. Open risk $114.06 of $200, at cost with real fees.
+Last checked live 2026-12-23 1:32am ET. Open risk $114.06 of $200, at cost with real fees.
 
 **A. IWM 253/251 put spread, exp Fri 1/15/2027, x1. Needs IWM to fall.**
-- Paid 0.55 on 12/15, most it can lose $55.04. Makes money at expiry only with IWM under 252.45. Sell order working at 1.10 GTC (6b217f14), approved 12/15, about +$55 if it fills.
+- Paid 0.55 on 12/15, most it can lose $55.04. Makes money at expiry only with IWM under 252.45. Sell order working at 1.10 GTC (6b217f14), about +$55 if it fills.
 - ACTION: ask about closing it on Thu 1/14 and again on Fri 1/15 at the 10:07am run. Deadline Fri 1pm ET. If IWM ends between 251 and 253, the 253 put can turn into 100 IWM shares sold short, about $25,300, over a holiday weekend.
 - No answer means Claude does not act. Robinhood says it may sell the option in the last 30 minutes or block the exercise, best effort only. The user can send Robinhood a do-not-exercise request until 5pm ET that day. [Likely, Robinhood support pages]
 - The user said no to closing it on 12/17.
@@ -39,19 +39,20 @@ Last checked live 2026-12-23 12:00am ET. Open risk $114.06 of $200, at cost with
 - Odds from 12/22 1:26pm prices: call sells at 0.89 about 62% (51 to 69), spread sells at 1.10 about 17% (14 to 21), neither about 26%. The pair ends ahead of the $114 paid about 10% of the time if both are kept, about 17% if the call is sold. [Likely, modeled]
 - DECISION, 12/22: "Keep both trades". Claude had suggested selling the call, about 60% sure, and the user said no. Do not raise it again before 1/12 unless a fact changes.
 - If the call closes under 0.60 before the spread wins, that is a third loss in a row and pauses new trades for that week.
-- ADVICE, 12/22, VRT calls (the user asked): pass. What fits $60 needs VRT up 24% to 32% within weeks, averages about -$20 to +$4, and the slot is taken. [Likely] desk/notes/2026-12-22_vrt_calls.md
+- ADVICE, 12/22, VRT calls (the user asked): pass, bad odds and the slot is taken. [Likely] desk/notes/2026-12-22_vrt_calls.md
+- ADVICE, 12/23 1:45am: nothing new Wednesday, let both sell orders work. The call needs IWM near 267.80, the spread near 247.
 - To close either one: playbook section 4.
 
 ## 3. The record
 From Robinhood executions, checked trade by trade on 2026-12-22. [Certain]
 - Six closed trades, three wins and three losses: KKR +65, RGTI +35, NU -14, SPY put spread +44, SPY call -28, NVDA -76. Total +$26 before fees.
-- With the two open trades at 2:32pm ET prices, about $0 to -$3 all time.
+- With both open trades at Tuesday's close, about -$4 to -$8 all time.
 - The last two closes were losses (12/3 and 12/8). Nothing has closed in the week of 12/21.
 - Every fill: paper_trading/real_trades.csv, readable in paper_trading/scorecard.md. Deposits: not found.
 
 ## 4. What the testing says
 - Nothing has passed every gate in desk/PREREG.md. The registries (desk/registry.csv and desk/results) hold 393 rows, 369 variants, 251 of them priced as option trades. [Certain]
-- gamma_late (12/22), buying SPY's late-day move when dealers are short gamma: passed through 2022, failed on 2023 to 2026 (+$0.08 a trade, -$1.18 at higher costs). Retired.
+- gamma_late (12/22), buying SPY's late-day move when dealers are short gamma: failed on 2023 to 2026 (+$0.08 a trade). Retired.
 - So every real trade is a bet with no proven edge. Say so in every pitch.
 - Costs are the main drag. $1-wide SPY spreads lose $7 to $11 a trade after the bid/ask (modeled).
 - Sell rule (12/23, 196 IWM and SPY calls at real prices, 2018 to 2026): keep +50% and the 0.89 order. +50% averaged -$2 (61% won), double -$1 (46%), triple +$1 (32%). desk/results/exit_rule.md
@@ -66,7 +67,7 @@ Ask again only on a date set above, when a fact changes, or when the user brings
 - Private items: the user's desk artifact (find it with list_artifacts), collection "notes", document "private-open-items".
 
 ## 6. Dates
-- Wed 12/23, 8:30am ET: PCE inflation and Q3 GDP (web calendars).
+- Wed 12/23, 8:30am ET: PCE, Q3 GDP, durable goods and jobless claims. New home sales 10am (official calendars).
 - Thu 12/24: closes 1pm ET. Closed Fri 12/25, Fri 1/1 and Mon 1/18.
 - Fri 1/8: jobs report. Wed 1/13: CPI. Both 8:30am ET.
 - Tue 1/12: the call question. Thu 1/14 and Fri 1/15: the spread question. Both trades expire Friday.
