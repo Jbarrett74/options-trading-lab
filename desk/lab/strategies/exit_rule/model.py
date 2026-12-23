@@ -69,3 +69,18 @@ def run(t, cp, start, end, gap=True):
                 o = np.isnan(res[k]); res[k][o] = np.maximum(np.minimum(pc[o] * (1 - COST), pc[o] - MINHALF * paid[o]), 0) / paid[o] - 1
     out = pd.DataFrame({"date": ix[a], "ticker": t, "cp": cp, "K": K, "S": C[a], "vix": V[a], "paid": paid, **{k: 100 * (v - 2 * FEE) for k, v in res.items()}, "hit50": hitday["T50"]})
     return out
+
+
+def report(start="2005-01-03", end="2017-12-31"):
+    """Direction check for the spec's rule 4: every session is an entry, averaged by month. $ on a $55 option."""
+    X = pd.concat([run(t, c, start, end) for t in ("SPY", "QQQ", "IWM") for c in "CP"]); X["ym"] = [d.year * 100 + d.month for d in X.date]
+    def line(nm, g):
+        o = []
+        for a in ("T100", "T200", "NONE"):
+            m = (g[a] - g.T50).groupby(g.ym).mean(); o.append(f"{a}-T50 {.55*(g[a]-g.T50).mean():+6.2f} (t {m.mean()/(m.std()/len(m)**.5):+.1f})")
+        print(f"{nm:10s} n={len(g):6d} T50 {.55*g.T50.mean():+6.2f} ({100*(g.T50>0).mean():.0f}% win)  " + "  ".join(o))
+    for c, nm in (("C", "calls"), ("P", "puts")):
+        line("all " + nm, X[X.cp == c]); [line(f"  {t} {nm}", X[(X.cp == c) & (X.ticker == t)]) for t in ("SPY", "QQQ", "IWM")]
+
+
+if __name__ == "__main__": report()
