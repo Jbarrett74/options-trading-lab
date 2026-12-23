@@ -26,6 +26,9 @@ RULES_PATH = os.path.join(ROOT, "paper_trading", "real_rules.json")
 REGISTRY_GLOBS = ["desk/registry.csv", "desk/results/*_registry.csv"]
 ET = ZoneInfo("America/New_York")
 STAGES = ("draft", "propose", "place")
+SKEW = 60     # seconds a time may run ahead of our clock before it counts as bad data
+NO_WORDS = re.compile(r"\b(no|not|nope|nah|never|don['\u2019]?t|stop|wait|cancel|skip|hold (off|on))\b", re.I)
+OUTSIDE = re.compile(r"(\w+) (\d{4}-\d{2}-\d{2}) ([\d./]+) (put|call)")
 OVERRIDABLE = {"sleeves.small.max_loss", "sleeves.small.max_open", "sleeves.small.take_profit_pct",
                "sleeves.small.requires_time_stop"}
 
@@ -51,6 +54,35 @@ def parse_day(s):
         return date.fromisoformat(str(s)[:10])
     except ValueError:
         return None
+
+
+def as_num(v):
+    """A finite number, also from text such as "0.35". None for anything else."""
+    if isinstance(v, bool):
+        return None
+    try:
+        v = float(v)
+    except (TypeError, ValueError):
+        return None
+    return v if math.isfinite(v) else None
+
+
+def too_old(t, now, limit):
+    """True when a time is more than limit seconds ago, or in the future (bad data)."""
+    return not -SKEW <= (now - t).total_seconds() <= float(limit)
+
+
+def on_outside_list(item, outside):
+    """True when an open trade is one that outside_count names: same ticker, expiry, strikes and type, one contract, bought once."""
+    legs = item.get("legs") or []
+    if item.get("qty") != 1 or item.get("trades", 1) != 1:
+        return False
+    for o in outside:
+        m = OUTSIDE.match(o)
+        if m and (item.get("ticker"), item.get("expiry")) == m.group(1, 2) and {l["right"] for l in legs} == {m.group(4)[0].upper()} \
+                and sorted(float(l["strike"]) for l in legs) == sorted(float(x) for x in m.group(3).split("/")):
+            return True
+    return False
 
 
 def load_rules(path=RULES_PATH):
@@ -155,27 +187,31 @@ def market_status(now_utc):
 
 
 def registry_pass(strategy_id, root=ROOT):
+    """Only a verdict of exactly PASS counts. "pass step 1", "pass gate 8" and the like are parts of the bar, not the bar."""
     for g in REGISTRY_GLOBS:
         for path in glob.glob(os.path.join(root, g)):
             with open(path, newline="") as f:
                 for r in csv.DictReader(f):
                     v = (r.get("verdict") or "").strip().lower()
-                    if r.get("variant") == strategy_id and v.startswith("pass") and "fail" not in v:
+                    if r.get("variant") == strategy_id and v == "pass":
                         return True
     return False
 
 
 def position_risk(pos, fee_per_leg):
-    """Max loss of an open position or working opening order. None when it cannot be computed."""
+    """Max loss of an open position or working opening order. None when it cannot be computed, or when it comes out
+    at no more than the fees, which means a price is missing or wrong: every trade here can lose something."""
     try:
         legs, qty = pos["legs"], int(pos["qty"])
-        debit = float(pos["net_debit"]) if "net_debit" in pos else (
-            float(pos["limit"]) * (1 if pos.get("direction") == "debit" else -1))
-        ml, bounded, _ = structure_risk(legs, debit, qty, fee_per_leg)
-        return ml if bounded else math.inf
+        debit = as_num(pos["net_debit"]) if "net_debit" in pos else (
+            as_num(pos["limit"]) * {"debit": 1, "credit": -1}[pos.get("direction")])
+        ml, bounded, fees = structure_risk(legs, debit, qty, fee_per_leg)
+        if not bounded:
+            return math.inf
+        return ml if qty >= 1 and math.isfinite(ml) and ml > fees + 1e-9 else None
     except (KeyError, TypeError, ValueError):
-        v = pos.get("max_loss") if isinstance(pos, dict) else None
-        return float(v) if isinstance(v, (int, float)) else None
+        v = as_num(pos.get("max_loss")) if isinstance(pos, dict) else None
+        return v if v and v > 0 else None
 
 
 def other_ticker_problems(tk, expiry, legs, snapshot, rule, now):
@@ -185,38 +221,52 @@ def other_ticker_problems(tk, expiry, legs, snapshot, rule, now):
 
     def old(t):
         t = parse_time(t)
-        return t is None or not -300 <= (now - t).total_seconds() <= days * 86400   # a time in the future is bad data
-
-    def isnum(v):
-        return isinstance(v, (int, float)) and not isinstance(v, bool) and math.isfinite(v)
+        return t is None or too_old(t, now, days * 86400)
 
     if len(legs) != 1 or legs[0].get("side") != "long":
         out.append(f"{tk}: only one bought call or put is allowed on a ticker off the standing list")
     f = (snapshot.get("fundamentals") or {}).get(tk) or {}
-    if old(f.get("as_of")):
+    day = parse_day(f.get("market_date"))                     # the day the figures are for, not the day they were pulled
+    if old(f.get("as_of")) or day is None or not 0 <= (now.astimezone(ET).date() - day).days <= days:
         out.append(f"size and volume of {tk} missing or not from the last {days:g} days: pull get_equity_fundamentals")
     else:
         for key, floor, what in (("market_cap", "min_size", "size in dollars"),
                                  ("average_volume", "min_avg_daily_shares", "average daily shares")):
-            v = f.get(key)
-            if not isnum(v):
+            v = as_num(f.get(key))
+            if v is None:
                 out.append(f"{tk} {what} not found")
             elif v < float(rule[floor]):
                 out.append(f"{tk} {what} {v:,.0f} is under {float(rule[floor]):,.0f}")
     for l in legs:
-        i, name = l.get("instrument_id", ""), f"{l['right']}{float(l['strike']):g}"
-        if i not in (snapshot.get("contracts") or {}):
-            out.append(f"contract facts missing for {name}: pull get_option_instruments")
-        q = (snapshot.get("quotes") or {}).get(i) or {}
-        if isnum(q.get("bid")) and isnum(q.get("ask")) and q["bid"] + q["ask"] > 0:
-            gap = (q["ask"] - q["bid"]) / ((q["ask"] + q["bid"]) / 2) * 100
+        name = f"{l['right']}{float(l['strike']):g}"
+        q = (snapshot.get("quotes") or {}).get(l.get("instrument_id", "")) or {}
+        bid, ask, oi = (as_num(q.get(k)) for k in ("bid", "ask", "open_interest"))
+        if bid is None or ask is None or bid + ask <= 0:
+            out.append(f"no usable bid/ask on {name}")
+        else:
+            gap = (ask - bid) / ((ask + bid) / 2) * 100
             if gap > float(rule["max_option_gap_pct"]) + 1e-9:
                 out.append(f"bid/ask gap on {name} is {gap:.1f}%, limit {float(rule['max_option_gap_pct']):g}%")
-        if not isnum(q.get("open_interest")) or old(q.get("open_interest_at")):
+        if oi is None or old(q.get("open_interest_at")):
             out.append(f"open interest missing or old for {name}: pull get_option_quotes")
-        elif q["open_interest"] < float(rule["min_open_interest"]):
-            out.append(f"open interest on {name} is {q['open_interest']:.0f}, under {float(rule['min_open_interest']):.0f}")
+        elif oi < float(rule["min_open_interest"]):
+            out.append(f"open interest on {name} is {oi:.0f}, under {float(rule['min_open_interest']):.0f}")
     return out
+
+
+def earnings_problem(proposal, now):
+    """Why the next earnings day blocks this trade, or None. Off the standing list the proposal must name the day, or "none" for a fund."""
+    e = proposal.get("earnings")
+    if e == "none":
+        return None
+    day, stop = parse_day(e), parse_time(proposal.get("time_stop"))
+    if day is None:
+        return 'next earnings day not given: put a date in "earnings", or "none" for a fund'
+    if day < now.astimezone(ET).date():
+        return f"earnings day {day} is in the past: look up the next one"
+    if stop is None or day <= stop.astimezone(ET).date():
+        return f"earnings on {day}, on or before the last sale day"
+    return None
 
 
 def contract_mismatches(tk, expiry, legs, snapshot):
@@ -224,7 +274,7 @@ def contract_mismatches(tk, expiry, legs, snapshot):
     out = []
     for l in legs:
         c = (snapshot.get("contracts") or {}).get(l.get("instrument_id", ""))
-        if c is None:
+        if not c:
             continue
         got = (c.get("symbol"), str(c.get("expiry")), c.get("right"), c.get("strike"))
         want = (tk, str(expiry), l["right"], float(l["strike"]))
@@ -274,10 +324,12 @@ def check_proposal(proposal, snapshot, rules, now=None, root=ROOT):
     except (TypeError, ValueError):
         fail("qty or limit is not a number")
         return dict(result="FAIL", reasons=reasons, warnings=warnings, numbers=numbers, overrides=applied)
-    if qty < 1 or qty != proposal["qty"]:
+    if qty < 1 or qty != proposal["qty"] or isinstance(proposal["qty"], bool):
         fail("qty must be a positive whole number")
-    if not limit > 0:
-        fail("limit must be above 0")
+    if not limit > 0 or not math.isfinite(limit):
+        fail("limit must be a number above 0")
+    elif abs(limit * 100 - round(limit * 100)) > 1e-6:
+        fail(f"limit {limit} is not in whole cents")
     if proposal["direction"] not in ("debit", "credit"):
         fail("direction must be debit or credit")
     exp = parse_day(proposal["expiry"])
@@ -285,10 +337,17 @@ def check_proposal(proposal, snapshot, rules, now=None, root=ROOT):
     if not legs:
         fail("no legs")
     for l in legs:
-        if l.get("right") not in ("C", "P") or l.get("side") not in ("long", "short") or not float(l.get("strike", 0)) > 0:
+        if l.get("right") not in ("C", "P") or l.get("side") not in ("long", "short") or not (as_num(l.get("strike")) or 0) > 0:
             fail(f"malformed leg {l}")
+        n = l.get("ratio", 1)
+        if type(n) is not int or n < 1 or (len(legs) == 1 and n != 1):
+            fail(f"leg ratio {n!r}: whole numbers only, and for a single option the count goes in qty")
         if l.get("expiry", proposal["expiry"]) != proposal["expiry"]:
             fail("legs with different expiries (calendars, diagonals) are not supported: fail closed")
+    if legs and all(l.get("side") == "long" for l in legs) and proposal["direction"] != "debit":
+        fail("a bought option costs money: direction must be debit")
+    if eff.get("single_legs_only") and (len(legs) != 1 or legs[0].get("side") != "long"):
+        fail("only one bought call or put, no spreads (user, 2026-12-22, paper_trading/real_rules.md)")
     if exp is None:
         fail("expiry is not a date")
     elif exp < now.astimezone(ET).date():
@@ -299,6 +358,8 @@ def check_proposal(proposal, snapshot, rules, now=None, root=ROOT):
     debit = limit if proposal["direction"] == "debit" else -limit
     max_loss, bounded, fees = structure_risk(legs, debit, qty, fee)
     numbers.update(max_loss=round(max_loss, 2), entry_fees=round(fees, 2))
+    if not max_loss > fees + 1e-9:
+        fail("max loss works out to nothing: check the direction and the limit")
     if eff.get("defined_risk_only", True):
         if not bounded:
             fail("loss is not bounded (uncovered short call): defined-risk structures only")
@@ -318,7 +379,7 @@ def check_proposal(proposal, snapshot, rules, now=None, root=ROOT):
     if not isinstance(positions, list) or not isinstance(orders, list):
         fail("snapshot needs positions and working_orders lists (empty lists are fine)")
         positions, orders = positions if isinstance(positions, list) else [], orders if isinstance(orders, list) else []
-    opening = [o for o in orders if o.get("effect") == "open"]
+    opening = [o for o in orders if o.get("effect") != "close"]          # an unknown effect counts as opening
     if sleeve == "small":
         sc = eff["sleeves"]["small"]
         if max_loss > float(sc["max_loss"]) + 1e-9:
@@ -327,14 +388,16 @@ def check_proposal(proposal, snapshot, rules, now=None, root=ROOT):
         untagged = [p.get("id", "?") for p in positions + opening if "sleeve" not in p]
         if untagged:
             fail(f"cannot count open small trades: no sleeve tag on {', '.join(map(str, untagged))}")
-        n_small = sum(1 for p in positions + opening if p.get("sleeve") == "small")
+        listed = sc.get("outside_count", [])
+        n_small = sum(max(1, int(as_num(p.get("trades", 1)) or 1)) for p in positions + opening
+                      if not (p.get("sleeve") == "legacy" and on_outside_list(p, listed)))
         numbers["open_small_trades"] = n_small
         if n_small >= int(sc["max_open"]):
             fail(f"{n_small} small trade(s) already open or working; the limit is {sc['max_open']}")
         tp = proposal.get("take_profit")
         if proposal["direction"] == "debit":
             want = round(limit * (1 + float(sc["take_profit_pct"]) / 100), 2)
-            if not isinstance(tp, (int, float)):
+            if as_num(tp) is None:
                 fail(f"small trades need a take-profit price fixed before entry (+{sc['take_profit_pct']}% = {want:.2f})")
             elif abs(float(tp) - want) > 0.011:
                 fail(f"take-profit {float(tp):.2f} is not +{sc['take_profit_pct']}% of the {limit:.2f} debit ({want:.2f})")
@@ -342,6 +405,8 @@ def check_proposal(proposal, snapshot, rules, now=None, root=ROOT):
             ts = parse_time(proposal.get("time_stop"))
             if ts is None:
                 fail("small trades need a time-stop date and time (ISO with offset)")
+            elif ts <= now:
+                fail("time stop is already past")
             elif exp is not None and ts.astimezone(ET).date() > exp:
                 fail("time stop is after expiry")
     elif sleeve == "prereg":
@@ -396,7 +461,7 @@ def check_proposal(proposal, snapshot, rules, now=None, root=ROOT):
             t = parse_time(c.get("closed_at")) or (
                 datetime.combine(parse_day(c.get("closed_at")), datetime.min.time(), ET).astimezone(timezone.utc)
                 if parse_day(c.get("closed_at")) else None)
-            if t is None or not isinstance(c.get("pnl"), (int, float)):
+            if t is None or as_num(c.get("pnl")) is None:
                 fail(f"closed trade without a usable time or pnl: {c}")
                 continue
             rows.append((t, float(c["pnl"])))
@@ -426,12 +491,12 @@ def check_proposal(proposal, snapshot, rules, now=None, root=ROOT):
     rt = parse_time(rec.get("as_of"))
     if rec.get("status") != "clean":
         fail(f"broker and ledger are not reconciled (status {rec.get('status')!r}): run tools/reconcile.py")
-    elif rt is None or (now - rt).total_seconds() > float(fresh.get("reconciliation", 3600)):
-        fail("reconciliation is missing a time or is too old")
+    elif rt is None or too_old(rt, now, fresh.get("reconciliation", 3600)):
+        fail("reconciliation is missing a time, too old, or dated in the future")
     st = parse_time(snapshot.get("as_of"))
     if st is None:
         fail("snapshot has no as_of time")
-    elif stage != "draft" and (now - st).total_seconds() > float(fresh["snapshot"][stage]):
+    elif stage != "draft" and too_old(st, now, fresh["snapshot"][stage]):
         fail(f"snapshot is {int((now - st).total_seconds())}s old, limit {fresh['snapshot'][stage]}s for {stage}")
     elif stage == "draft":
         warnings.append(f"snapshot age {int((now - st).total_seconds())}s (draft: not checked)")
@@ -439,11 +504,13 @@ def check_proposal(proposal, snapshot, rules, now=None, root=ROOT):
     # 5b. the ids point at the contracts named, and a ticker off the standing list is big and liquid
     for msg in contract_mismatches(tk, proposal["expiry"], legs, snapshot):
         fail(msg)
-    if any(l.get("instrument_id", "") not in (snapshot.get("contracts") or {}) for l in legs):
-        warnings.append("contract ids not checked against get_option_instruments")
+    unknown = [f"{l['right']}{l['strike']}" for l in legs if not (snapshot.get("contracts") or {}).get(l.get("instrument_id", ""))]
+    if unknown:
+        (warnings.append if stage == "draft" else fail)(f"contract facts missing for {', '.join(unknown)}: pull get_option_instruments")
     if other:
-        for msg in other_ticker_problems(tk, proposal["expiry"], legs, snapshot, other, now):
-            fail(msg)
+        for msg in other_ticker_problems(tk, proposal["expiry"], legs, snapshot, other, now) + [earnings_problem(proposal, now)]:
+            if msg:
+                fail(msg)
 
     # 6. quotes for every leg, priced conservatively
     quotes = snapshot.get("quotes") or {}
@@ -469,7 +536,7 @@ def check_proposal(proposal, snapshot, rules, now=None, root=ROOT):
         newest = qt if newest is None else max(newest, qt)
         if stage == "draft":
             pass
-        elif age > float(fresh["quote"][stage]):
+        elif too_old(qt, now, fresh["quote"][stage]):
             fail(f"quote for {l['right']}{l['strike']} is {int(age)}s old, limit {fresh['quote'][stage]}s for {stage}")
         m = (bid + ask) / 2
         if m > 0 and (ask - bid) / m * 100 > float(eff.get("wide_quote_warning_pct", 10)):
@@ -502,8 +569,11 @@ def check_proposal(proposal, snapshot, rules, now=None, root=ROOT):
     if stage == "place":
         a = proposal.get("approval") or {}
         at = parse_time(a.get("at"))
-        if not a.get("approved_text"):
+        words = a.get("approved_text")
+        if not isinstance(words, str) or not re.search(r"\w", words):
             fail("place stage needs the user's own words of approval (approval.approved_text)")
+        elif NO_WORDS.search(words):
+            fail(f"the approval words read like a no: {words!r}")
         if at is None or (now - at).total_seconds() > float(fresh.get("approval", 1800)) or at > now + timedelta(seconds=5):
             fail("approval time missing, in the future, or older than the approval window")
         if a.get("order_text") != describe_order(proposal):

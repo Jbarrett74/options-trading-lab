@@ -25,6 +25,9 @@ class Drift(unittest.TestCase):
         self.assertIn(f"{many} open at a time, max loss ${sm['max_loss']:.0f} each including fees", md)
         self.assertIn(f"+{sm['take_profit_pct']}% of the debit", md)
         self.assertIn("not only " + ", ".join(R["allowed_tickers"]), md)
+        self.assertEqual(R["single_legs_only"], "- Single calls and puts only for now" in md)
+        for o in sm["outside_count"]:
+            self.assertIn("The IWM put spread opened 2026-12-15 does not count", md, o)
         o = R["other_tickers"]
         self.assertIn(f"at least ${o['min_size'] / 1e9:.0f} billion in size and {o['min_avg_daily_shares'] / 1e6:.0f} million shares traded a day", md)
         self.assertIn(f"bid/ask gap of {o['max_option_gap_pct']}% or less and open interest of {o['min_open_interest']} or more", md)

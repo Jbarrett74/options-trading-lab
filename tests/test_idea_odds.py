@@ -1,5 +1,5 @@
 """Tests for tools/idea_odds.py on made-up prices. No broker calls."""
-import json, math, os, sys, tempfile, unittest
+import gzip, json, math, os, sys, tempfile, unittest
 from datetime import datetime, timezone
 
 import numpy as np
@@ -11,6 +11,7 @@ import idea_odds as I  # noqa: E402
 
 NOW = datetime(2026, 12, 23, 16, 44, tzinfo=timezone.utc)
 CALL = dict(symbol="X", kind="call", strike=13.5, expiry="2027-01-15", sell_by="2027-01-12", spot=13.255, bid=0.35, ask=0.38, earnings="none")
+REPORTS = ["2025-05-13", "2025-08-14", "2025-11-13", "2026-02-25", "2026-05-14", "2026-08-13", "2026-11-12", "2027-02-24"]
 
 
 def bars(close, wick=0.0):
@@ -26,11 +27,46 @@ class Odds(unittest.TestCase):
         self.assertAlmostEqual(c["iv"], 0.346, delta=0.004)
 
     def test_earnings_before_the_sale_day_are_refused(self):
-        b = bars(np.linspace(10, 13, 1300))
-        for bad in (None, "", "2027-01-12", "2027-01-05", "soon"):
+        b, c = bars(np.linspace(10, 13, 1300)), dict(CALL, reports=REPORTS)
+        for bad in (None, "", "2027-01-12", "2027-01-05", "2026-11-12", "soon"):
             with self.assertRaises(ValueError):
-                I.judge(dict(CALL, earnings=bad), b, NOW)
-        self.assertEqual(I.judge(dict(CALL, earnings="2027-01-13"), b, NOW)["sessions"], 12)
+                I.judge(dict(c, earnings=bad), b, NOW)
+        self.assertEqual(I.judge(dict(c, earnings="2027-01-13"), b, NOW)["sessions"], 12)
+        for few in (None, [], ["2026-11-12"], ["2025-05-13", "2025-08-14"], REPORTS + ["2027-01-08"]):       # none, one, old ones only, one before the sale
+            with self.assertRaises(ValueError):
+                I.judge(dict(CALL, earnings="2027-02-24", reports=few), b, NOW)
+
+    def test_past_reports_are_left_out(self):
+        """A stock that only moves on reports: as a fund it looks tradable, as a stock with report dates it does not."""
+        r = np.zeros(1300)
+        days = pd.bdate_range(end="2026-12-22", periods=1300)
+        for n, d in enumerate(REPORTS[:-1]):
+            for back in range(6 if n < 4 else 1):                                    # one report a quarter
+                k = days.searchsorted(pd.Timestamp(d) - pd.Timedelta(days=364 * back)) + 1
+                if 1 < k < 1300:
+                    r[k] = 0.25
+        b = bars(10 * np.exp(np.cumsum(r)))
+        fund = I.judge(CALL, b, NOW)["odds"]["all"][0]
+        stock = I.judge(dict(CALL, earnings="2027-02-24", reports=REPORTS), b, NOW)["odds"]["all"][0]
+        self.assertGreater(fund[0], 0.15)
+        self.assertEqual(stock[0], 0)
+        self.assertLess(stock[3], fund[3])
+
+    def test_one_big_day_does_not_make_a_stock_wild(self):
+        z = np.random.default_rng(1).standard_normal(1300) * 0.01
+        z[-8] = 0.30
+        c = I.judge(CALL, bars(np.exp(np.cumsum(z))), NOW)
+        self.assertLess(max(c["rv20"], c["rv60"]), 0.20)
+        self.assertEqual(c["verdict"], "SKIP")
+
+    def test_report_dates_come_from_the_newest_saved_pull(self):
+        row = lambda days: json.dumps(dict(id="x", ts_utc="t", tool="get_earnings_results", input={"symbol": "NU"}, output=json.dumps(
+            {"data": {"results": [{"symbol": "NU", "report": {"date": d}} for d in days] + [{"symbol": "NU", "report": None}]}}))) + "\n"
+        with tempfile.TemporaryDirectory() as d:
+            for name, days in (("2026-12-22", ["2026-08-13"]), ("2026-12-23", REPORTS)):
+                with gzip.open(os.path.join(d, name + ".jsonl.gz"), "wt") as f:
+                    f.write('{"id": "y", "ts_utc": "t", "tool": "get_equity_quotes", "input": {}, "output": "{}"}\n' + row(days))
+            self.assertEqual(I.load_reports(d), {"NU": REPORTS})
 
     def test_flat_stock_loses_and_wild_stock_hits(self):
         flat = I.judge(CALL, bars(np.full(1300, 13.0)), NOW)
@@ -53,17 +89,39 @@ class Odds(unittest.TestCase):
         wild_then_calm = np.concatenate([np.exp(np.cumsum(rng.standard_normal(1220) * 0.05)), np.full(80, 1.0)])
         self.assertEqual(I.judge(CALL, bars(wild_then_calm, 0.05), NOW)["verdict"], "SKIP")
 
+    def test_a_stock_that_calmed_down_is_not_a_take(self):
+        """2026-12-23 review: years at 55% volatility and 60 calm sessions made fairly priced options look good in 18% of tries."""
+        def stock(vols, seed):
+            z = np.random.default_rng(seed).standard_normal((1300, 13)) * (np.asarray(vols) / math.sqrt(252 * 13))[:, None]
+            x = np.cumsum(z.ravel()).reshape(1300, 13)
+            full = np.column_stack([np.concatenate([[0], x[:-1, -1]]), x])
+            return pd.DataFrame(dict(high=np.exp(full.max(1)), low=np.exp(full.min(1)), close=np.exp(x[:, -1])), index=pd.bdate_range(end="2026-12-22", periods=1300))
+        calmed = [I.judge(CALL, stock([.55] * 1240 + [.35] * 60, s), NOW) for s in range(12)]
+        self.assertTrue(any(min(v[0][1] for v in c["odds"].values()) > 0 for c in calmed))     # the old rule would have liked some of these
+        self.assertEqual({c["verdict"] for c in calmed}, {"SKIP"})
+        wild = [I.judge(CALL, stock([.70] * 1300, s), NOW)["verdict"] for s in range(6)]
+        self.assertGreaterEqual(wild.count("TAKE"), 4)                                         # an option priced at half the real moves is a TAKE
+
+    def test_old_prices_are_refused_and_today_is_left_out(self):
+        b = bars(np.linspace(10, 13, 1300))
+        with self.assertRaises(ValueError):
+            I.judge(CALL, b[:-1], NOW)
+        today = pd.concat([b, pd.DataFrame(dict(high=[99.0], low=[1.0], close=[50.0]), index=[pd.Timestamp("2026-12-23")])])
+        self.assertEqual(I.judge(CALL, today, NOW)["last_bar"], "2026-12-22")
+
     def test_log(self):
         with tempfile.TemporaryDirectory() as d:
             f, b = bars(np.linspace(10, 13, 1300)), os.path.join(d, "b.json")
             json.dump({"data": {"results": [{"symbol": "X", "bars": [dict(begins_at=str(t.date()) + "T00:00:00Z", high_price=r.high, low_price=r.low,
                                                                           close_price=r.close) for t, r in f.iterrows()]}]}}, open(b, "w"))
-            json.dump([CALL], open(os.path.join(d, "c.json"), "w"))
-            for _ in range(2):
-                I.main(["--cands", os.path.join(d, "c.json"), "--bars", b, "--now", "2026-12-23T16:44:00Z", "--log", os.path.join(d, "log.csv")])
+            args = ["--cands", os.path.join(d, "c.json"), "--bars", b, "--now", "2026-12-23T16:44:00Z", "--log", os.path.join(d, "log.csv")]
+            for strike, more in ((13.5, []), (13.5, []), (14.0, ["--said", "SKIP"])):       # the same idea twice a day is one row
+                json.dump([dict(CALL, strike=strike)], open(os.path.join(d, "c.json"), "w"))
+                I.main(args + more)
             rows = open(os.path.join(d, "log.csv")).read().splitlines()
             self.assertEqual(len(rows), 3)
-            self.assertEqual(len(rows[1].split(",")), len(I.LOG))
+            self.assertEqual([len(r.split(",")) for r in rows], [len(I.LOG)] * 3)
+            self.assertEqual(rows[2].split(",")[I.LOG.index("told_user")], "SKIP")
 
 
 if __name__ == "__main__":

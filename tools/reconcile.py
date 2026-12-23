@@ -26,12 +26,15 @@ from collections import defaultdict, deque
 from datetime import date, datetime, timezone
 from zoneinfo import ZoneInfo
 
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+from risk_gate import on_outside_list  # noqa: E402
+
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 ARCH = os.path.join(ROOT, "data", "archive", "robinhood")
 LEDGER = os.path.join(ROOT, "paper_trading", "real_trades.csv")
 RULES = os.path.join(ROOT, "paper_trading", "real_rules.json")
 ET = ZoneInfo("America/New_York")
-WORKING = {"queued", "unconfirmed", "confirmed", "partially_filled", "pending"}
+DONE = {"filled", "cancelled", "canceled", "rejected", "failed", "voided", "expired"}   # any other state can still fill
 PRICE_TOL = 0.005
 FEE_TOL = 0.50
 PREREG_FEE = 0.04
@@ -67,24 +70,25 @@ def unwrap(obj, key):
         return obj
     if isinstance(obj, dict):
         d = obj.get("data", obj)
+        if isinstance(d, dict) and d.get("next") and key != "trades":
+            raise ValueError(f"the '{key}' list has more pages: pull all of it")
         if isinstance(d, dict) and isinstance(d.get(key), list):
             return d[key]
     raise ValueError(f"no '{key}' list in input")
 
 
-# get_option_orders inputs that return only part of the list. Such a pull cannot be reconciled.
-PARTIAL = ("state_group", "states", "order_id", "chain_ids", "created_at_gte", "updated_at_gte", "placed_agent",
-           "agent_initiated", "underlying_type", "cursor", "limit")
+# Inputs that still return the whole list. Any other input filters it, and part of a list cannot be reconciled.
+WHOLE = {"get_option_orders": {"account_number"}, "get_option_positions": {"account_number", "nonzero"}}
 
 
 def latest_archived(tool, arch=ARCH):
-    """(output_json, ts_utc) of the newest archived call of a tool, or (None, None). Filtered order lists are skipped."""
+    """(output_json, ts_utc) of the newest archived call of a tool, or (None, None). Filtered order and position lists are skipped."""
     for path in sorted(glob.glob(os.path.join(arch, "*.jsonl.gz")), reverse=True):
         best = None
         with gzip.open(path, "rt") as f:
             for line in f:
                 r = json.loads(line)
-                if tool == "get_option_orders" and any((r.get("input") or {}).get(k) not in (None, "", []) for k in PARTIAL):
+                if tool in WHOLE and any(v not in (None, "", []) for k, v in (r.get("input") or {}).items() if k not in WHOLE[tool]):
                     continue
                 if r.get("tool") == tool and (best is None or r["ts_utc"] > best["ts_utc"]):
                     best = r
@@ -163,7 +167,7 @@ def realized_by_order(fills):
                 continue
             n_legs += l["ratio"]
             if f["effect"] == "open":
-                lots[l["option_id"]].append([l["qty"], l["price"], "long" if l["side"] == "buy" else "short"])
+                lots[l["option_id"]].append([l["qty"], l["price"], "long" if l["side"] == "buy" else "short", f["id"]])
                 continue
             q = l["qty"]
             while q > 1e-9 and lots[l["option_id"]]:
@@ -214,7 +218,7 @@ def reconcile(orders, positions, ledger_rows, equity=None, history=None, today=N
 
     fills_all = [order_fill(o) for o in orders]
     fills = [f for f in fills_all if f["filled"] > 0]
-    working = [f for f in fills_all if f["state"] in WORKING]
+    working = [f for f in fills_all if f["state"] not in DONE]
 
     # 1. fills: uneven legs, partial fills, premium cross-check
     for f in fills:
@@ -264,7 +268,7 @@ def reconcile(orders, positions, ledger_rows, equity=None, history=None, today=N
         o = [f for f in fills_all if f["id"].startswith(oid)]
         if not o:
             add("block", "ledger_working_order_missing", f"ledger line {r['line']} lists order {oid}, not found at the broker")
-        elif o[0]["state"] not in WORKING:
+        elif o[0]["state"] in DONE:
             add("warn", "ledger_working_order_done", f"ledger line {r['line']} lists order {oid} as working; "
                 f"broker state is {o[0]['state']} (filled {o[0]['filled']:g}): update the ledger")
     pos_ids = {p.get("option_id") for p in positions if num(p.get("quantity")) > 0}
@@ -330,7 +334,7 @@ def reconcile(orders, positions, ledger_rows, equity=None, history=None, today=N
             add("block", "ledger_open_not_at_broker", f"ledger shows {key[0]} exp {key[1]} open, broker has no position")
 
     # 6. realized P&L
-    closed, unmatched, _ = realized_by_order(fills)
+    closed, unmatched, lots = realized_by_order(fills)
     for u in unmatched:
         add("warn", "close_without_open_fill", u)
     hist = list(history or [])
@@ -380,20 +384,21 @@ def reconcile(orders, positions, ledger_rows, equity=None, history=None, today=N
                 ok = False
                 continue
             legs.append(dict(right=li["right"], strike=li["strike"], side=p.get("type")))
+            ok = ok and num(p.get("average_price"), None) is not None     # no price, no risk figure: the gate then fails
             debit += num(p.get("average_price")) / 100
             qtys.add(num(p.get("quantity")))
         item = dict(id=f"{tk} {exp} " + "/".join(f"{l['strike']:g}" for l in legs), ticker=tk, expiry=exp)
+        n = len({x[3] for p in ps for x in lots.get(p.get("option_id"), [])})
+        if n > 1:
+            item["trades"] = n        # the same contract bought in n separate orders is n trades
         if ok and len(qtys) == 1:
             item.update(legs=legs, qty=int(qtys.pop()), net_debit=round(debit, 4))
-        for o in outside:
-            m = re.match(r"(\w+) (\d{4}-\d{2}-\d{2}) ([\d./]+) (put|call)", o)
-            if m and m.group(1) == tk and m.group(2) == exp and \
-                    {float(x) for x in m.group(3).split("/")} == {l["strike"] for l in legs}:
-                item["sleeve"] = "legacy"
-        if ok and outside:
-            item.setdefault("sleeve", "small")   # every open trade not on the outside list counts against the small-trade limit
+        if on_outside_list(item, outside):
+            item["sleeve"] = "legacy"
+        elif ok and outside:
+            item["sleeve"] = "small"   # every open trade not on the outside list counts against the small-trade limit
         frag_pos.append(item)
-    frag_orders = [dict(id=w["id"][:8], ticker=w["ticker"], effect=w["effect"], qty=int(w["qty"]),
+    frag_orders = [dict(id=w["id"][:8], ticker=w["ticker"], effect=w["effect"], sleeve="small", qty=int(w["qty"]),
                         direction=w["direction"], limit=w["limit"],
                         legs=[dict(right=l["right"], strike=l["strike"], side="long" if l["side"] == "buy" else "short")
                               for l in w["legs"]]) for w in working]

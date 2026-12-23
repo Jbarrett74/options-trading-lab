@@ -41,7 +41,7 @@ def contract_facts(ids, path):
         return {}
     with gzip.open(path, "rt", newline="") as f:
         return {r["id"]: dict(symbol=r["symbol"], expiry=r["expiration_date"], right=(r["type"] or "?")[0].upper(),
-                              strike=float(r["strike"])) for r in csv.DictReader(f) if r.get("id") in ids}
+                              strike=float(r["strike"])) for r in csv.DictReader(f) if r.get("id") in ids and r.get("strike")}
 
 
 def latest_fundamentals(symbol, arch, days=7):
@@ -60,7 +60,7 @@ def latest_fundamentals(symbol, arch, days=7):
                 for x in rows:
                     if x and x.get("symbol") == symbol:
                         num = lambda v: float(v) if v not in (None, "") else None  # noqa: E731
-                        best = dict(as_of=r["ts_utc"], market_cap=num(x.get("market_cap")),
+                        best = dict(as_of=r["ts_utc"], market_date=x.get("market_date"), market_cap=num(x.get("market_cap")),
                                     average_volume=num(x.get("average_volume_30_days") or x.get("average_volume")))
         if best:
             return best

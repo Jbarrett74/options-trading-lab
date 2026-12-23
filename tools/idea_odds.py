@@ -3,24 +3,30 @@
     python3 tools/idea_odds.py --cands cands.json --bars pull1.json [pull2.json ...] [--now TIME] [--log desk/ideas.csv --pick 1]
 
 cands.json: [{"symbol": "NU", "kind": "call", "strike": 13.5, "expiry": "2027-01-15", "sell_by": "2027-01-12",
-              "spot": 13.255, "bid": 0.35, "ask": 0.38, "earnings": "2027-02-24", "id": "contract id"}]
-earnings is the next report date, or "none" for a fund. A report on or before the last sale day is refused, because
-implied volatility drops after a report and this tool holds it still.
+              "spot": 13.255, "bid": 0.35, "ask": 0.38, "id": "contract id"}]
+For a fund add "earnings": "none". For a stock the past and next report dates come from the saved get_earnings_results
+pull (run tools/archive_pulls.py first), and without them it is not judged. A report on or before the last sale day is
+refused, because implied volatility drops after a report and this tool holds it still. For the same reason past windows
+with a report in them are left out: their jumps are not in the price of an option that covers no report.
 bars: saved get_equity_historicals output (daily, adjustment_type split, five years when the stock has them).
 
 Buys at the ask, sells at the bid, $0.04 fees each way, implied volatility held where it is now. For every past
 window with the same number of sessions: would the stock's best daily price have lifted the bid to +50%? If not, sell
 at the last close. The rest of today is not counted, which is on the strict side. Four versions: all years and the last three, each with and without the stock's own drift.
-"closes" repeats that on closing prices only, the harsh case.
-TAKE needs all four averages above $0, and the stock's last 20 and 60 sessions at least as wild as the option price
-implies. Anything else is SKIP. TAKE is not a proven edge. On 234 past IWM and SPY options it came up once and lost, the
-ranking showed no skill, and the forecasts ran gloomy, puts most of all (desk/results/idea_odds_check.md).
---log writes the picked idea (1 is the top one) to the log, which later shows whether these ideas make money.
+"closes" repeats that on closing prices only, the harsh case. "at today's volatility" repeats the four with every past
+window shrunk or stretched to how wild the stock is now, so old wild years cannot flatter a stock that has calmed down.
+TAKE needs all eight averages above $0, and the stock's last 20 and 60 sessions at least as wild as the option price
+implies, not counting report days and the single biggest day. Anything else is SKIP. TAKE is not a proven edge
+(desk/results/idea_odds_check.md), and it cannot see why an option is cheap: read the news first, a stock being bought
+out looks cheap too.
+"tell the user" is the worst of the eight.
+--log writes the picked idea (1 is the top one) to the log once a day, which later shows whether these ideas make money.
+--said SKIP records that the user was told SKIP although the tool said TAKE, because of an open trade or a pause.
 Not modeled: dividends, changing implied volatility, holidays inside past windows, and the luck in picking the best
 of several ideas, which flatters whatever comes out on top.
 """
-import argparse, csv, json, math, os, sys
-from datetime import datetime, timezone
+import argparse, csv, glob, gzip, json, math, os, sys
+from datetime import datetime, timedelta, timezone
 from zoneinfo import ZoneInfo
 
 import numpy as np
@@ -28,7 +34,8 @@ import pandas as pd
 import pandas_market_calendars as mcal
 from scipy.stats import norm
 
-sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
+ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+sys.path.insert(0, ROOT)
 from quant.formulas import implied_vol  # noqa: E402
 
 ET, RATE, FEE = ZoneInfo("America/New_York"), 0.037, 0.04
@@ -57,21 +64,74 @@ def load_bars(paths):
     return out
 
 
-def windows(c, bars, days, years, drift, closes):
-    """(share that hit the sale price, average dollars, average of the misses, number of windows)."""
-    call, n = c["kind"] == "call", len(days)
-    f = bars if years is None else bars[bars.index >= bars.index[-1] - pd.DateOffset(years=years)]
-    cl, ext = f["close"].values, f["close" if closes else ("high" if call else "low")].values
-    adj = 0.0 if drift else math.log(cl[-1] / cl[0]) / (len(cl) - 1)
-    st = np.arange(0, len(cl) - n)
+def load_reports(folder=os.path.join(ROOT, "data", "archive", "robinhood"), files=10):
+    """{symbol: report dates} from the newest saved get_earnings_results pull of each stock."""
+    out = {}
+    for f in sorted(glob.glob(os.path.join(folder, "*.jsonl.gz")))[-files:]:
+        for line in gzip.open(f, "rt"):
+            if '"get_earnings_results"' in line[:300]:
+                r = json.loads(line)
+                try:
+                    days = {x["report"]["date"] for x in json.loads(r["output"])["data"]["results"] if (x.get("report") or {}).get("date")}
+                except (KeyError, TypeError, ValueError):
+                    continue
+                if days:
+                    out[r["input"]["symbol"]] = sorted(days)
+    return out
+
+
+def report_days(bars, reports):
+    """Marks the sessions a report may have moved. Robinhood lists about two years of dates: each takes out its own session
+    and the next. Older ones are taken to come 52 weeks earlier each year, and take out the biggest day within 10 days."""
+    ix, out = bars.index, np.zeros(len(bars), bool)
+    size, first = np.abs(np.log(bars["close"]).diff().fillna(0).values), min(reports)
+    for d in reports:
+        if d >= ix[0]:
+            out[ix.searchsorted(d):][:2] = True
+        for back in range(1, 30):
+            t = d - pd.Timedelta(days=364 * back)
+            lo, hi = ix.searchsorted(t - pd.Timedelta(days=10)), ix.searchsorted(t + pd.Timedelta(days=10), side="right")
+            if t < first - pd.Timedelta(days=45) and hi > lo:
+                out[lo + int(size[lo:hi].argmax())] = True
+    return out
+
+
+def usual_vol(r, n):
+    """Daily volatility over each stretch of n sessions, without report days (nan in r) and without its biggest day."""
+    out = np.full(len(r), np.nan)
+    w = np.lib.stride_tricks.sliding_window_view(r, n).copy()
+    w[np.arange(len(w)), np.where(np.isnan(w), -1, np.abs(w)).argmax(1)] = np.nan
+    few = np.isfinite(w).sum(1) < 0.7 * n
+    w[few] = 0.0
+    out[n - 1:] = np.where(few, np.nan, np.nanstd(w, axis=1, ddof=1))
+    return out
+
+
+def windows(c, bars, days, years, drift, closes, scale=False):
+    """(share that hit the sale price, average dollars, average of the misses, number of windows).
+    scale stretches or shrinks each past window to today's volatility (root of the mean of the 20 and 60 session variances)."""
+    call, n, out, r = c["kind"] == "call", len(days), c["reported"], c["moves"]
+    vol = np.sqrt((usual_vol(r, 20) ** 2 + usual_vol(r, 60) ** 2) / 2)
+    cl, ext = bars["close"].values, bars["close" if closes else ("high" if call else "low")].values
+    st, sofar = np.arange(len(cl) - n), np.concatenate([[0], np.cumsum(out)])
+    ok = sofar[st + n + 1] == sofar[st + 1]                   # no report between the window's first and last close
+    if years is not None:
+        ok &= np.asarray(bars.index[st] >= bars.index[-1] - pd.DateOffset(years=years))
+    if scale:
+        ok &= np.isfinite(vol[st])
+    st = st[ok]
     if len(st) < 100:
         return None
+    a = float(np.nanmean(r[st[0] + 1:]))
+    with np.errstate(divide="ignore", invalid="ignore"):
+        k = np.nan_to_num(np.clip(vol[-1] / vol[st], 1 / 3, 3), nan=1.0) if scale else 1.0
     hit, half = np.zeros(len(st), bool), (c["ask"] - c["bid"]) / 2
+
+    def path(x, j):
+        return c["spot"] * np.exp(k * (np.log(x[st + j] / cl[st]) - a * j) + (a * j if drift else 0))
     for j, day in enumerate(days, 1):
-        S = c["spot"] * ext[st + j] / cl[st] * math.exp(-adj * j)
-        hit |= price(c["kind"], S, c["strike"], c["T"] - day, c["iv"]) - half >= c["sale"] - 1e-9
-    S = c["spot"] * cl[st + n] / cl[st] * math.exp(-adj * n)
-    last = np.floor(np.maximum(price(c["kind"], S, c["strike"], c["T"] - days[-1], c["iv"]) - half, 0) * 100 + 1e-9) / 100
+        hit |= price(c["kind"], path(ext, j), c["strike"], c["T"] - day, c["iv"]) - half >= c["sale"] - 1e-9
+    last = np.floor(np.maximum(price(c["kind"], path(cl, n), c["strike"], c["T"] - days[-1], c["iv"]) - half, 0) * 100 + 1e-9) / 100
     res = np.where(hit, 100 * (c["sale"] - c["ask"]) - 2 * FEE, 100 * (last - c["ask"]) - FEE - FEE * (last > 0))
     return hit.mean(), res.mean(), res[~hit].mean() if (~hit).any() else float("nan"), len(st)
 
@@ -80,10 +140,19 @@ def judge(c, bars, now):
     c = dict(c)
     if not c.get("earnings"):
         raise ValueError("next earnings date not given")
-    if c["earnings"] != "none" and datetime.fromisoformat(c["earnings"]).date() <= datetime.fromisoformat(c["sell_by"]).date():
-        raise ValueError(f"earnings on {c['earnings']} come before the last sale day")
-    sched = mcal.get_calendar("NYSE").schedule(start_date=now.astimezone(ET).date(), end_date=c["sell_by"])
-    today = now.astimezone(ET).date()
+    today, last = now.astimezone(ET).date(), datetime.fromisoformat(c["sell_by"]).date()
+    known = [] if c["earnings"] == "none" else [datetime.fromisoformat(d).date() for d in c.get("reports") or []]
+    ahead = [d for d in known if d >= today] + ([] if c["earnings"] == "none" else [datetime.fromisoformat(c["earnings"]).date()])
+    if ahead and min(ahead) <= last:
+        raise ValueError(f"earnings on {min(ahead)} come before the last sale day")
+    if c["earnings"] != "none" and (len([d for d in known if d < today]) < 2 or min(today - d for d in known if d < today) > timedelta(days=200)):
+        raise ValueError("past report dates not saved: pull get_earnings_results, then run tools/archive_pulls.py")
+    past = mcal.get_calendar("NYSE").schedule(start_date=today - timedelta(days=12), end_date=today)["market_close"]
+    done = max(t.to_pydatetime() for t in past if t.to_pydatetime() <= now).astimezone(ET).date()
+    bars = bars[bars.index <= pd.Timestamp(done)]             # finished sessions only
+    if bars.empty or bars.index[-1].date() != done:
+        raise ValueError(f"prices end before the last session, {done}: pull them again")
+    sched = mcal.get_calendar("NYSE").schedule(start_date=today, end_date=c["sell_by"])
     ends = [t.to_pydatetime() for t in sched["market_close"] if t.to_pydatetime().astimezone(ET).date() > today]
     if not ends:
         raise ValueError(f"no session after today up to {c['sell_by']}")
@@ -97,40 +166,49 @@ def judge(c, bars, now):
         raise ValueError("no implied volatility fits this quote")
     c["sale"] = math.ceil(c["ask"] * 150 - 1e-9) / 100
     c["cost"], c["sessions"] = round(100 * c["ask"] + FEE, 2), len(days)
-    r = np.log(bars["close"]).diff()
-    c["rv20"], c["rv60"] = (float(r.tail(k).std() * math.sqrt(252)) for k in (20, 60))
+    c["reported"] = report_days(bars, [pd.Timestamp(d) for d in known]) if known else np.zeros(len(bars), bool)
+    c["moves"] = np.where(c["reported"], np.nan, np.log(bars["close"]).diff().values)
+    if len(bars) < 61:
+        raise ValueError("under 61 sessions of prices")
+    c["rv20"], c["rv60"] = (float(usual_vol(c["moves"], k)[-1] * math.sqrt(252)) for k in (20, 60))
     c["month"] = float(c["spot"] / bars["close"].iloc[-21] - 1)
     c["last_bar"], c["first_bar"] = str(bars.index[-1].date()), str(bars.index[0].date())
-    c["odds"] = {f"{'all' if y is None else '3y'}{'' if d else ' no drift'}": (windows(c, bars, days, y, d, False), windows(c, bars, days, y, d, True))
-                 for y in (None, 3) for d in (True, False)}
-    ok = [v[0] for v in c["odds"].values()]
-    c["verdict"] = "TAKE" if all(v is not None and v[1] > 0 for v in ok) and min(c["rv20"], c["rv60"]) >= c["iv"] else "SKIP"
+    ways = {f"{'all' if y is None else '3y'}{'' if d else ' no drift'}": (y, d) for y in (None, 3) for d in (True, False)}
+    c["odds"] = {k: (windows(c, bars, days, y, d, False), windows(c, bars, days, y, d, True)) for k, (y, d) in ways.items()}
+    c["now"] = {k: windows(c, bars, days, y, d, False, True) for k, (y, d) in ways.items()}
+    ok = [v[0] for v in c["odds"].values()] + list(c["now"].values())
+    c["worst"] = min(ok, key=lambda v: v[1]) if all(ok) else None
+    c["verdict"] = "TAKE" if c["worst"] and c["worst"][1] > 0 and min(c["rv20"], c["rv60"]) >= c["iv"] else "SKIP"
     return c
 
 
 def text(c):
     L = [f"{c['symbol']} {c['strike']:g} {c['kind']} exp {c['expiry']}, {c['bid']:.2f}/{c['ask']:.2f}, stock {c['spot']:g}: {c['verdict']}",
          f"  cost ${c['cost']:.2f}, sale at {c['sale']:.2f} (+${100 * (c['sale'] - c['ask']) - 2 * FEE:.0f}), {c['sessions']} sessions to {c['sell_by']}, "
-         f"implied {100 * c['iv']:.0f}%, realized {100 * c['rv20']:.0f}% (20) {100 * c['rv60']:.0f}% (60), one month {100 * c['month']:+.0f}%, bars {c['first_bar']} to {c['last_bar']}"]
+         f"implied {100 * c['iv']:.0f}%, usual moves {100 * c['rv20']:.0f}% (20) {100 * c['rv60']:.0f}% (60), one month {100 * c['month']:+.0f}%, bars {c['first_bar']} to {c['last_bar']}"]
     for k, (a, b) in c["odds"].items():
         if a is None:
             L.append(f"  {k}: not enough history")
             continue
         win = 100 * (c["sale"] - c["ask"]) - 2 * FEE
         L.append(f"  {k}: {100 * a[0]:.0f}% hit (needs {100 * a[2] / (a[2] - win):.0f}%), average ${a[1]:+.2f}, {a[3]} windows, about {a[3] // c['sessions']} separate | closes {100 * b[0]:.0f}%, ${b[1]:+.2f}")
+    L.append("  at today's volatility: " + ", ".join(f"{k} {100 * v[0]:.0f}% ${v[1]:+.2f}" if v else f"{k} not enough history" for k, v in c["now"].items()))
+    if c["worst"]:
+        L.append(f"  tell the user: hits the sale price about {100 * c['worst'][0]:.0f}% of the time, average ${c['worst'][1]:+.2f} a trade")
     return "\n".join(L)
 
 
 LOG = ["date", "time_et", "symbol", "kind", "strike", "expiry", "contract_id", "stock", "bid", "ask", "cost", "sale", "sell_by", "implied_pct",
        "hit_all", "avg_all", "hit_all_nodrift", "avg_all_nodrift", "hit_3y", "avg_3y", "hit_3y_nodrift", "avg_3y_nodrift",
-       "verdict", "real_trade", "result_usd", "result_date", "result_note"]
+       "worst_hit", "worst_avg", "verdict", "told_user", "real_trade", "result_usd", "result_date", "result_note"]
 
 
-def log_row(c, now):
+def log_row(c, now, said=None):
     t = now.astimezone(ET)
     nums = [x for a, _ in c["odds"].values() for x in ((f"{100 * a[0]:.0f}", f"{a[1]:.2f}") if a else ("", ""))]
-    return [t.date(), f"{t:%H:%M}", c["symbol"], c["kind"], f"{c['strike']:g}", c["expiry"], c.get("id", ""), c["spot"], c["bid"], c["ask"], c["cost"],
-            c["sale"], c["sell_by"], f"{100 * c['iv']:.0f}", *nums, c["verdict"], "no", "", "", ""]
+    worst = (f"{100 * c['worst'][0]:.0f}", f"{c['worst'][1]:.2f}") if c["worst"] else ("", "")
+    return [str(t.date()), f"{t:%H:%M}", c["symbol"], c["kind"], f"{c['strike']:g}", c["expiry"], c.get("id", ""), c["spot"], c["bid"], c["ask"], c["cost"],
+            c["sale"], c["sell_by"], f"{100 * c['iv']:.0f}", *nums, *worst, c["verdict"], said or c["verdict"], "no", "", "", ""]
 
 
 def main(argv=None):
@@ -140,24 +218,31 @@ def main(argv=None):
     ap.add_argument("--now")
     ap.add_argument("--log")
     ap.add_argument("--pick", type=int, default=1)
+    ap.add_argument("--said", choices=["SKIP"], help="the user is told SKIP although the tool says TAKE")
     a = ap.parse_args(argv)
     now = datetime.fromisoformat(a.now.replace("Z", "+00:00")) if a.now else datetime.now(timezone.utc)
-    bars, done = load_bars(a.bars), []
+    bars, done, saved = load_bars(a.bars), [], load_reports()
     for c in json.load(open(a.cands)):
+        if c.get("earnings") != "none":
+            c["reports"] = c.get("reports") or saved.get(c.get("symbol"), [])
+            c["earnings"] = c.get("earnings") or next((d for d in c["reports"] if d >= str(now.astimezone(ET).date())), None)
         try:
             done.append(judge(c, bars[c["symbol"]], now))
         except (KeyError, ValueError) as e:
             print(f"{c.get('symbol')}: not judged ({type(e).__name__}: {e})")
-    done.sort(key=lambda c: min((v[0][1] if v[0] else -1e9) for v in c["odds"].values()), reverse=True)
+    done.sort(key=lambda c: c["worst"][1] if c["worst"] else -1e9, reverse=True)
     for k, c in enumerate(done, 1):
         print(f"{k}. {text(c)}")
     if a.log and done:
-        new = not os.path.exists(a.log)
+        row, old = log_row(done[a.pick - 1], now, a.said), []
+        if os.path.exists(a.log):
+            with open(a.log, newline="") as f:
+                old = list(csv.reader(f))
+        if any(r[0] == row[0] and r[2:6] == row[2:6] for r in old[1:]):
+            print(f"{row[2]} is already in {a.log} today, not logged again")
+            return 0
         with open(a.log, "a", newline="") as f:
-            w = csv.writer(f, lineterminator="\n")
-            if new:
-                w.writerow(LOG)
-            w.writerow(log_row(done[a.pick - 1], now))
+            csv.writer(f, lineterminator="\n").writerows(([] if old else [LOG]) + [row])
     return 0
 
 

@@ -83,7 +83,26 @@ class Reconcile(unittest.TestCase):
         buy = lambda i: order(f"{i}", "filled", "debit", 0.59, 1, 1, [leg("C278", "buy", "open", 278, "C", [(1, 0.59, ts)])], created=ts)
         out = R.reconcile([buy("eeeeeeee-0000"), buy("ffffffff-0000")], [pos("C278", "long", 2, 59)], ledger([]), today=TODAY, rules=RULES)
         got = out["snapshot_fragment"]["positions"]
-        self.assertEqual([(p["qty"], p["sleeve"]) for p in got], [(2, "small")])
+        self.assertEqual([(p["qty"], p["sleeve"], p["trades"]) for p in got], [(2, "small", 2)])   # one position, two trades
+        one = R.reconcile([order("gggggggg-0000", "filled", "debit", 0.29, 2, 2, [leg("C278", "buy", "open", 278, "C", [(2, 0.29, ts)])], created=ts)],
+                          [pos("C278", "long", 2, 29)], ledger([]), today=TODAY, rules=RULES)["snapshot_fragment"]["positions"]
+        self.assertEqual([(p["qty"], p.get("trades", 1)) for p in one], [(2, 1)])                    # two contracts, one trade
+
+    def test_orders_that_can_still_fill_are_working(self):
+        """2026-12-23 review: a buy order being cancelled vanished from the count although it can still fill."""
+        for state, n in (("pending_cancelled", 1), ("partially_filled", 1), ("a state we never saw", 1), ("cancelled", 0), ("rejected", 0)):
+            buy = order("hhhhhhhh-0000", state, "debit", 0.30, 1, 0, [leg("C280", "buy", "open", 280, "C", [])])
+            got = [o for o in R.reconcile([OPEN, TP, buy], POSITIONS, ledger([OPEN_ROW, TP_ROW]), today=TODAY, rules=RULES)["snapshot_fragment"]["working_orders"]
+                   if o["effect"] == "open"]
+            self.assertEqual([o["sleeve"] for o in got], ["small"] * n, state)
+
+    def test_half_a_list_or_a_missing_price_is_refused(self):
+        with self.assertRaises(ValueError):
+            R.unwrap({"data": {"orders": [OPEN], "next": "cursor"}}, "orders")
+        self.assertEqual(len(R.unwrap({"data": {"orders": [OPEN], "next": None}}, "orders")), 1)
+        bad = [{k: v for k, v in POSITIONS[0].items() if k != "average_price"}, POSITIONS[1]]
+        p = R.reconcile([OPEN, TP], bad, ledger([OPEN_ROW, TP_ROW]), today=TODAY, rules=RULES)["snapshot_fragment"]["positions"][0]
+        self.assertNotIn("net_debit", p)                    # the gate then says it cannot compute the risk
 
     def test_missing_ledger_row_and_unknown_working_order(self):
         out = R.reconcile([OPEN, TP], POSITIONS, ledger([]), today=TODAY)

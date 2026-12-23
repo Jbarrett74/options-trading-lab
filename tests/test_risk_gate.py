@@ -11,9 +11,18 @@ SAT = datetime(2026, 12, 19, 20, 55, tzinfo=timezone.utc)          # Saturday
 FRESH = "2026-12-21T15:29:50Z"
 
 
-def rules():
+def live():
     with open(os.path.join(ROOT, "paper_trading", "real_rules.json")) as f:
         return json.load(f)
+
+
+def rules():
+    """The live rules with spreads allowed, so the spread arithmetic stays tested. Real trades are single calls and puts only."""
+    return dict(live(), single_legs_only=False)
+
+
+def fact(strike, right="C", symbol="SPY", expiry="2026-12-31"):
+    return {"symbol": symbol, "expiry": expiry, "right": right, "strike": float(strike)}
 
 
 def iwm_position(sleeve="legacy"):
@@ -32,6 +41,7 @@ def snapshot(**kw):
                     "c740": {"bid": 2.84, "ask": 2.88, "updated_at": FRESH},
                     "c734": {"bid": 6.74, "ask": 6.86, "updated_at": FRESH},
                     "c735": {"bid": 6.28, "ask": 6.35, "updated_at": FRESH}},
+         "contracts": {"c739": fact(739), "c740": fact(740), "c734": fact(734, expiry="2027-01-08"), "c735": fact(735, expiry="2027-01-08")},
          "reconciliation": {"status": "clean", "as_of": FRESH}}
     s.update(kw)
     return s
@@ -45,6 +55,25 @@ def proposal(**kw):
                   {"right": "C", "strike": 740, "side": "short", "instrument_id": "c740"}]}
     p.update(kw)
     return p
+
+
+def single(limit=0.28, **kw):
+    """One bought SPY call, the kind of trade the live rules allow, with a matching snapshot."""
+    s = snapshot()
+    s["quotes"]["c739"] = {"bid": limit - 0.01, "ask": limit, "updated_at": FRESH}
+    leg = {"right": "C", "strike": 739, "side": "long", "instrument_id": "c739"}
+    return proposal(**{**dict(limit=limit, take_profit=round(limit * 1.5 + 1e-9, 2), legs=[leg]), **kw}), s
+
+
+def nu(**kw):
+    """One bought NU call that passes every size, volume and option check."""
+    s = snapshot()
+    s["quotes"]["nu"] = {"bid": 0.35, "ask": 0.38, "updated_at": FRESH, "open_interest": 717, "open_interest_at": FRESH}
+    s["fundamentals"] = {"NU": {"as_of": FRESH, "market_date": "2026-12-21", "market_cap": 64e9, "average_volume": 40e6}}
+    s["contracts"]["nu"] = fact(13.5, symbol="NU", expiry="2027-01-15")
+    leg = {"right": "C", "strike": 13.5, "side": "long", "instrument_id": "nu"}
+    return proposal(**{**dict(id="nu", ticker="NU", expiry="2027-01-15", limit=0.38, take_profit=0.57, earnings="2027-02-24",
+                              time_stop="2027-01-12T15:00:00-05:00", legs=[leg]), **kw}), s
 
 
 def small_cap(dollars):
@@ -236,7 +265,7 @@ class Gate(unittest.TestCase):
         self.assertTrue(any("total open risk" in x for x in out["reasons"]), out["reasons"])
 
     def test_small_sleeve_bookkeeping(self):
-        tiny = dict(iwm_position("small"), net_debit=0.10)                   # two at once since 2026-12-23
+        tiny = dict(iwm_position("small"), net_debit=0.10)                   # two at once since 2026-12-23, the listed put spread not counted
         s = snapshot(positions=[iwm_position(), dict(tiny, id="small-1")])
         self.assertEqual(self.run_gate(proposal(), s=s)["result"], "PASS")
         s = snapshot(positions=[iwm_position(), dict(tiny, id="small-1"), dict(tiny, id="small-2")])
@@ -250,20 +279,14 @@ class Gate(unittest.TestCase):
 
     def test_other_big_liquid_stock(self):
         def run(p=None, r=None, **change):
-            s = snapshot()
-            s["quotes"]["nu"] = {"bid": 0.35, "ask": 0.38, "updated_at": FRESH, "open_interest": 717, "open_interest_at": FRESH}
-            s["fundamentals"] = {"NU": {"as_of": FRESH, "market_cap": 64e9, "average_volume": 40e6}}
-            s["contracts"] = {"nu": {"symbol": "NU", "expiry": "2027-01-15", "right": "C", "strike": 13.5}}
+            q, s = nu(**(p or {}))
             for path, v in change.items():
                 a, b, c = path.split("__")
                 if v is None:
                     del s[a][b][c]
                 else:
                     s[a][b][c] = v
-            leg = {"right": "C", "strike": 13.5, "side": "long", "instrument_id": "nu"}
-            q = proposal(id="nu", ticker="NU", expiry="2027-01-15", limit=0.38, take_profit=0.57,
-                         time_stop="2027-01-12T15:00:00-05:00", legs=[leg], **(p or {}))
-            return G.check_proposal(q, s, r or rules(), now=NOW)
+            return G.check_proposal(q, s, r or live(), now=NOW)
         out = run()
         self.assertEqual(out["result"], "PASS", out["reasons"])
         old, ahead = "2026-12-14T15:00:00Z", "2026-12-28T15:00:00Z"
@@ -273,6 +296,9 @@ class Gate(unittest.TestCase):
                              ("average daily shares not found", dict(fundamentals__NU__average_volume=None)),
                              ("missing or not from", dict(fundamentals__NU__as_of=old)),
                              ("missing or not from", dict(fundamentals__NU__as_of=ahead)),
+                             ("missing or not from", dict(fundamentals__NU__market_date="2026-11-02")),
+                             ("missing or not from", dict(fundamentals__NU__market_date=None)),
+                             ("bid/ask gap", dict(quotes__nu__bid="0.30", quotes__nu__ask="0.38")),
                              ("bid/ask gap", dict(quotes__nu__bid=0.30)),
                              ("under 500", dict(quotes__nu__open_interest=499)),
                              ("open interest missing", dict(quotes__nu__open_interest=None)),
@@ -284,8 +310,80 @@ class Gate(unittest.TestCase):
             out = run(**change)
             self.assertEqual(out["result"], "FAIL", change)
             self.assertTrue(any(word in x for x in out["reasons"]), (word, out["reasons"]))
-        r = rules(); del r["other_tickers"]                                  # rule removed: back to the standing list only
+        r = live(); del r["other_tickers"]                                   # rule removed: back to the standing list only
         self.assertTrue(any("not an allowed ticker" in x for x in run(r=r)["reasons"]))
+        self.assertEqual(run(p=dict(earnings="none"))["result"], "PASS")
+        for word, day in (("not given", None), ("not given", "soon"), ("in the past", "2026-11-12"), ("on or before", "2027-01-12"), ("on or before", "2026-12-21")):
+            self.assertTrue(any(word in x for x in run(p=dict(earnings=day))["reasons"]), day)
+
+    def assertFails(self, word, p, s, r=None):
+        out = G.check_proposal(p, s, r or live(), now=NOW)
+        self.assertEqual(out["result"], "FAIL", word)
+        self.assertTrue(any(word in x for x in out["reasons"]), (word, out["reasons"]))
+
+    def test_live_rules_allow_one_bought_option_only(self):
+        """2026-12-23 review: the gate passed spreads, a bought call marked as a credit ($0 risk) and a leg ratio of 2 (half the risk)."""
+        for make in (single, nu):
+            p, s = make()
+            out = G.check_proposal(p, s, live(), now=NOW)
+            self.assertEqual(out["result"], "PASS", out["reasons"])
+            self.assertFails("must be debit", *make(direction="credit", limit=5.80))
+            for n in (2, 10, 0, -1, 1.9, True, "1"):
+                p, s = make(); p["legs"][0]["ratio"] = n
+                self.assertFails("ratio", p, s)
+        self.assertFails("no spreads", proposal(), snapshot())
+        self.assertFails("works out to nothing", proposal(direction="credit", limit=9.0), snapshot(), rules())
+        self.assertFails("qty", *single(qty=True))
+        self.assertFails("whole cents", *single(limit=0.5996))
+        for bad in (float("nan"), None, "soon"):
+            self.assertFails("take-profit", *single(take_profit=bad))
+        self.assertFails("already past", *single(time_stop="2020-12-29T15:00:00-05:00"))
+
+    def test_contract_must_be_looked_up(self):
+        for make, key in ((single, "c739"), (nu, "nu")):
+            for bad in ({}, {key: None}):
+                p, s = make(); s["contracts"] = bad
+                self.assertFails("contract facts missing", p, s)
+
+    def test_open_trades_are_counted_whatever_their_tag(self):
+        p, _ = single()
+        tiny = dict(iwm_position("small"), net_debit=0.10)
+        buy = {"id": "w", "ticker": "SPY", "expiry": "2027-01-15", "qty": 1, "limit": 0.10, "direction": "debit", "sleeve": "small",
+               "legs": [{"right": "C", "strike": 750, "side": "long"}]}
+        for pos, orders in (([tiny, dict(tiny, sleeve="prereg")], []), ([tiny], [buy]), ([tiny], [dict(buy, effect="mixed")]),
+                            ([dict(tiny, trades=2)], []), ([tiny, dict(iwm_position(), qty=2, net_debit=0.10)], []),
+                            ([tiny, dict(iwm_position(), ticker="SPY", net_debit=0.10)], [])):
+            s = single()[1]; s["positions"], s["working_orders"] = pos, orders
+            self.assertFails("already open or working", p, s)
+
+    def test_open_risk_that_cannot_be_right_fails(self):
+        p, _ = single()
+        nan = float("nan")
+        call = [{"right": "C", "strike": 750, "side": "long"}]
+        for bad in (dict(iwm_position(), net_debit=nan), dict(iwm_position(), net_debit=0.0), dict(iwm_position(), net_debit=None),
+                    dict(iwm_position("small"), legs=call, net_debit=0.0), dict(iwm_position("small"), legs=call, net_debit=-5.5)):
+            s = single()[1]; s["positions"] = [bad]
+            self.assertFails("cannot compute max loss", p, s)
+        s = single()[1]
+        s["working_orders"] = [{"id": "w", "ticker": "SPY", "effect": "open", "sleeve": "small", "qty": 1, "limit": 5.5, "legs": call}]
+        self.assertFails("cannot compute max loss", p, s)
+        s = single()[1]; s["closed_trades"][0]["pnl"] = nan
+        self.assertFails("without a usable time or pnl", p, s)
+
+    def test_dates_in_the_future_fail(self):
+        for word, where in (("snapshot is", ("as_of",)), ("reconciliation is", ("reconciliation", "as_of")), ("quote for", ("quotes", "c739", "updated_at"))):
+            p, s = single(); d = s
+            for k in where[:-1]:
+                d = d[k]
+            d[where[-1]] = "2030-01-01T00:00:00Z"
+            self.assertFails(word, p, s)
+
+    def test_only_a_full_pass_counts_for_a_strategy(self):
+        with tempfile.TemporaryDirectory() as d:
+            os.makedirs(os.path.join(d, "desk"))
+            with open(os.path.join(d, "desk", "registry.csv"), "w") as f:
+                f.write("variant,verdict\nhalf,pass step 1\nhalf2,pass gate 8\nfull,PASS\n")
+            self.assertEqual([G.registry_pass(v, d) for v in ("half", "half2", "full", "none")], [False, False, True, False])
 
     def test_place_needs_exact_approval(self):
         p = proposal(stage="place")
@@ -295,15 +393,22 @@ class Gate(unittest.TestCase):
                          "order_text": G.describe_order(p)}
         out = self.run_gate(p)
         self.assertEqual(out["result"], "PASS", out["reasons"])
+        for blank in (True, " ", "", None):
+            q = dict(p, approval=dict(p["approval"], approved_text=blank))
+            self.assertTrue(any("own words" in x for x in self.run_gate(q)["reasons"]), blank)
+        for no in ("no, do not place it", "don't", "don\u2019t do it", "wait", "hold off for now", "not yet"):
+            q = dict(p, approval=dict(p["approval"], approved_text=no))
+            self.assertTrue(any("read like a no" in x for x in self.run_gate(q)["reasons"]), no)
         p["approval"]["order_text"] = G.describe_order(dict(p, limit=0.30))
         self.assertEqual(self.run_gate(p)["result"], "FAIL")
 
     def test_cli_exit_codes(self):
         with tempfile.TemporaryDirectory() as d:
             sp, pp = os.path.join(d, "s.json"), os.path.join(d, "p.json")
-            json.dump(snapshot(), open(sp, "w")); json.dump(proposal(), open(pp, "w"))
+            p, s = single()
+            json.dump(s, open(sp, "w")); json.dump(p, open(pp, "w"))
             self.assertEqual(G.main(["--snapshot", sp, "--proposal", pp, "--now", "2026-12-21T15:30:00Z"]), 0)
-            json.dump(p734(limit=0.61, take_profit=0.92), open(pp, "w"))   # $61.08, over the $60 per-trade limit
+            json.dump(single(limit=0.61)[0], open(pp, "w"))                # $61.04, over the $60 per-trade limit
             self.assertEqual(G.main(["--snapshot", sp, "--proposal", pp, "--now", "2026-12-21T15:30:00Z"]), 1)
             self.assertEqual(G.main(["--snapshot", os.path.join(d, "missing.json"), "--proposal", pp]), 1)
 
