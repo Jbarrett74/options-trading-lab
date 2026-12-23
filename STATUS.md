@@ -53,7 +53,7 @@ From Robinhood executions, checked trade by trade on 2026-12-22. [Certain]
 - Ten signals for single SPY options (12/23, modeled): none passed. desk/results/batch1223.md
 - One-day SPY calls or puts bought at 10am (12/23, modeled): break-even at best, most versions lose. desk/notes/2026-12-23_morning_trades.md
 - The 278 call has no edge: it needs 66% hits, calls like it got 61%.
-- Daily ideas, odds and results: desk/ideas.csv. First one, 12/23: NU 13.5 call, skip. 21 more options that afternoon: all skip. On 234 past IWM and SPY options the tool never said TAKE, and its ranking showed no skill. desk/results/idea_odds_check.md
+- Daily ideas, odds and results: desk/ideas.csv. First one, 12/23: NU 13.5 call, skip. 22 more options that afternoon: all skip. On 234 past IWM and SPY options the tool never said TAKE, and its ranking showed no skill. desk/results/idea_odds_check.md
 - Gamma: 7 SPY mornings logged of 100 needed.
 - Full check: docs/evidence_check_2026-12-22.md.
 

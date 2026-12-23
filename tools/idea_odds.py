@@ -3,9 +3,9 @@
     python3 tools/idea_odds.py --saved [--log desk/ideas.csv --pick 1]                  daily run, see tools/idea_candidates.py
     python3 tools/idea_odds.py --cands cands.json [--bars pull1.json ...] [--now TIME]
 
---saved judges every stock option quoted in the last 20 minutes, from the pulls saved by tools/archive_pulls.py, after
+--saved judges every stock or fund option quoted in the last 20 minutes, from the pulls saved by tools/archive_pulls.py, after
 leaving out those over the $60 limit, with a wide bid/ask gap or little open interest (paper_trading/real_rules.json).
-SPY, QQQ and IWM options need --cands.
+SPY, QQQ, IWM and any fund not in FUNDS below need --cands.
 cands.json: [{"symbol": "NU", "kind": "call", "strike": 13.5, "expiry": "2027-01-15", "sell_by": "2027-01-12",
               "spot": 13.255, "bid": 0.35, "ask": 0.38, "id": "contract id"}]
 For a fund add "earnings": "none". For a stock the past and next report dates come from the saved get_earnings_results
@@ -45,6 +45,9 @@ from quant.formulas import implied_vol  # noqa: E402
 
 ET, RATE, FEE = ZoneInfo("America/New_York"), 0.037, 0.04
 ARCHIVE = os.path.join(ROOT, "data", "archive")
+# Plain funds worth over $10 billion on 2026-12-23 (the risk gate checks the size again). They report no earnings. Broad
+# stock indexes, which fight the open IWM trades, and funds that run on borrowed money are left out on purpose.
+FUNDS = {"GDX", "HYG", "IAU", "IBIT", "SLV", "TLT", "XLE", "XLF", "XLP", "XLU"}
 
 
 def price(kind, S, K, T, v):
@@ -133,10 +136,14 @@ def sell_day(expiry):
     return mcal.get_calendar("NYSE").schedule(start_date=e - timedelta(days=15), end_date=e).index[-4].date()
 
 
+def rules():
+    with open(os.path.join(ROOT, "paper_trading", "real_rules.json")) as f:
+        return json.load(f)
+
+
 def saved_cands(now, minutes=20):
     """(candidates, reasons for those left out) from the option and stock quotes saved in the last 20 minutes."""
-    with open(os.path.join(ROOT, "paper_trading", "real_rules.json")) as f:
-        R = json.load(f)
+    R = rules()
     with gzip.open(os.path.join(ARCHIVE, "option_instruments.csv.gz"), "rt", newline="") as f:
         facts = {r["id"]: r for r in csv.DictReader(f)}
     newest = lambda tool, key: {r["quote"][key]: r["quote"] for _, _, d in saved(tool, now) for r in d["results"] if r.get("quote")}
@@ -154,7 +161,7 @@ def saved_cands(now, minutes=20):
             left.append(f"{name} ({why})")
             continue
         out.append({"symbol": c["symbol"], "kind": c["type"], "strike": float(c["strike"]), "expiry": c["expiration_date"], "bid": bid, "ask": ask,
-                    "sell_by": str(sell_day(c["expiration_date"])), "spot": (float(s["bid_price"]) + float(s["ask_price"])) / 2, "id": k})
+                    "sell_by": str(sell_day(c["expiration_date"])), "spot": (float(s["bid_price"]) + float(s["ask_price"])) / 2, "id": k, "earnings": "none" if c["symbol"] in FUNDS else None})
     return out, left
 
 

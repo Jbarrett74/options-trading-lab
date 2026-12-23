@@ -7,6 +7,7 @@ What lives here
 - PREREG.md: the test every strategy must pass before it can trade as a strategy. Fixed in advance.
 - registry.csv: strategy variants tested, pass or fail.
 - ideas.csv: the daily idea, its odds, TAKE or SKIP, and later what it would have made.
+- idea_scan.json: the live market scan the daily idea starts from (steps in tools/idea_candidates.py).
 - specs/: exact rules for each algorithm taken from the user's GitHub repo lists, one file each.
 - lab/engine.py: data loader, option pricer (calibrated to real Robinhood quotes) and spread simulator.
 - results/: one result file per strategy family.

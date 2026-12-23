@@ -1,14 +1,6 @@
 {
  "filters": [
   {
-   "expression": "fundamental.marketCap",
-   "predicate": "PREDICATE_GREATER_THAN",
-   "values": [
-    "10000000000"
-   ],
-   "display_title": "Size"
-  },
-  {
    "expression": "volumeAvg(candleCount=30, candlePeriod=\"1d\", session=\"all\")",
    "predicate": "PREDICATE_GREATER_THAN",
    "values": [
@@ -45,12 +37,15 @@
    "expression": "optionsTotalOpenInterest",
    "predicate": "PREDICATE_GREATER_THAN",
    "values": [
-    "20000"
+    "150000"
    ],
    "display_title": "Option open interest"
   }
  ],
  "columns": [
+  {
+   "display_name": "Market cap"
+  },
   {
    "display_name": "IV30",
    "expression": "atmIv30Day"

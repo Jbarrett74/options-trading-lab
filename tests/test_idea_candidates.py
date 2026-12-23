@@ -15,8 +15,8 @@ NOW = datetime(2026, 12, 23, 20, 32, tzinfo=timezone.utc)
 TODAY, EXPIRY, LAST = date(2026, 12, 23), date(2027, 1, 15), date(2027, 1, 12)
 
 
-def stock(symbol, iv=0.40, rv=0.50, price=20, open_=5e5, report="20270224"):
-    cols = {"Last": price, "Implied volatility": iv, "RV20": rv, "RV60": rv + 0.02, "Option open interest": open_, "Earnings date": report}
+def stock(symbol, iv=0.40, rv=0.50, price=20, open_=5e5, report="20270224", size=2e10):
+    cols = {"Last": price, "Market cap": size, "Implied volatility": iv, "RV20": rv, "RV60": rv + 0.02, "Option open interest": open_, "Earnings date": report}
     return {"ticker": symbol, "columns": {k: str(v) for k, v in cols.items() if v is not None}}
 
 
@@ -70,14 +70,15 @@ class Candidates(unittest.TestCase):
             self.assertEqual([r["symbol"] for r in C.scan(NOW)], ["B"])             # the newest one, nothing from the future
 
     def test_which_stocks_are_kept(self):
-        rows = [stock("OK"), stock("BEST", rv=0.60), stock("DEAR", price=41), stock("CHEAP", price=2.9), stock("THIN", open_=3e5), stock("CALM", rv=0.39),
+        rows = [stock("OK"), stock("BEST", rv=0.60), stock("DEAR", price=41), stock("CHEAP", price=2.9), stock("SMALL", size=9.9e9), stock("NOSIZE", size=None),
+                stock("XLF", iv=0.16, rv=0.18, price=55, size=None, report=None), stock("QQQM", size=None, report=None), stock("QUIET", iv=0.15, rv=0.165, price=80), stock("THIN", open_=3e5), stock("CALM", rv=0.39),
                 stock("REPORTS", report="20270112"), stock("AFTER", report="2.0270113e+07"), stock("NODATE", report=None), stock("SKIPPED"), stock("OLDSKIP")]
         with Archive([scans(rows)]), tempfile.TemporaryDirectory() as d:
             log = os.path.join(d, "ideas.csv")
             with open(log, "w") as f:
                 f.write("symbol,told_user\nOLDSKIP,SKIP\nSKIPPED,SKIP\n" + "X,TAKE\n" * 4)
             with mock.patch.object(C, "LOG", log):
-                self.assertEqual([r["symbol"] for r in C.keep(C.scan(NOW), TODAY, LAST)], ["BEST", "OK", "AFTER", "NODATE", "OLDSKIP"])
+                self.assertEqual([r["symbol"] for r in C.keep(C.scan(NOW), TODAY, EXPIRY, LAST)], ["BEST", "OK", "AFTER", "NODATE", "OLDSKIP", "XLF", "QUIET"])
 
     def test_rank_needs_fresh_prices_and_wilder_moves(self):
         rows = [{"symbol": s, "iv": 0.40} for s in ("WILD", "WILDER", "CALM", "SHORT", "OLD", "NONE")]
@@ -102,16 +103,17 @@ class Saved(unittest.TestCase):
         s = lambda k, bid, ask, t="20:31:05": {"quote": {"symbol": k, "bid_price": str(bid), "ask_price": str(ask), "venue_bid_time": f"2026-12-23T{t}.5Z"}}
         facts = [("ok", "PFE", "26.0000", "put"), ("old", "PFE", "27.0000", "put"), ("dear", "PFE", "28.0000", "put"), ("wide", "PFE", "25.0000", "put"),
                  ("thin", "PFE", "24.0000", "put"), ("nobid", "PFE", "20.0000", "put"), ("iwm", "IWM", "278.0000", "call"), ("lost", "RIG", "5.0000", "call"),
-                 ("late", "F", "13.0000", "call")]
+                 ("late", "F", "13.0000", "call"), ("fund", "XLF", "57.0000", "call")]
         pulls = [("20:20:00", "get_option_quotes", {}, {"results": [q("ok", 0.10, 0.11, t="20:20:00")]}),
                  ("20:31:10", "get_option_quotes", {}, {"results": [q("ok", 0.30, 0.32), q("old", 0.30, 0.32, t="20:11:00"), q("dear", 0.60, 0.61), q("wide", 0.30, 0.34),
                                                                     q("thin", 0.30, 0.32, 499), q("nobid", 0, 0.01), q("iwm", 0.55, 0.56), q("lost", 0.12, 0.13),
-                                                                    q("late", 0.23, 0.25), q("unknown", 0.3, 0.31), {"close": {}}]}),
-                 ("20:31:11", "get_equity_quotes", {}, {"results": [s("PFE", 26.38, 26.39), s("F", 12.60, 12.61, "20:25:00")]}),
+                                                                    q("late", 0.23, 0.25), q("fund", 0.33, 0.35), q("unknown", 0.3, 0.31), {"close": {}}]}),
+                 ("20:31:11", "get_equity_quotes", {}, {"results": [s("PFE", 26.38, 26.39), s("XLF", 55.48, 55.50), s("F", 12.60, 12.61, "20:25:00")]}),
                  ("20:45:00", "get_option_quotes", {}, {"results": [q("ok", 0.50, 0.52, t="20:45:00")]})]
         with Archive(pulls, facts):
             got, left = I.saved_cands(NOW)
-        self.assertEqual([(c["symbol"], c["kind"], c["strike"], c["bid"], c["ask"], c["sell_by"], c["id"]) for c in got], [("PFE", "put", 26.0, 0.30, 0.32, "2027-01-12", "ok")])
+        self.assertEqual([(c["symbol"], c["kind"], c["strike"], c["bid"], c["ask"], c["sell_by"], c["id"], c["earnings"]) for c in got],
+                         [("PFE", "put", 26.0, 0.30, 0.32, "2027-01-12", "ok", None), ("XLF", "call", 57.0, 0.33, 0.35, "2027-01-12", "fund", "none")])
         self.assertAlmostEqual(got[0]["spot"], 26.385)
         self.assertEqual(sorted(x.split(" (")[1][:4] for x in left), ["cost", "gap ", "gap ", "no s", "no s", "open"])
 

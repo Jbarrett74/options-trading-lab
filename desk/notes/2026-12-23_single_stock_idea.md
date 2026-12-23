@@ -30,4 +30,4 @@ No. The sell-rule test at real prices (desk/results/exit_rule.md) averaged -$2 a
 
 ## Later the same day
 - NU again, with past earnings windows left out and past moves scaled to today: 60% and -$2.07 a trade in the worst of eight versions. Same verdict, skip.
-- Two trial runs of the new daily routine with live prices, 3:22pm and 3:31pm ET: 21 options on 10 stocks picked from a scan of 128 big ones. All skip. The closest was the RIG 5 call, exp 1/15, at 0.13: 59% and -$0.96 a trade at worst. Next PFE 27 call at 0.29: 60%, -$2.15. Not logged in desk/ideas.csv, because the idea of that day was NU.
+- Three trial runs of the new daily routine with live prices, 3:22pm, 3:31pm and 3:40pm ET: 22 options on 11 stocks picked from live scans. All skip. Funds were in the last scan and none passed the first cut. The closest was the RIG 5 call, exp 1/15, at 0.13: 59% and -$0.96 a trade at worst. Next PFE 27 call at 0.29: 60%, about -$2.10. Not logged in desk/ideas.csv, because the idea of that day was NU.

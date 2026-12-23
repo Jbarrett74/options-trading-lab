@@ -1,20 +1,23 @@
-"""First half of the daily idea: which big, heavily traded stocks moved more lately than their options imply? No broker calls.
+"""First half of the daily idea: which big, heavily traded stocks and funds moved more lately than their options imply?
+No broker calls.
 
-    python3 tools/idea_candidates.py           which stocks to pull prices for
+    python3 tools/idea_candidates.py           which ones to pull prices for
     python3 tools/idea_candidates.py --rank    the best ten, with the option strikes to look up
 
 The whole routine. Every "save" is python3 tools/archive_pulls.py, about ten seconds.
 1. Call mcp__Robinhood_Trading__preview_scan with exactly what is in desk/idea_scan.json. It is read-only and saves nothing
    at Robinhood. The filters are wide on purpose: a long answer goes to a file and costs few tokens. Save. Run this file.
 2. Make the get_equity_historicals call it prints. Save. Run this file with --rank.
-3. Look up each printed strike with get_option_instruments (chain_symbol, expiration_dates, strike_price, type). Never a
-   whole expiry, that is 50 KB a stock. Leave out what asks over 0.59 or has a bid/ask gap over 10%.
-4. For what is left: get_option_quotes and get_equity_quotes in the same turn, get_earnings_results for each stock, and the
-   five-year get_equity_historicals call that --rank printed. Save.
+3. Look up each printed strike with get_option_instruments (chain_symbol, expiration_dates, strike_price, type). Not every
+   half-dollar strike exists. Never pull a whole expiry, that is 50 KB a stock. Leave out what asks over 0.59 or has a bid/ask gap over 10%.
+4. For what is left: get_option_quotes and get_equity_quotes in the same turn, get_earnings_results for each stock (funds
+   have none), and the five-year get_equity_historicals call that --rank printed. Save.
 5. python3 tools/idea_odds.py --saved
 
-It keeps stocks of $3 to $40 with at least 400,000 open option contracts (below that nearly every bid/ask gap was over 10%
-on 2026-12-23), no report from today to the last sale day, and no SKIP in the last five ideas. --rank also needs the last 20 and 60 sessions to have been at least as wild as implied, not
+It keeps stocks of $10 billion or more and the funds in FUNDS (tools/idea_odds.py) when they have at least 400,000 open
+option contracts (below that nearly every bid/ask gap was over 10% on 2026-12-23), an at-the-money option worth about $150
+or less, so that $60 buys one close to the price, no report from today to the last sale day, and no SKIP in the last five
+ideas. --rank also needs the last 20 and 60 sessions to have been at least as wild as implied, not
 counting saved report days and the single biggest day. These cuts only save work. The answer comes from tools/idea_odds.py.
 """
 import argparse, csv, json, math, os, sys
@@ -46,22 +49,23 @@ def scan(now):
         sys.exit("no scan saved today: call preview_scan with desk/idea_scan.json, then run tools/archive_pulls.py")
     out, res = [], pulls[-1][2]["result"]
     if res["total_items"] > len(res["results"]):              # Robinhood returns 200 at most, dearest first
-        sys.exit(f"the scan was cut off at {len(res['results'])} of {res['total_items']} stocks and the cheapest are missing: "
-                 "call it again with a lower top price, then run tools/archive_pulls.py")
+        sys.exit(f"the scan was cut off at {len(res['results'])} of {res['total_items']} names and the cheapest are missing: "
+                 "call it again with a higher option open interest, then run tools/archive_pulls.py")
     for x in res["results"]:
-        num = lambda k: float(x["columns"].get(k) or "nan")
+        num = lambda k: float(x["columns"].get(k) or "nan")   # funds have no size and no report date here
         n = num("Earnings date")
-        out.append({"symbol": x["ticker"], "price": num("Last"), "iv": num("Implied volatility"), "wild": min(num("RV20"), num("RV60")),
+        out.append({"symbol": x["ticker"], "size": num("Market cap"), "price": num("Last"), "iv": num("Implied volatility"), "wild": min(num("RV20"), num("RV60")),
                     "open": num("Option open interest"), "report": None if math.isnan(n) else datetime.strptime(str(int(n)), "%Y%m%d").date()})
     return out
 
 
-def keep(rows, today, last):
-    skips = set()
+def keep(rows, today, e, last):
+    skips, floor, root = set(), I.rules()["other_tickers"]["min_size"], math.sqrt((e - today).days / 365)
     if os.path.exists(LOG):
         with open(LOG, newline="") as f:
             skips = {r["symbol"] for r in list(csv.DictReader(f))[-5:] if r["told_user"] == "SKIP"}
-    ok = [r for r in rows if 3 <= r["price"] <= 40 and r["open"] >= 4e5 and r["iv"] > 0 and r["wild"] >= r["iv"]
+    ok = [r for r in rows if (r["size"] >= floor or r["symbol"] in I.FUNDS) and r["open"] >= 4e5 and r["wild"] >= r["iv"] > 0
+          and r["price"] >= 3 and 0.4 * r["price"] * r["iv"] * root <= 1.5       # about what an at-the-money option costs a share
           and r["symbol"] not in skips and not (r["report"] and today <= r["report"] <= last)]
     return sorted(ok, key=lambda r: -r["wild"] / r["iv"])
 
@@ -101,9 +105,9 @@ def main(argv=None):
     today = now.astimezone(I.ET).date()
     e = expiry(today)
     last, every = I.sell_day(e), scan(now)
-    rows = keep(every, today, last)
+    rows = keep(every, today, e, last)
     pull = lambda names, start: json.dumps({"symbols": names, "start_time": str(start), "interval": "day", "adjustment_type": "split"})
-    print(f"{len(every)} stocks in the scan, {len(rows)} kept. Expiry {e}, last sale day {last}.")
+    print(f"{len(every)} names in the scan, {len(rows)} kept. Expiry {e}, last sale day {last}.")
     if not a.rank:
         print("get_equity_historicals " + pull([r["symbol"] for r in rows[:35]], today - timedelta(days=105)))
         return 0
@@ -111,11 +115,11 @@ def main(argv=None):
     done = max(t.to_pydatetime() for t in past if t.to_pydatetime() <= now).astimezone(I.ET).date()
     best = rank(rows, I.saved_bars(now), I.load_reports(), done)[:10]
     if not best:
-        sys.exit("no stock left. Either nothing is wilder than implied, or today's daily prices are not saved yet")
+        sys.exit("nothing left. Either nothing is wilder than implied, or today's daily prices are not saved yet")
     T = (datetime.fromisoformat(f"{e}T16:00:00").replace(tzinfo=I.ET) - now).total_seconds() / (365 * 86400)
     for k, r in enumerate(best, 1):
         print(f"{k}. {r['symbol']} ${r['price']:.2f}, moves {r['ratio']:.2f} times implied ({100 * r['iv']:.0f}% against {100 * r['v20']:.0f}% and {100 * r['v60']:.0f}%), "
-              f"next report {r['report'] or 'not found'}. Calls {strikes('call', r['price'], r['iv'], T)}. Puts {strikes('put', r['price'], r['iv'], T)}")
+              f"{'a fund, no reports' if r['symbol'] in I.FUNDS else 'next report ' + str(r['report'] or 'not found')}. Calls {strikes('call', r['price'], r['iv'], T)}. Puts {strikes('put', r['price'], r['iv'], T)}")
     five = date(today.year - 5, today.month, min(today.day, 28))
     print("get_equity_historicals " + pull([r["symbol"] for r in best], five))
     return 0
