@@ -26,4 +26,8 @@ Eight liquid names where $60 buys an option close to the price: NU, F, PFE, AAL,
 Exp 1/15: the 290 call is 8.30/8.50, so $850. The 320 is 0.87/0.95, $95. The 330 is 0.42/0.46, $46, and needs GOOGL up about 14.6% by expiry to break even.
 
 ## Would a bigger limit help? [Likely, modeled]
-No. The sell-rule test at real prices (desk/results/exit_rule.md) averaged -$2 a trade with 61% wins. With those odds, 20,000 simulated accounts of 20 trades each: the typical account ended about 15% lower at $60 a trade and 28% lower at about four times that. It fell below half of its start at some point in 49% and 83% of runs. The ticker list, not the limit, is what keeps out near-the-price options on cheaper stocks. A wider list gives more choice. Nothing here shows it gives better odds.
+No. The sell-rule test at real prices (desk/results/exit_rule.md) averaged -$2 a trade with 61% wins. With those odds, 20,000 simulated accounts of 20 trades each: the typical account ended about 15% lower at $60 a trade and 28% lower at about four times that. It fell below half of its start at some point in 49% and 83% of runs. The ticker list, not the limit, was what kept out near-the-price options on cheaper stocks. The user opened the list the same day, 1:14pm ET. A wider list gives more choice. Nothing here shows it gives better odds.
+
+## Later the same day
+- NU again, with past earnings windows left out and past moves scaled to today: 60% and -$2.07 a trade in the worst of eight versions. Same verdict, skip.
+- Two trial runs of the new daily routine with live prices, 3:22pm and 3:31pm ET: 21 options on 10 stocks picked from a scan of 128 big ones. All skip. The closest was the RIG 5 call, exp 1/15, at 0.13: 59% and -$0.96 a trade at worst. Next PFE 27 call at 0.29: 60%, -$2.15. Not logged in desk/ideas.csv, because the idea of that day was NU.

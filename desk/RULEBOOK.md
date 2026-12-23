@@ -18,14 +18,16 @@ Money limits live in paper_trading/real_rules.md, with who set each one. The tes
 1. git pull, then the start-of-task files and the desk notes (desk artifact database, collection "notes"). Answer any new note from the user there.
 2. Open real trades first: positions, working orders, quotes, and any dated action in STATUS.md. Anything the user must decide today goes in the first lines of the report. This run asks the dated questions.
 3. SPY only: trend, overseas markets, events before expiry, and the gamma map (desk/lab/gamma/PULL.md, logged to desk/lab/gamma/log.csv every day, trade or not). Add the last session's close_am row from Robinhood's bars, never by guess (desk/lab/gamma/FORWARD_TEST.md).
-4. One idea every market day (user, 2026-12-23): a single call or put on any big, heavily traded stock or fund. It no longer waits for the SPY checks to agree. Trend plus overseas did no better than random days when tested on 12/22, and gamma cannot be tested on past data.
-   - Check the open trades and the private desk notes first. Pick 6 to 12 candidates with an ask of 0.59 or less, two to five weeks left and no earnings before the last sell date. Do not repeat a SKIP from the last five ideas.
-   - Run tools/idea_odds.py on all of them and log the top one in desk/ideas.csv. Say TAKE or SKIP as the tool says. It is also a SKIP if it fights an open trade.
-   - Only a TAKE with a free slot goes through the risk gate, and only a PASS ends in an order question. With no free slot or a pause on, send the idea anyway and say it cannot be placed.
-   - Fill in the result of older ideas once they hit the sale price or reach the sell date.
+4. One idea every market day (user, 2026-12-23): a single call or put on any big, heavily traded stock or fund. It no longer waits for the SPY checks to agree. Trend plus overseas did no better than random days when tested on 12/22, and gamma cannot be tested on past data. How the idea is picked is Claude's choice, and the user can change it:
+   - Read the private desk notes and the open trades first. While both IWM trades are open, every index fund idea fights one of them, so pick stocks or sector funds.
+   - Follow the five steps at the top of tools/idea_candidates.py: a live scan (desk/idea_scan.json), daily prices, one strike at a time, quotes, odds. Aim for 6 to 12 contracts with an ask of 0.59 or less, two to five weeks left, no earnings on or before the last sell date (three sessions before expiry) and no SKIP repeated from the last five ideas.
+   - Log the top one: tools/idea_odds.py --saved --log desk/ideas.csv. Say TAKE or SKIP as the tool says, and quote its "tell the user" line.
+   - Before a TAKE goes out, read the news to see why the option is cheap. A buyout or a one-off jump makes it a SKIP. So does a fight with an open trade or a loss pause. Log those with --said SKIP.
+   - Only a TAKE with a free slot goes through the risk gate, with the next report date as "earnings" in the proposal file. Only a PASS ends in an order question. After a FAIL, say what failed and ask nothing. With no free slot or a pause on, send the idea anyway and say it cannot be placed.
+   - Fill in the result of older ideas once they hit the sale price or reach the sell date. A sale counts only if the option's high minus half the bid/ask gap logged with the idea reached the sale price.
    - When the user asks for a trade, use the playbook, section 3.
 5. Research: new ideas from desk/notes/idea_backlog.md under desk/PREREG.md, every variant logged in desk/registry.csv.
-6. Save, commit, push, update the desk status, report in under 15 lines.
+6. Save, commit, push, update the desk status, report in under 20 lines.
 
 ## 4. Exits
 - Set before entry: a take-profit order and a last date to sell.
@@ -42,3 +44,4 @@ Money limits live in paper_trading/real_rules.md, with who set each one. The tes
 - 2026-12-22 (user): single calls and puts only for now, size up to $60, a swarm on every task.
 - 2026-12-22 (Claude): this file tidied, the 12/15 and 12/18 changes written in late, the risk gate added to the main branch.
 - 2026-12-23 (user): any big, heavily traded stock or fund, two small trades at once, one idea every market day.
+- 2026-12-23 (Claude): how the daily idea is picked (section 3, step 4), the news check before a TAKE, and reports of up to 20 lines, as in the task's stored prompt.

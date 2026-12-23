@@ -1,4 +1,4 @@
-"""When does tools/idea_odds.py say TAKE on made-up stocks? About 30 seconds for 200 each. Result: desk/results/idea_odds_check.md
+"""When does tools/idea_odds.py say TAKE on made-up stocks? About a minute for 200 each. Result: desk/results/idea_odds_check.md
 Five years of random daily prices per stock with no drift, one 13.5 call or 13 put on a $13.255 stock (the 2026-12-23 NU
 quote, 0.35/0.38, implied volatility about 34%). Some stocks also jump on their quarterly report, or jumped once, ten
 sessions ago. "old" is the first version of the rule, "new" is the tool's own answer."""

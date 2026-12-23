@@ -19,7 +19,7 @@
 Who set each rule, Claude's own ones included: paper_trading/real_rules.md.
 
 ## 2. Open real trades (account ending 8530)
-Last checked live 2026-12-23 1:20pm ET. Open risk $114.06 of $200, at cost with real fees.
+Last checked live 2026-12-23 3:33pm ET. Open risk $114.06 of $200, at cost with real fees.
 
 **A. IWM 253/251 put spread, exp Fri 1/15/2027, x1. Needs IWM to fall.**
 - Paid 0.55 on 12/15, most it can lose $55.04. Makes money at expiry only with IWM under 252.45. Sell order working at 1.10 GTC (6b217f14), about +$55 if it fills.
@@ -30,19 +30,19 @@ Last checked live 2026-12-23 1:20pm ET. Open risk $114.06 of $200, at cost with 
 **B. IWM 278 call, exp Fri 1/15/2027, x1. Needs IWM to rise. Small trade 1 of 20.**
 - Paid 0.59 on 12/22, most it can lose $59.02. Sell order working at 0.89 GTC (6b2ab985), about +$30 if it fills.
 - ACTION: ask about selling it on Tue 1/12 at the 10:07am run. Deadline 3pm ET, before CPI on 1/13. If it stays open, ask again before 1/15, because with IWM above 278 it can turn into 100 shares, about $27,800.
-- It is one of two small trades allowed. One slot is free, with $85.94 left under $200.
+- It is one of two small trades allowed. One slot is free only because Claude does not count the spread, so three trades could be open. $85.94 is left under $200.
 
 **Together**
 - Call sells and spread dies, about -$25. Spread sells and call dies, about -$4. Both die, about -$114. Both sell, about +$85.
 - Odds from 12/22 1:26pm prices: call sells at 0.89 about 62% (51 to 69), spread sells at 1.10 about 17% (14 to 21), neither about 26%. The pair ends ahead of the $114 paid about 10% of the time if both are kept, about 17% if the call is sold. [Likely, modeled]
 - DECISION, 12/22: "Keep both trades". Claude had suggested selling the call, about 60% sure, and the user said no. Do not raise it again before 1/12 unless a fact changes.
 - If the call closes under 0.60 before the spread wins, that is a third loss in a row and pauses new trades for that week.
-- ADVICE, 12/23: let both sell orders work. The call needs IWM near 268 today, 269.60 by Monday, the spread near 247.
+- ADVICE, 12/23: let both sell orders work. The call needs IWM near 269.60 by Monday, the spread near 247.
 
 ## 3. The record
 From Robinhood executions, checked trade by trade on 2026-12-22. [Certain]
 - Six closed trades, three wins and three losses: KKR +65, RGTI +35, NU -14, SPY put spread +44, SPY call -28, NVDA -76. Total +$26 before fees.
-- With both open trades at Wednesday 1:20pm prices, about -$21 to -$23 all time.
+- With both open trades at Wednesday 3:33pm prices, about -$18 to -$20 all time.
 - The last two closes were losses (12/3 and 12/8). Nothing has closed in the week of 12/21.
 - Every fill: paper_trading/real_trades.csv, readable in paper_trading/scorecard.md. Deposits: not found.
 
@@ -53,7 +53,7 @@ From Robinhood executions, checked trade by trade on 2026-12-22. [Certain]
 - Ten signals for single SPY options (12/23, modeled): none passed. desk/results/batch1223.md
 - One-day SPY calls or puts bought at 10am (12/23, modeled): break-even at best, most versions lose. desk/notes/2026-12-23_morning_trades.md
 - The 278 call has no edge: it needs 66% hits, calls like it got 61%.
-- Daily ideas, odds and results: desk/ideas.csv. First one, 12/23: NU 13.5 call, about break-even, skip. On 234 past IWM and SPY options the tool said TAKE once, and it lost. Its ranking showed no skill. desk/results/idea_odds_check.md
+- Daily ideas, odds and results: desk/ideas.csv. First one, 12/23: NU 13.5 call, skip. 21 more options that afternoon: all skip. On 234 past IWM and SPY options the tool never said TAKE, and its ranking showed no skill. desk/results/idea_odds_check.md
 - Gamma: 7 SPY mornings logged of 100 needed.
 - Full check: docs/evidence_check_2026-12-22.md.
 

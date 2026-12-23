@@ -1,0 +1,71 @@
+{
+ "filters": [
+  {
+   "expression": "fundamental.marketCap",
+   "predicate": "PREDICATE_GREATER_THAN",
+   "values": [
+    "10000000000"
+   ],
+   "display_title": "Size"
+  },
+  {
+   "expression": "volumeAvg(candleCount=30, candlePeriod=\"1d\", session=\"all\")",
+   "predicate": "PREDICATE_GREATER_THAN",
+   "values": [
+    "1000000"
+   ],
+   "display_title": "Shares a day"
+  },
+  {
+   "expression": "tradeAllDay.price",
+   "predicate": "PREDICATE_BETWEEN",
+   "values": [
+    "3",
+    "80"
+   ],
+   "display_title": "Price"
+  },
+  {
+   "expression": "statVol(candleCount=20, candlePeriod=\"1d\", session=\"regular\") > atmIv30Day",
+   "predicate": "PREDICATE_EQUAL",
+   "values": [
+    "True"
+   ],
+   "display_title": "20 day moves above implied"
+  },
+  {
+   "expression": "statVol(candleCount=60, candlePeriod=\"1d\", session=\"regular\") > atmIv30Day",
+   "predicate": "PREDICATE_EQUAL",
+   "values": [
+    "True"
+   ],
+   "display_title": "60 day moves above implied"
+  },
+  {
+   "expression": "optionsTotalOpenInterest",
+   "predicate": "PREDICATE_GREATER_THAN",
+   "values": [
+    "20000"
+   ],
+   "display_title": "Option open interest"
+  }
+ ],
+ "columns": [
+  {
+   "display_name": "IV30",
+   "expression": "atmIv30Day"
+  },
+  {
+   "display_name": "RV20",
+   "expression": "statVol(candleCount=20, candlePeriod=\"1d\", session=\"regular\")"
+  },
+  {
+   "display_name": "RV60",
+   "expression": "statVol(candleCount=60, candlePeriod=\"1d\", session=\"regular\")"
+  },
+  {
+   "display_name": "Next report",
+   "expression": "fundamental.earningsYmd"
+  }
+ ]
+}

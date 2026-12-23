@@ -1,14 +1,19 @@
 """Odds for one bought call or put with a +50% sale, from the stock's own past moves. No broker calls.
 
-    python3 tools/idea_odds.py --cands cands.json --bars pull1.json [pull2.json ...] [--now TIME] [--log desk/ideas.csv --pick 1]
+    python3 tools/idea_odds.py --saved [--log desk/ideas.csv --pick 1]                  daily run, see tools/idea_candidates.py
+    python3 tools/idea_odds.py --cands cands.json [--bars pull1.json ...] [--now TIME]
 
+--saved judges every stock option quoted in the last 20 minutes, from the pulls saved by tools/archive_pulls.py, after
+leaving out those over the $60 limit, with a wide bid/ask gap or little open interest (paper_trading/real_rules.json).
+SPY, QQQ and IWM options need --cands.
 cands.json: [{"symbol": "NU", "kind": "call", "strike": 13.5, "expiry": "2027-01-15", "sell_by": "2027-01-12",
               "spot": 13.255, "bid": 0.35, "ask": 0.38, "id": "contract id"}]
 For a fund add "earnings": "none". For a stock the past and next report dates come from the saved get_earnings_results
 pull (run tools/archive_pulls.py first), and without them it is not judged. A report on or before the last sale day is
 refused, because implied volatility drops after a report and this tool holds it still. For the same reason past windows
 with a report in them are left out: their jumps are not in the price of an option that covers no report.
-bars: saved get_equity_historicals output (daily, adjustment_type split, five years when the stock has them).
+bars: saved get_equity_historicals output (daily, adjustment_type split, five years when the stock has them). Left out,
+all such pulls saved today are used.
 
 Buys at the ask, sells at the bid, $0.04 fees each way, implied volatility held where it is now. For every past
 window with the same number of sessions: would the stock's best daily price have lifted the bid to +50%? If not, sell
@@ -39,6 +44,7 @@ sys.path.insert(0, ROOT)
 from quant.formulas import implied_vol  # noqa: E402
 
 ET, RATE, FEE = ZoneInfo("America/New_York"), 0.037, 0.04
+ARCHIVE = os.path.join(ROOT, "data", "archive")
 
 
 def price(kind, S, K, T, v):
@@ -50,11 +56,36 @@ def price(kind, S, K, T, v):
     return K * math.exp(-RATE * T) * norm.cdf(q - d1) - S * norm.cdf(-d1)
 
 
+def payload(t):
+    return json.JSONDecoder().raw_decode(t[t.index('{"data"'):])[0]["data"]
+
+
+def saved(tool, now):
+    """[(time, input, data)] for one Robinhood tool from today's saved pulls, oldest first."""
+    out, f = [], os.path.join(ARCHIVE, "robinhood", f"{now.astimezone(ET).date()}.jsonl.gz")
+    for line in gzip.open(f, "rt") if os.path.exists(f) else ():
+        if f'"tool": "{tool}"' in line[:300]:
+            r = json.loads(line)
+            try:
+                row = (datetime.fromisoformat(r["ts_utc"]), r["input"], payload(r["output"]))
+            except (KeyError, TypeError, ValueError):
+                continue                                      # an error message, not data
+            out += [row] if row[0] <= now else []
+    return sorted(out, key=lambda x: x[0])
+
+
+def saved_bars(now):
+    return join_bars(d["results"] for _, i, d in saved("get_equity_historicals", now) if i.get("interval") == "day"
+                     and i.get("adjustment_type", "split") == "split" and i.get("bounds", "regular") == "regular")
+
+
 def load_bars(paths):
+    return join_bars(payload(open(p).read())["results"] for p in paths)
+
+
+def join_bars(pulls):
     out = {}
-    for p in paths:
-        t = open(p).read()
-        d = json.JSONDecoder().raw_decode(t[t.index('{"data"'):])[0]["data"]["results"]
+    for d in pulls:
         for r in d:
             b = [x for x in r["bars"] if not x.get("interpolated")]
             f = pd.DataFrame({k: [float(x[k + "_price"]) for x in b] for k in ("high", "low", "close")},
@@ -94,6 +125,37 @@ def report_days(bars, reports):
             if t < first - pd.Timedelta(days=45) and hi > lo:
                 out[lo + int(size[lo:hi].argmax())] = True
     return out
+
+
+def sell_day(expiry):
+    """The last day to sell: three sessions before expiry."""
+    e = datetime.fromisoformat(str(expiry)).date()
+    return mcal.get_calendar("NYSE").schedule(start_date=e - timedelta(days=15), end_date=e).index[-4].date()
+
+
+def saved_cands(now, minutes=20):
+    """(candidates, reasons for those left out) from the option and stock quotes saved in the last 20 minutes."""
+    with open(os.path.join(ROOT, "paper_trading", "real_rules.json")) as f:
+        R = json.load(f)
+    with gzip.open(os.path.join(ARCHIVE, "option_instruments.csv.gz"), "rt", newline="") as f:
+        facts = {r["id"]: r for r in csv.DictReader(f)}
+    newest = lambda tool, key: {r["quote"][key]: r["quote"] for _, _, d in saved(tool, now) for r in d["results"] if r.get("quote")}
+    stocks, out, left = newest("get_equity_quotes", "symbol"), [], []
+    for k, q in newest("get_option_quotes", "instrument_id").items():
+        t, c = datetime.fromisoformat(q["updated_at"]), facts.get(k)
+        if now - t > timedelta(minutes=minutes) or not c or c["symbol"] in R["allowed_tickers"]:
+            continue
+        s, bid, ask = stocks.get(c["symbol"]), float(q["bid_price"]), float(q["ask_price"])
+        name, cost, gap = f"{c['symbol']} {float(c['strike']):g} {c['type']}", 100 * ask + 2 * FEE, 200 * (ask - bid) / (ask + bid) if ask else 200
+        why = (f"costs ${cost:.2f}" if cost > R["sleeves"]["small"]["max_loss"] else f"gap {gap:.1f}%" if bid <= 0 or gap > R["other_tickers"]["max_option_gap_pct"] + 1e-9
+               else f"open interest {q['open_interest']}" if q["open_interest"] < R["other_tickers"]["min_open_interest"]
+               else "no stock price within 5 minutes" if not s or abs(t - datetime.fromisoformat(s["venue_bid_time"])) > timedelta(minutes=5) else "")
+        if why:
+            left.append(f"{name} ({why})")
+            continue
+        out.append({"symbol": c["symbol"], "kind": c["type"], "strike": float(c["strike"]), "expiry": c["expiration_date"], "bid": bid, "ask": ask,
+                    "sell_by": str(sell_day(c["expiration_date"])), "spot": (float(s["bid_price"]) + float(s["ask_price"])) / 2, "id": k})
+    return out, left
 
 
 def usual_vol(r, n):
@@ -213,18 +275,25 @@ def log_row(c, now, said=None):
 
 def main(argv=None):
     ap = argparse.ArgumentParser(description=__doc__.split("\n")[0])
-    ap.add_argument("--cands", required=True)
-    ap.add_argument("--bars", required=True, nargs="+")
+    src = ap.add_mutually_exclusive_group(required=True)
+    src.add_argument("--cands")
+    src.add_argument("--saved", action="store_true", help="judge the option quotes saved in the last 20 minutes")
+    ap.add_argument("--bars", nargs="+")
     ap.add_argument("--now")
     ap.add_argument("--log")
     ap.add_argument("--pick", type=int, default=1)
     ap.add_argument("--said", choices=["SKIP"], help="the user is told SKIP although the tool says TAKE")
     a = ap.parse_args(argv)
     now = datetime.fromisoformat(a.now.replace("Z", "+00:00")) if a.now else datetime.now(timezone.utc)
-    bars, done, saved = load_bars(a.bars), [], load_reports()
-    for c in json.load(open(a.cands)):
+    bars, done, reports = load_bars(a.bars) if a.bars else saved_bars(now), [], load_reports()
+    cands, left = saved_cands(now) if a.saved else (json.load(open(a.cands)), [])
+    if left:
+        print("left out: " + ", ".join(left))
+    if not cands:
+        print("nothing to judge: no option quote saved in the last 20 minutes passes. Pull quotes, then run tools/archive_pulls.py")
+    for c in cands:
         if c.get("earnings") != "none":
-            c["reports"] = c.get("reports") or saved.get(c.get("symbol"), [])
+            c["reports"] = c.get("reports") or reports.get(c.get("symbol"), [])
             c["earnings"] = c.get("earnings") or next((d for d in c["reports"] if d >= str(now.astimezone(ET).date())), None)
         try:
             done.append(judge(c, bars[c["symbol"]], now))

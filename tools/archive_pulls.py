@@ -19,7 +19,7 @@ A call that lists three or more tickers held in the user's other accounts is ski
 learned at run time and never written), and so is every id in data/archive/withheld_ids.txt.
 Days are US Eastern dates. Times are UTC as the tools returned them.
 """
-import csv, glob, gzip, hashlib, io, json, os, re, sys
+import csv, functools, glob, gzip, hashlib, io, json, os, re, sys
 from datetime import datetime, timezone
 from zoneinfo import ZoneInfo
 
@@ -39,7 +39,7 @@ WEB = {"WebSearch", "WebFetch"}
 PRIVATE_SHA = {"317e918e4ee5313a9c19c9de84c075e33a6017cd6e63ac92c4f337ff15160df8",
                "f831c3a29d05f41f18e811d354c1e6f60be815534a2f71a17c426527f09eb1b3"}
 PRIVATE_LENS = {8, 7}
-TOKEN = re.compile(r"[A-Za-z0-9]+")
+TOKEN = re.compile(r"[A-Za-z0-9]{%d,}" % min(PRIVATE_LENS))      # shorter words cannot hold a private token
 ACCT_FIELD = re.compile(r'((?:\\)?"(?:rhs_)?account_number(?:\\)?"\s*:\s*(?:\\)?")(\d{5,12})')
 # Broker setting on order reviews. The value is dropped, null keeps the JSON valid.
 SETTING = re.compile(r'(\\*"customer_approval_required\\*"\s*:\s*)(?:true|false)')
@@ -50,6 +50,7 @@ WITHHELD = os.path.join(ARCH, "withheld_ids.txt")   # single calls left out by h
 SAVED = re.compile(r"(?:Full output saved to:|Output has been saved to)\s+(/\S+?)\.?(?=\s|$)")
 
 
+@functools.lru_cache(maxsize=None)            # the same words come up thousands of times
 def _private_spans(tok):
     """(start, end) of every private token inside tok, matched case-insensitively anywhere in the
     token (the old plain-text check matched substrings, so this keeps that behavior)."""
@@ -77,7 +78,7 @@ def _redact(tok):
 
 def learn_accounts(text):
     """Remember every account number that appears in an account_number field."""
-    for m in ACCT_FIELD.finditer(text):
+    for m in ACCT_FIELD.finditer(text) if "account_number" in text else ():
         if len(m.group(2)) >= 8:      # shorter ones are made-up test numbers, and they turn up inside real volumes
             KNOWN_ACCTS.add(m.group(2))
 
@@ -88,21 +89,25 @@ def whole(n):
 
 
 def mask(s):
+    # The plain "in" checks only save time: these patterns cannot match without that text.
     for n in sorted(KNOWN_ACCTS, key=len, reverse=True):
-        s = whole(n).sub("ending-" + n[-4:], s)
-    s = ACCT_FIELD.sub(lambda m: m.group(1) + "ending-" + m.group(2)[-4:], s)
-    s = SETTING.sub(lambda m: m.group(1) + "null", s)
+        if n in s:
+            s = whole(n).sub("ending-" + n[-4:], s)
+    if "account_number" in s:
+        s = ACCT_FIELD.sub(lambda m: m.group(1) + "ending-" + m.group(2)[-4:], s)
+    if "customer_approval_required" in s:
+        s = SETTING.sub(lambda m: m.group(1) + "null", s)
     return TOKEN.sub(lambda m: _redact(m.group(0)), s)
 
 
 def leaks(s):
     """Reasons a masked string must not be written (empty list when clean)."""
-    out = [f"account number ending {n[-4:]}" for n in KNOWN_ACCTS if whole(n).search(s)]
-    if ACCT_FIELD.search(s):
+    out = [f"account number ending {n[-4:]}" for n in KNOWN_ACCTS if n in s and whole(n).search(s)]
+    if "account_number" in s and ACCT_FIELD.search(s):
         out.append("unmasked account_number field")
-    if SETTING.search(s):
+    if "customer_approval_required" in s and SETTING.search(s):
         out.append("broker approval setting")
-    if any(_private_spans(t) for t in TOKEN.findall(s) if len(t) >= min(PRIVATE_LENS)):
+    if any(_private_spans(t) for t in TOKEN.findall(s)):
         out.append("private name token")
     return out
 

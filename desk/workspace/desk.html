@@ -144,7 +144,7 @@ function drawProps(list){
   $("props").innerHTML=open.length?open.map(p=>`<div class="prop"><b>${esc(p.title)}</b><div class="row"><span>Limit ${esc(p.limit)}</span><span>Max loss ${esc(money(p.max_loss))}</span><span>Max gain ${esc(money(p.max_gain))}</span><span>Expires ${esc(p.expiry)}</span></div><p>${esc(p.why)}</p><div class="say">${esc(p.status==="approved"?"Approved in chat":"Waiting for your yes in chat")}</div></div>`).join(""):'<p class="empty">No proposals. None will appear until a strategy reaches the last station.</p>';
 }
 function drawNotes(list){
-  $("notes").innerHTML=list.length?list.map(n=>`<div class="note"><div class="who ${n.from==="claude"?"claude":""}">${n.from==="claude"?"Claude":"Jack"}<time>${esc(n.at?new Date(n.at).toLocaleString([], {month:"short",day:"numeric",hour:"numeric",minute:"2-digit"}):"")}</time></div><div>${esc(n.text)}</div></div>`).join(""):'<p class="empty">No notes yet.</p>';
+  $("notes").innerHTML=list.length?list.map(n=>`<div class="note"><div class="who ${n.from==="claude"?"claude":""}">${n.from==="claude"?"Claude":"You"}<time>${esc(n.at?new Date(n.at).toLocaleString([], {month:"short",day:"numeric",hour:"numeric",minute:"2-digit"}):"")}</time></div><div>${esc(n.text)}</div></div>`).join(""):'<p class="empty">No notes yet.</p>';
 }
 drawPipe();
 

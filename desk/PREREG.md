@@ -28,7 +28,7 @@ Nothing here changes after results are seen. Changes go under "Amendments" at th
 7. Then 20 paper trades live with the gamma gate logged. Live mean must not be worse than the backtest mean minus two standard errors.
 
 ## Bookkeeping
-- Every variant tried is logged in desk/registry.csv (family, variant, period, n, mean, t, verdict). Nothing is deleted.
+- Every variant tried is logged in desk/registry.csv (family, variant, period, n, mean, t, verdict). Nothing is deleted. The risk gate treats a strategy as passed only if its verdict there is exactly PASS.
 - "Profitable" means passing this bar. If nothing passes, the report says so.
 
 ## Amendments

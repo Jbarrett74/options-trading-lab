@@ -16,6 +16,12 @@ Stages
   order text. PASS is still not approval: CLAUDE.md requires the user's explicit yes for each order.
 
 Exit codes: 0 PASS, 1 FAIL, 3 DRAFT.
+
+prop.json, one bought call or put ("earnings" is the next report date, or "none" for a fund, and may be left out only on
+SPY, QQQ and IWM. "stage" is one of the three above):
+{"id": "IDEA-NU-13.5C-20270115", "sleeve": "small", "ticker": "NU", "expiry": "2027-01-15", "qty": 1, "direction": "debit",
+ "limit": 0.38, "take_profit": 0.57, "time_stop": "2027-01-12T15:00:00-05:00", "earnings": "2027-02-24", "stage": "propose",
+ "legs": [{"right": "C", "side": "long", "strike": 13.5, "ratio": 1, "expiry": "2027-01-15", "instrument_id": "..."}]}
 """
 import argparse, copy, csv, glob, json, math, os, re, sys
 from datetime import date, datetime, timedelta, timezone

@@ -4,7 +4,7 @@ Do not use this page for decisions. It mixes three sets of money limits, lists a
 
 ## Finished items
 
-(none yet)
+- 2026-12-23: the user's three changes made (any big, heavily traded stock or fund, two small trades at once, one idea every market day). A second checker found 15 holes in tools/risk_gate.py, for example a bought call entered with the wrong sign counted as $0 risk. All closed, each one tried again and now in tests/test_risk_gate.py. The odds tool no longer counts past earnings jumps. New: tools/idea_candidates.py, which turns a live scan into the day's candidates. tools/archive_pulls.py takes 9 seconds instead of 38.
 
 ## The old page, as it was on 2026-12-22
 

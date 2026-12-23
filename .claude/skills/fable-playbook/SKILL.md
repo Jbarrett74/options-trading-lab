@@ -34,6 +34,8 @@ The main session plans, checks reports against raw data and writes the answer. T
 - A report is evidence. Check any number you will repeat to the user.
 
 ## 3. Trade idea, in this order. Stop at the first fail.
+The daily 10:07am idea is the exception: it is always sent, as a SKIP if anything here fails (desk/RULEBOOK.md, section 3, step 4).
+
 1. What is already open, and the two trades added together. If they fight each other, settle the open one first or pass. The combined result is the first line of any pitch.
 2. One of the two small-trade slots is free, the trade fits $60 and $200, and no loss pause is on. It is a single call or put on SPY, QQQ, IWM or another big, heavily traded stock or fund (numbers in real_rules.md, the gate checks them). Before pitching a stock, read the private notes on the desk page.
 3. The price is what it really costs: buy at the ask, sell at the bid, plus fees. The odds come from real option prices and past moves (tools/idea_odds.py), with the max loss, the max gain and the average result.
