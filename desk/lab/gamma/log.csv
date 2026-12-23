@@ -7,3 +7,10 @@ date,time_et,ticker,event,spot,ref_spot,net_gex,net_gex_short_all,regime,gate_vo
 2026-12-18,10:11,SPY,map_am,718.84,,2855396126,-17258758013,positive,bullish,721.67,718.42,715.04,near_flip,near_flip,positive,725.0,710.0,2026-12-18 2026-12-21 2026-12-22 2026-12-23 2026-12-24,310,,,,,,,,,,,,desk/lab/gamma/snapshots/SPY_2026-12-18_am.csv,
 2026-12-21,10:17,SPY,map_am,730.68,,5953645176,-11398548823,positive,bullish,723.98,722.57,707.11,positive,positive,positive,734.0,722.0,2026-12-21 2026-12-22 2026-12-23 2026-12-24 2026-12-28,310,,,,,,,,,,,,desk/lab/gamma/snapshots/SPY_2026-12-21_am.csv,
 2026-12-22,10:11,SPY,map_am,726.49,,1584412711,-12010408551,positive,bullish,732.22,726.59,722.19,negative,near_flip,positive,733.0,720.0,2026-12-22 2026-12-23 2026-12-24 2026-12-28 2026-12-29,310,,,,,,,,,,,,desk/lab/gamma/snapshots/SPY_2026-12-22_1011ET.csv,
+2026-12-15,16:00,SPY,close_am,688.57,696.95,,,,,,,,,,,,,,,1.2024,1.2985,,,,,,,,,,,backfilled 2026-12-23 from Robinhood 5-minute bars starting at or after 10:12
+2026-12-16,16:00,SPY,close_am,696.15,690.88,,,,,,,,,,,,,,,0.7628,1.5702,,,,,,,,,,,backfilled 2026-12-23 from Robinhood 5-minute bars starting at or after 10:12
+2026-12-17,16:00,SPY,close_am,719.14,712.01,,,,,,,,,,,,,,,1.0014,1.142,,,,,,,,,,,backfilled 2026-12-23 from Robinhood 5-minute bars starting at or after 10:11
+2026-12-18,16:00,SPY,close_am,727.39,718.84,,,,,,,,,,,,,,,1.1894,1.3508,,,,,,,,,,,backfilled 2026-12-23 from Robinhood 5-minute bars starting at or after 10:11
+2026-12-21,16:00,SPY,close_am,731.48,730.68,,,,,,,,,,,,,,,0.1095,0.65,,,,,,,,,,,backfilled 2026-12-23 from Robinhood 5-minute bars starting at or after 10:17
+2026-12-22,16:00,SPY,close_am,728.7,726.49,,,,,,,,,,,,,,,0.3042,0.6194,,,,,,,,,,,backfilled 2026-12-23 from Robinhood 5-minute bars starting at or after 10:11
+2026-12-23,10:12,SPY,map_am,730.59,,5321940434,-15393887322,positive,bullish,729.18,727.32,725.69,near_flip,near_flip,positive,734.0,726.0,2026-12-23 2026-12-24 2026-12-28 2026-12-29 2026-12-30,310,,,,,,,,,,,,desk/lab/gamma/snapshots/SPY_2026-12-23_1012ET.csv,
