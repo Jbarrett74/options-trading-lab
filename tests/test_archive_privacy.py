@@ -42,8 +42,8 @@ class Masking(unittest.TestCase):
             self.assertNotRegex(out, "true|false")
 
     def test_other_accounts_are_never_saved(self):
-        self.assertTrue(A.other_account({"account_number": "111112222"}))
-        self.assertTrue(A.other_account({"rhs_account_number": "111112222"}))
+        self.assertTrue(A.other_account({"account_number": "1" * 5 + "2" * 4}))
+        self.assertTrue(A.other_account({"rhs_account_number": "1" * 5 + "2" * 4}))
         self.assertFalse(A.other_account({"account_number": "11111" + A.TRADING_ACCOUNT}))
         self.assertFalse(A.other_account({"symbols": ["SPY"]}))
 

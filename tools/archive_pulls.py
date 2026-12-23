@@ -193,7 +193,7 @@ def payload(txt):
 
 
 def other_account(inp):
-    """True when a call names an account that is not the trading account (the user's private investing account)."""
+    """True when a call names an account that is not the trading account."""
     if not isinstance(inp, dict):
         return False
     return any(str(inp[k])[-4:] != TRADING_ACCOUNT for k in ("account_number", "rhs_account_number") if inp.get(k))
