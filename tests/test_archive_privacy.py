@@ -41,6 +41,10 @@ class Masking(unittest.TestCase):
             json.loads(out)
             self.assertNotRegex(out, "true|false")
 
+    def test_balances_are_never_saved(self):
+        self.assertIsNone(A.kind("mcp__Robinhood_Trading__get_portfolio"))
+        self.assertIsNotNone(A.kind("mcp__Robinhood_Trading__get_option_positions"))
+
     def test_other_accounts_are_never_saved(self):
         self.assertTrue(A.other_account({"account_number": "1" * 5 + "2" * 4}))
         self.assertTrue(A.other_account({"rhs_account_number": "1" * 5 + "2" * 4}))

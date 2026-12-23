@@ -165,3 +165,8 @@ Read this first when picking up the work.
 - gamma_late (12/22), buying SPY's late-day move when dealers are short gamma: failed on 2023 to 2026 (+$0.08 a trade). Retired.
 - Costs are the main drag. $1-wide SPY spreads lose $7 to $11 a trade after the bid/ask (modeled).
 - Wed 12/23, 8:30am ET: PCE, Q3 GDP, durable goods and jobless claims. Core PCE for November came in at 3.4% on the year, 3.3% in October (https://www.bea.gov/news/2026/personal-income-and-outlays-november-2026). The other three: not checked. New home sales (10am): not checked.
+
+## Moved from STATUS.md on 2026-12-23, 11:55am ET
+- The user said no to closing the IWM put spread on 12/17.
+- The 12/15 advice "Don't hold both" was about a bullish IWM trade next to the put spread.
+- 12/23, 1:43am: "i want to risk my whole account on this now actaully" (a short-term trade Wednesday morning). NOT applied. ADVICE, 5am: pass, stay at $60. Asked: raise it to all the cash for one trade today? No answer means no.

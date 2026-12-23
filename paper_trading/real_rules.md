@@ -19,7 +19,7 @@ Every rule says who set it. A rule is the user's only with a quote and a date. T
 
 ## Claude's defaults (the user can change or strike any of them)
 - The IWM put spread opened 2026-12-15 does not count toward one at a time. The user saw both risks added up on 12/18 but was never asked about this exception. It let the 278 call through on 12/22.
-- Tickers SPY, QQQ, IWM for every real trade. The user confirmed those three for the daily routine (12/13) and said any ticker for one trade (11/27).
+- Tickers SPY, QQQ, IWM for every real trade. The user confirmed those three for the daily routine (12/13) and said any ticker for one trade (11/27). On 2026-12-23 the user objected: "You have not given me a single good trade since we have started using only IWM, SPY, and QQQ and things like that." Claude asked for a yes to open the list and to allow two small trades at once. Until that yes, both rules stand.
 - On the set sell date Claude asks, and sells only after a yes.
 - The kill switch is this pause: no new real trades for the rest of the week (Monday to Friday) after 3 losses in a row or after $120 realized loss in a week. tools/risk_gate.py works it out from Robinhood's fills. The 3 and an older $60 week were in the rules by 11/20, and who set them is not found. On 12/13 Claude made the $60 into $120 without saying so.
 - No naked options. A bought call or put can lose only its price plus fees.

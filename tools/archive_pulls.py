@@ -28,7 +28,8 @@ ET = ZoneInfo("America/New_York")
 SKIP = {"get_accounts", "get_bank_accounts", "get_banking_transactions", "get_credit_card_account",
         "get_credit_transactions", "get_crypto_account_onboarding_info", "get_limited_margin_upgrade_info",
         "get_option_level_upgrade_info", "get_trade_approval_setting", "get_trade_approvals",
-        "decline_trade_approval"}
+        "decline_trade_approval",
+        "get_portfolio"}   # account value and cash: not for a public repo, and no tool reads them
 TRADING_ACCOUNT = "8530"   # last 4 digits. Calls about any other account are never saved: this repo is public.
 WEB = {"WebSearch", "WebFetch"}
 # SHA-256 of lower-case private tokens (the user's email handle and school label). The plain
@@ -244,7 +245,7 @@ def main():
     for (group, day), recs in sorted(days.items()):
         os.makedirs(os.path.join(ARCH, group), exist_ok=True)
         path = os.path.join(ARCH, group, f"{day}.jsonl.gz")
-        allr = load_day(path)
+        allr = {i: r for i, r in load_day(path).items() if r.get("tool") not in SKIP}
         for r in recs:
             allr[r["id"]] = r
         for r in allr.values():
