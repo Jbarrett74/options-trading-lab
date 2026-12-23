@@ -41,6 +41,12 @@ class Masking(unittest.TestCase):
             json.loads(out)
             self.assertNotRegex(out, "true|false")
 
+    def test_other_accounts_are_never_saved(self):
+        self.assertTrue(A.other_account({"account_number": "111112222"}))
+        self.assertTrue(A.other_account({"rhs_account_number": "111112222"}))
+        self.assertFalse(A.other_account({"account_number": "11111" + A.TRADING_ACCOUNT}))
+        self.assertFalse(A.other_account({"symbols": ["SPY"]}))
+
     def test_other_numbers_untouched(self):
         A.learn_accounts('"account_number": "123456789"')
         s = '{"volume": 987654320, "open_interest": 12345}'

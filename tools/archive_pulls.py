@@ -29,6 +29,7 @@ SKIP = {"get_accounts", "get_bank_accounts", "get_banking_transactions", "get_cr
         "get_credit_transactions", "get_crypto_account_onboarding_info", "get_limited_margin_upgrade_info",
         "get_option_level_upgrade_info", "get_trade_approval_setting", "get_trade_approvals",
         "decline_trade_approval"}
+TRADING_ACCOUNT = "8530"   # last 4 digits. Calls about any other account are never saved: this repo is public.
 WEB = {"WebSearch", "WebFetch"}
 # SHA-256 of lower-case private tokens (the user's email handle and school label). The plain
 # strings are kept out of the repo on purpose. Matching tokens are replaced with "[redacted]".
@@ -191,13 +192,20 @@ def payload(txt):
         return None
 
 
+def other_account(inp):
+    """True when a call names an account that is not the trading account (the user's private investing account)."""
+    if not isinstance(inp, dict):
+        return False
+    return any(str(inp[k])[-4:] != TRADING_ACCOUNT for k in ("account_number", "rhs_account_number") if inp.get(k))
+
+
 def main():
     uses, results = scan()
     days = {}
     oq, oi, eq = [], [], []
     for tid, (ts, name, inp) in uses.items():
         k = kind(name)
-        if k is None or tid not in results or not ts:
+        if k is None or tid not in results or not ts or other_account(inp):
             continue
         group, tool = k
         t = datetime.fromisoformat(ts.replace("Z", "+00:00"))
