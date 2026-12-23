@@ -20,3 +20,7 @@ backtests/spy_1min/data/candles_1m.csv.gz is stored newest first until October 2
 ## The SPY 1-minute file has no August 2016 (found 2026-12-22)
 
 backtests/spy_1min/data/candles_1m.csv.gz has no bars for August 2016 (23 sessions). July 2016 is stored twice instead, 15,318 exact copies. desk/lab/engine.py and the desk strategies drop the copies, so July is right and August 2016 is simply missing from every SPY intraday test. Daily closes are not affected.
+
+## Robinhood's daily highs for cheap options are often wrong (found 2026-12-23)
+
+Checked on 2,346 option days (IWM and SPY calls, 2018 to 2026). The high is more than 10% above fair value on 17% of days, sometimes 10 times too high. Closes are clean. Never count a high as a fill unless the ETF's own high that day supports the price at that day's implied vol. Do not add a cushion to the vol: 15% more vol makes a cheap option look worth 1.69 times as much. Working filter: rule "fixed" in desk/lab/strategies/exit_rule/real.py.
