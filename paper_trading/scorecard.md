@@ -1,6 +1,6 @@
 # Real-money scorecard (account ending 8530)
 
-Source: Robinhood realized P&L and trade history, pulled 2026-12-18. Every fill rechecked against Robinhood's order list on 2026-12-22. Open positions as of 2026-12-24 10:46am ET. Robinhood is the authority. Every run that touches a real position updates this file.
+Source: Robinhood realized P&L and trade history, pulled 2026-12-18. Every fill rechecked against Robinhood's order list on 2026-12-22. Open positions as of 2026-12-24, prices at 10:45am and orders at 10:59am ET. Robinhood is the authority. Every run that touches a real position updates this file.
 
 ## All time
 
