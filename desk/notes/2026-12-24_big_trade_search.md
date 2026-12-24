@@ -35,3 +35,10 @@ The user said "ececute coreweave forget about the limits" before the two outside
 
 ## Sell order
 4.45 GTC, placed 10:59am ET after the user's "Sell CoreWeave at 4.45" (order 6b2d4152). The option was 2.95/3.05. From about that price the test filled 4.45 about 64% of the time and 5.95 about 49%, and both averaged about the same as selling right then.
+
+## Second check on the sell price (separate agent that did not see the other work, rerun and matched, 11:01am ET)
+Every figure is against selling right then at 2.82.
+- If the stock moves only as much as the option prices in (5.0% a day), 4.45 averages +$3 and fills 59% of the time, 5.95 averages +$3 and fills 44%, and no order averages $0.
+- If it keeps moving the way it has since it listed (6.6% a day), they average +$48 (68%), +$82 (55%) and +$221.
+- With no order the option ends near zero 69% of the time and beats selling right then only 18 to 22% of the time. Over half of its average comes from the best 5% of outcomes. If moves run 20% under what the option prices in, it averages -$103.
+- The checker would use no order. Claude kept 4.45, because a single trade gets the typical result and not the average, and the better average rests on a forecast nobody can check.
