@@ -189,13 +189,14 @@ date,group,tool,calls
 2026-12-24,robinhood,get_earnings_results,14
 2026-12-24,robinhood,get_equity_analyst_ratings,1
 2026-12-24,robinhood,get_equity_fundamentals,5
-2026-12-24,robinhood,get_equity_historicals,17
+2026-12-24,robinhood,get_equity_historicals,18
 2026-12-24,robinhood,get_equity_positions,1
 2026-12-24,robinhood,get_equity_quotes,31
 2026-12-24,robinhood,get_option_chains,2
-2026-12-24,robinhood,get_option_instruments,101
+2026-12-24,robinhood,get_option_historicals,1
+2026-12-24,robinhood,get_option_instruments,105
 2026-12-24,robinhood,get_option_orders,16
-2026-12-24,robinhood,get_option_positions,13
+2026-12-24,robinhood,get_option_positions,14
 2026-12-24,robinhood,get_option_quotes,27
 2026-12-24,robinhood,get_sec_filing_index,3
 2026-12-24,robinhood,place_option_order,3
