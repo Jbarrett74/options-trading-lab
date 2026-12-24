@@ -16,7 +16,7 @@ The user asked for one single call or put, bigger than the $60 and $200 limits. 
 - Every other CRWV expiry and strike in reach came out worse.
 
 ## Bought
-The user said "ececute coreweave forget about the limits" before the two outside checks were back. 1 contract filled at 2.97 at 10:36am ET, stock about 57.05. Above $3.00 this option trades in 5-cent steps, so the sell choices are 4.45 (about +50%) or 5.95 (double). For 4.45 the stock has to reach about $61 in the next few days, $65 by Jan 15 or $69 by Feb 1.
+The user said "ececute coreweave forget about the limits" before the two outside checks were back. 1 contract filled at 2.97 at 10:36am ET, stock 57.10 at 10:35am. Above $3.00 this option trades in 5-cent steps, so the sell choices are 4.45 (about +50%) or 5.95 (double). For 4.45 the stock has to reach about $61 in the next few days, $65 by Jan 15 or $69 by Feb 1.
 
 ## News check (agent, web, 10:35am ET)
 - Good: +6.6% on Dec 23 after Altimeter bought back in (https://thecryptobasic.com/2026/12/24/coreweave-stock-jumps-over-6-after-altimeter-discloses-renewed-investment/). The company says funding for its backlog is covered through 2027 (https://www.coreweave.com/news/coreweave-advances-financing-strategy-to-fund-existing-backlog-through-2027).

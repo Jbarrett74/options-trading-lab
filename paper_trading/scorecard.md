@@ -1,6 +1,6 @@
 # Real-money scorecard (account ending 8530)
 
-Source: Robinhood realized P&L and trade history, pulled 2026-12-18. Every fill rechecked against Robinhood's order list on 2026-12-22. Open positions as of 2026-12-24 10:37am ET. Robinhood is the authority. Every run that touches a real position updates this file.
+Source: Robinhood realized P&L and trade history, pulled 2026-12-18. Every fill rechecked against Robinhood's order list on 2026-12-22. Open positions as of 2026-12-24 10:46am ET. Robinhood is the authority. Every run that touches a real position updates this file.
 
 ## All time
 
@@ -14,11 +14,11 @@ Source: Robinhood realized P&L and trade history, pulled 2026-12-18. Every fill 
 | 12/8 | NVDA 170/172 call spread exp 12/18 | 0.80 on 11/12 | 0.04 | -$76 |
 | 12/24 | IWM 278 call exp 1/15 (small trade 1 of 20) | 0.59 on 12/22 | 0.76 | +$17 |
 | open | IWM 253/251 put spread exp 1/15 | 0.55 on 12/15 | worth 0.105 mid, 0.09 to sell now, sell order 1.10 working | about -$45 to -$46 |
-| open | CRWV 70 call exp 2/19 (one big trade, not one of the 20 small ones) | 2.97 on 12/24 | worth 2.94 mid, 2.91 to sell now, no sell order yet | about -$3 to -$6 |
+| open | CRWV 70 call exp 2/19 (one big trade, not one of the 20 small ones) | 2.97 on 12/24 | worth 2.875 mid, 2.82 to sell now, no sell order yet | about -$10 to -$15 |
 
 - Realized: +$43 before fees (+$26 through 12/8 from Robinhood, plus $17 on 12/24). The repo ledger says +$42.72. The gap is fees taken off some rows. The exact fees charged in November: not found.
-- Including both open trades: about -$5 to -$9 all time.
-- First four closed trades (11/11 to 11/16): +$130. Everything since (12/1 on, the open IWM spread included): about -$132 to -$133.
+- Including both open trades: about -$11 to -$18 all time.
+- First four closed trades (11/11 to 11/16): +$130. Everything since (12/1 on, both open trades included): about -$141 to -$148.
 - Account value and cash are kept off this public page.
 
 ## What happened after each exit (from Robinhood daily closes)
