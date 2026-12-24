@@ -182,3 +182,19 @@ Read this first when picking up the work.
 - Daily ideas, odds and results: desk/ideas.csv. 12/23: NU 13.5 call and 22 more, all skip. Told the user to expect no new trade 12/24 (desk/notes/2026-12-23_single_stock_idea.md). On 234 past IWM and SPY options the tool never said TAKE and its ranking showed no skill. desk/results/idea_odds_check.md
 - Ten SPY signals (12/23, modeled): none passed. desk/results/batch1223.md
 - ADVICE, 12/23: let both sell orders work. The call needs IWM near 269 on 12/24 or 269.60-270.40 by the 12/28 close, the spread near 247.
+
+Moved from STATUS.md on 2026-12-24, 10:20am ET, when the IWM 278 call was sold:
+
+- ADVICE, 12/15: "Don't hold both, because they cancel each other out". Claude broke this on 12/22.
+**B. IWM 278 call, exp Fri 1/15/2027, x1. Needs IWM to rise. Small trade 1 of 20.**
+- Paid 0.59 on 12/22, most it can lose $59.02. Sell order working at 0.89 GTC (6b2ab985), about +$30 if it fills.
+- ACTION: ask about selling it on Tue 1/12 at the 10:07am run. Deadline 3pm ET, before CPI on 1/13. If it stays open, ask again before 1/15, because with IWM above 278 it can turn into 100 shares, about $27,800.
+- It is one of two small trades allowed. One slot is free only because Claude does not count the spread, so three trades could be open. $85.94 is left under $200.
+
+**Together**
+- Call sells and spread dies, about -$25. Spread sells and call dies, about -$4. Both die, about -$114. Both sell, about +$85.
+- Odds from 12/22 1:26pm prices: call sells at 0.89 about 62% (51 to 69), spread sells at 1.10 about 17% (14 to 21), neither about 26%. The pair ends ahead of the $114 paid about 10% of the time if both are kept, about 17% if the call is sold. [Likely, modeled]
+- DECISION, 12/22: "Keep both trades". Claude had suggested selling the call, about 60% sure, and the user said no. The user reopened it on 12/24.
+- If the call closes under 0.60 before the spread wins, that is a third loss in a row and pauses new trades for that week.
+- ADVICE, 12/24, 10:08am, the user asked: sell the call (bid 0.75), keep the spread. Waiting needs an 84% fill rate, past moves say 60 to 83%. No yes yet.
+- 12/24, 12:50am: "whatever is in my whole account im willing to risk on the higest bet you have on something tomorrow". ADVICE: pass. Asked if the user wants one NU call priced after the open. $60 and $200 stay until a yes to one exact trade.

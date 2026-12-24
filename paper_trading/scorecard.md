@@ -1,6 +1,6 @@
 # Real-money scorecard (account ending 8530)
 
-Source: Robinhood realized P&L and trade history, pulled 2026-12-18. Every fill rechecked against Robinhood's order list on 2026-12-22. Open positions as of 2026-12-23 10:16am ET. Robinhood is the authority. Every run that touches a real position updates this file.
+Source: Robinhood realized P&L and trade history, pulled 2026-12-18. Every fill rechecked against Robinhood's order list on 2026-12-22. Open positions as of 2026-12-24 10:18am ET. Robinhood is the authority. Every run that touches a real position updates this file.
 
 ## All time
 
@@ -12,12 +12,12 @@ Source: Robinhood realized P&L and trade history, pulled 2026-12-18. Every fill 
 | 11/16 | SPY 760/759 put spread | 0.37 on 11/12 | 0.81 | +$44 |
 | 12/3 | SPY 755 call exp 12/4 | 0.31 on 12/1 | 0.03 | -$28 |
 | 12/8 | NVDA 170/172 call spread exp 12/18 | 0.80 on 11/12 | 0.04 | -$76 |
-| open | IWM 253/251 put spread exp 1/15 | 0.55 on 12/15 | worth 0.20 mid, 0.19 to sell now, sell order 1.10 working | about -$35 to -$36 |
-| open | IWM 278 call exp 1/15 (small trade 1 of 20) | 0.59 on 12/22 | worth 0.52 mid, 0.51 to sell now, sell order 0.89 working | about -$7 to -$8 |
+| 12/24 | IWM 278 call exp 1/15 (small trade 1 of 20) | 0.59 on 12/22 | 0.76 | +$17 |
+| open | IWM 253/251 put spread exp 1/15 | 0.55 on 12/15 | worth 0.105 mid, 0.09 to sell now, sell order 1.10 working | about -$45 to -$46 |
 
-- Realized: +$26 (Robinhood, before fees). The repo ledger says +$25.76. The $0.24 gap is fees taken off three rows. The exact fees charged in November: not found.
-- Including the two open IWM trades: about -$16 to -$18 all time.
-- First four closed trades (11/11 to 11/16): +$130. Everything since (12/1 on, open IWM trades included): about -$146 to -$148.
+- Realized: +$43 before fees (+$26 through 12/8 from Robinhood, plus $17 on 12/24). The repo ledger says +$42.72. The gap is fees taken off some rows. The exact fees charged in November: not found.
+- Including the open IWM spread: about -$2 to -$3 all time.
+- First four closed trades (11/11 to 11/16): +$130. Everything since (12/1 on, the open IWM spread included): about -$132 to -$133.
 - Account value and cash are kept off this public page.
 
 ## What happened after each exit (from Robinhood daily closes)
@@ -30,7 +30,7 @@ Source: Robinhood realized P&L and trade history, pulled 2026-12-18. Every fill 
 
 ## What this does and does not show
 
-- Eight trades, two of them still open. That is far too few to tell skill from luck in either direction.
+- Eight trades, one of them still open. That is far too few to tell skill from luck in either direction.
 - The winners were held 1 to 4 days and sold into a sharp move. The losers were held while the move went the other way.
 - Exits moved the result more than entries: KKR's early sale was right, RGTI's early sale and the NU sale cost money.
 - No tested strategy has an edge yet (379 variants, desk/registry.csv).
