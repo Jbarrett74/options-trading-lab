@@ -32,3 +32,6 @@ The user said "ececute coreweave forget about the limits" before the two outside
 - A 5-point drop in implied volatility costs about $39 at once.
 - So the option is not shown to be cheap. Both sell prices lose a little on average, and the gap between them is too small to trust.
 - The 98% and 109% above leave out the biggest day. With it they are 106% and 115%.
+
+## Sell order
+4.45 GTC, placed 10:59am ET after the user's "Sell CoreWeave at 4.45" (order 6b2d4152). The option was 2.95/3.05. From about that price the test filled 4.45 about 64% of the time and 5.95 about 49%, and both averaged about the same as selling right then.

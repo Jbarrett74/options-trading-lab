@@ -203,3 +203,4 @@ Moved from STATUS.md on 2026-12-24, 10:40am ET, when the CoreWeave call was boug
 
 **Closed 12/24: the IWM 278 call.** Sold at 0.76 at 10:17am ET, +$16.96 after fees. The user said "Sell IWM call" to selling for 0.70 or more. The 0.89 order was cancelled first. Both small trade slots are free.
 - 12/24, 10:17am: "i want a full port on some options, either on a short or a long or a sorry, a call or a put, and something really fucking good". Same wish as 12:50am ("whatever is in my whole account im willing to risk on the higest bet you have"). Claude is searching. $60 and $200 stay until a yes to one exact trade.
+- 12/24, 10:40am question, which sell order for the CoreWeave call, 4.45 or 5.95. Answered 10:58am: "Sell CoreWeave at 4.45". Placed 10:59am.

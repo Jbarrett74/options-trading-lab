@@ -14,7 +14,7 @@ Source: Robinhood realized P&L and trade history, pulled 2026-12-18. Every fill 
 | 12/8 | NVDA 170/172 call spread exp 12/18 | 0.80 on 11/12 | 0.04 | -$76 |
 | 12/24 | IWM 278 call exp 1/15 (small trade 1 of 20) | 0.59 on 12/22 | 0.76 | +$17 |
 | open | IWM 253/251 put spread exp 1/15 | 0.55 on 12/15 | worth 0.105 mid, 0.09 to sell now, sell order 1.10 working | about -$45 to -$46 |
-| open | CRWV 70 call exp 2/19 (one big trade, not one of the 20 small ones) | 2.97 on 12/24 | worth 2.875 mid, 2.82 to sell now, no sell order yet | about -$10 to -$15 |
+| open | CRWV 70 call exp 2/19 (one big trade, not one of the 20 small ones) | 2.97 on 12/24 | worth 2.875 mid, 2.82 to sell at 10:45am, sell order 4.45 working | about -$10 to -$15 |
 
 - Realized: +$43 before fees (+$26 through 12/8 from Robinhood, plus $17 on 12/24). The repo ledger says +$42.72. The gap is fees taken off some rows. The exact fees charged in November: not found.
 - Including both open trades: about -$11 to -$18 all time.
