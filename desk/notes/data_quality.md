@@ -28,3 +28,13 @@ Checked on 2,346 option days (IWM and SPY calls, 2018 to 2026). The high is more
 ## SPY daily closes in 2005 to 2008 are about 4:15pm prices (found 2026-12-23)
 
 desk/lab/data/spy_daily.csv against the last regular minute (3:59pm bar) of the 1-minute file: the typical gap is 0.06% to 0.14% in 2005 to 2008, 0.02% in 2009 and about 0.01% after that. SPY kept trading until 4:15pm in those years. [Likely the cause] engine.spot_at at 16:00 returns the daily close, so it has the same problem. Any test that compares the close with an intraday price must use the last regular minute instead. It turned idea Q7 of 12/23 from +$2.15 to -$1.08 a trade. Tests that start in 2010 or later are not affected.
+
+## A missing day and broken volumes in the daily files (found 2026-12-24)
+
+- 2011-01-03 is missing from spy_daily.csv, qqq_daily.csv and iwm_daily.csv.
+- QQQ volume is broken on 2007-04-20, 2009-08-07, 2009-08-14 and 2012-07-09 (400 to 940,255 shares, against 40 to 113 million on the days before). IWM volume is broken from 2010-08-03 to 2010-08-23. Drop those rows before any volume test.
+- The S&P 500 closes in the 12/19 pull lack 2007-02-07 and 2015-10-12.
+
+## Put tests stop looking 45% below the price (found 2026-12-24)
+
+The strike search in batch1223.py, batch1224.py and exit_rule/model.py ends there. On the worst days of October and November 2008 and March 2020 the model prices even that put at $58 to $359, and the code counts it as a $55 option. No verdict so far changes. Fix it before any put idea gets a validation look, because that period holds March 2020.

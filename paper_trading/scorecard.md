@@ -34,7 +34,7 @@ Source: Robinhood realized P&L and trade history, pulled 2026-12-18. Every fill 
 - Nine trades, two of them still open. That is far too few to tell skill from luck in either direction.
 - The winners were held 1 to 4 days and sold into a sharp move. The losers were held while the move went the other way.
 - Exits moved the result more than entries: KKR's early sale was right, RGTI's early sale and the NU sale cost money.
-- No tested strategy has an edge yet (379 variants, desk/registry.csv).
+- No tested strategy has an edge yet (388 variants, desk/registry.csv).
 
 ## Proposals not taken
 
