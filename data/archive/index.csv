@@ -191,12 +191,12 @@ date,group,tool,calls
 2026-12-24,robinhood,get_equity_fundamentals,5
 2026-12-24,robinhood,get_equity_historicals,17
 2026-12-24,robinhood,get_equity_positions,1
-2026-12-24,robinhood,get_equity_quotes,30
+2026-12-24,robinhood,get_equity_quotes,31
 2026-12-24,robinhood,get_option_chains,2
 2026-12-24,robinhood,get_option_instruments,101
 2026-12-24,robinhood,get_option_orders,14
-2026-12-24,robinhood,get_option_positions,10
-2026-12-24,robinhood,get_option_quotes,25
+2026-12-24,robinhood,get_option_positions,11
+2026-12-24,robinhood,get_option_quotes,26
 2026-12-24,robinhood,get_sec_filing_index,3
 2026-12-24,robinhood,place_option_order,2
 2026-12-24,robinhood,preview_scan,4
