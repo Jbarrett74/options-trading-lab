@@ -24,3 +24,11 @@ The user said "ececute coreweave forget about the limits" before the two outside
 - Report date not confirmed. Robinhood and Yahoo say Feb 25, TipRanks Mar 4, Earnings Whispers Feb 9 (https://www.earningswhispers.com/stocks/CRWV). Feb 9 would fall before the last sell day.
 - Second check (agent, web, 10:37am ET): closing prices match three other sites. The company has set no report date. Feb 9 looks like a formula (last report plus 13 weeks) and Feb 25 is a projection too. No split, merger or contract change found, but the options clearinghouse memos could not be opened. Shares sold short: 26% (Finviz) to 31% (Yahoo) of the float on Nov 30.
 - Feb 5: a 60-day limit on share sales by the company and insiders ends (https://www.sec.gov/Archives/edgar/data/1769628/000162828026077548/coreweave-finalprosupp.htm).
+
+## Odds recheck (separate agent, its main script rerun and matched, 10:43am ET)
+- Tested on 29 other stocks that had moved like CoreWeave, 43 separate stretches. A +50% sale was reached about 60% of the time (90% range 52 to 70%), average about -$30 a contract, and it needs 67%. A double about 46% (38 to 58%), average about -$20, and it needs 50%.
+- CoreWeave's own 76 to 87% came from the order of the days in six stretches. Shuffling the days inside them cuts it to 60%.
+- To break even the stock has to keep moving at 104 to 112% for the +50% sale, or 89 to 99% for the double. Similar stocks did that 16 to 24% and 32 to 50% of the time. Their middle was 89%, under the 95% used above.
+- A 5-point drop in implied volatility costs about $39 at once.
+- So the option is not shown to be cheap. Both sell prices lose a little on average, and the gap between them is too small to trust.
+- The 98% and 109% above leave out the biggest day. With it they are 106% and 115%.

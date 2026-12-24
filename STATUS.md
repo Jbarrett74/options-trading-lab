@@ -28,7 +28,7 @@ Last checked live 2026-12-24 10:37am ET. Open risk $352.06 at cost with real fee
 
 **B. CoreWeave (CRWV) 70 call, exp Fri 2/19/2027, x1. Needs CoreWeave to rise.**
 - Paid 2.97 at 10:36am ET on 12/24 (order 6b2d3bec), most it can lose $297.02. The user: "ececute coreweave forget about the limits". One-time exception OVR-2026-12-24-01, every other trade stays at $60 and $200.
-- No proven edge. About 6 in 10 to 2 in 3 to reach +50%, needs about 66%. A miss loses about $290. How it was picked: desk/notes/2026-12-24_big_trade_search.md.
+- No proven edge. About 60% to reach +50%, needs 67%, average about -$30. A double about 46%, needs 50%, average about -$20 (outside recheck, 12/24). A miss loses about $290. How it was picked: desk/notes/2026-12-24_big_trade_search.md.
 - NO SELL ORDER YET. ACTION: get the user's answer on the sell price (section 5), then place it.
 - Last sell day Tue 2/16, ask by 3pm ET. The report is Thu 2/25 on Robinhood, not confirmed, but one calendar says Tue 2/9. ACTION: recheck the date at each daily run from 1/11. If it lands on or before 2/16, ask about selling the day before it.
 - From Fri 2/5 the company and insiders may sell shares again.
