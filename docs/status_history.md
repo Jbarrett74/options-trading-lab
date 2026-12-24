@@ -181,3 +181,4 @@ Read this first when picking up the work.
 - 12/23, 11:30am: "I need to either up my limit". ADVICE: keep $60 and $200. The 1:43am "risk my whole account" was never applied.
 - Daily ideas, odds and results: desk/ideas.csv. 12/23: NU 13.5 call and 22 more, all skip. Told the user to expect no new trade 12/24 (desk/notes/2026-12-23_single_stock_idea.md). On 234 past IWM and SPY options the tool never said TAKE and its ranking showed no skill. desk/results/idea_odds_check.md
 - Ten SPY signals (12/23, modeled): none passed. desk/results/batch1223.md
+- ADVICE, 12/23: let both sell orders work. The call needs IWM near 269 on 12/24 or 269.60-270.40 by the 12/28 close, the spread near 247.
