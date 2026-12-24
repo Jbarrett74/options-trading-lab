@@ -33,3 +33,4 @@ Every rule says who set it. A rule is the user's only with a quote and a date. T
 
 ## One-time exceptions on record
 - OVR-2026-12-21-01, user, 2026-12-21, "you can raise the cap to 60": for one SPY 733/734 call spread that was never placed. No longer needed.
+- OVR-2026-12-24-01, user, 2026-12-24 about 10:35am ET, "ececute coreweave forget about the limits", after Claude named the CoreWeave (CRWV) Feb 19 2027 70 call at $2.97 and said only the $60 and $200 limits blocked it. Covers that one trade, one contract, bought at 2.97 at 10:36am ET (order 6b2d3bec). Claude reads it as one time only, so $60 and $200 stay for every other trade.

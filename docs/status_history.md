@@ -198,3 +198,8 @@ Moved from STATUS.md on 2026-12-24, 10:20am ET, when the IWM 278 call was sold:
 - If the call closes under 0.60 before the spread wins, that is a third loss in a row and pauses new trades for that week.
 - ADVICE, 12/24, 10:08am, the user asked: sell the call (bid 0.75), keep the spread. Waiting needs an 84% fill rate, past moves say 60 to 83%. No yes yet.
 - 12/24, 12:50am: "whatever is in my whole account im willing to risk on the higest bet you have on something tomorrow". ADVICE: pass. Asked if the user wants one NU call priced after the open. $60 and $200 stay until a yes to one exact trade.
+
+Moved from STATUS.md on 2026-12-24, 10:40am ET, when the CoreWeave call was bought:
+
+**Closed 12/24: the IWM 278 call.** Sold at 0.76 at 10:17am ET, +$16.96 after fees. The user said "Sell IWM call" to selling for 0.70 or more. The 0.89 order was cancelled first. Both small trade slots are free.
+- 12/24, 10:17am: "i want a full port on some options, either on a short or a long or a sorry, a call or a put, and something really fucking good". Same wish as 12:50am ("whatever is in my whole account im willing to risk on the higest bet you have"). Claude is searching. $60 and $200 stay until a yes to one exact trade.

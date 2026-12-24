@@ -1,0 +1,26 @@
+# The one big trade, search on Thu 2026-12-24 (10:20 to 10:35am ET)
+
+The user asked for one single call or put, bigger than the $60 and $200 limits. This is how the pick was made and what it is worth.
+
+## Search
+- 263 stocks and funds from two live scans where the last 20 and 60 days moved more than the options price in. 142 were big enough and had no report before the last sale day. 5,846 calls and puts at five expiries, at each name's live implied volatility.
+- First test (each stock's own past, eight views, quiet holiday week counted): 32 options above $0 in all eight views. Best were CHWY puts, EQT puts and CRWV calls.
+- Second test (single days shuffled, so a few lucky stretches cannot carry a result, future moves guessed from the history of 139 stocks and funds): 88 of 4,625 above $0 at a +50% sale. The two lists hardly agree, so most of the first list is luck.
+- Real quotes removed most of the rest. CHWY has no Feb 19 strikes at 27.5 or 28, EPD's put is 0.65/1.58, EQT 50 put is 2.95/3.05 (not 2.80), AVGO's Feb options are far dearer than its 30-day figure suggests.
+
+## What is left: CoreWeave (CRWV) 70 call, Feb 19 2027
+- 2.91/2.97 at 10:29am ET, stock 56.89, open interest 24,545. Implied volatility 77%, against 98% over the last 20 days and 109% over 60 days (report day and biggest day left out).
+- Own past: +50% reached 76 to 87% of the time. That rests on 6 separate stretches between reports (85, 96, 82, 100, 67, 41%), so it proves little.
+- Shuffled days, with the option marked by trading days: at 95% future moves +50% is reached 65% of the time, average -$4 a contract. A double 51%, average +$9. At 82%, which is what the option prices in for a normal session, 60% and 44%, average about -$26. A miss loses about $290 of $297.
+- Break-even for a +50% sale is about 66%.
+- Every other CRWV expiry and strike in reach came out worse.
+
+## Bought
+The user said "ececute coreweave forget about the limits" before the two outside checks were back. 1 contract filled at 2.97 at 10:36am ET, stock about 57.05. Above $3.00 this option trades in 5-cent steps, so the sell choices are 4.45 (about +50%) or 5.95 (double). For 4.45 the stock has to reach about $61 in the next few days, $65 by Jan 15 or $69 by Feb 1.
+
+## News check (agent, web, 10:35am ET)
+- Good: +6.6% on Dec 23 after Altimeter bought back in (https://thecryptobasic.com/2026/12/24/coreweave-stock-jumps-over-6-after-altimeter-discloses-renewed-investment/). The company says funding for its backlog is covered through 2027 (https://www.coreweave.com/news/coreweave-advances-financing-strategy-to-fund-existing-backlog-through-2027).
+- Bad: nearly $11B of debt falls due in 2027, and the investor Steve Eisman thinks bankruptcy is possible (https://finance.yahoo.com/markets/stocks/articles/big-short-investor-steve-eisman-142414375.html).
+- Report date not confirmed. Robinhood and Yahoo say Feb 25, TipRanks Mar 4, Earnings Whispers Feb 9 (https://www.earningswhispers.com/stocks/CRWV). Feb 9 would fall before the last sell day.
+- Second check (agent, web, 10:37am ET): closing prices match three other sites. The company has set no report date. Feb 9 looks like a formula (last report plus 13 weeks) and Feb 25 is a projection too. No split, merger or contract change found, but the options clearinghouse memos could not be opened. Shares sold short: 26% (Finviz) to 31% (Yahoo) of the float on Nov 30.
+- Feb 5: a 60-day limit on share sales by the company and insiders ends (https://www.sec.gov/Archives/edgar/data/1769628/000162828026077548/coreweave-finalprosupp.htm).
