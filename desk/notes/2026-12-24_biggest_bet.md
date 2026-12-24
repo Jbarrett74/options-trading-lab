@@ -25,6 +25,8 @@ Closed 0.94/0.98, NU 13.24, open interest 2,578. Cost $98.04, sale at 1.47 (abou
 - The fixed tool would accept 0.92 or less with NU still near 13.26.
 - It is over the $60 limit, and with $114.06 open it is also over the $200 total. It would be a second bullish bet next to the IWM 278 call.
 
+Rechecked at 9:58am ET, after the user asked "what do you thinkn about it now": 0.97/1.01, NU 13.29/13.30, implied 38%. Fixed tool: 56 to 83%, -$5.80 to +$29.50 a contract, and it would accept 0.94 or less. The separate checker at 1.01: 61 to 69%, -$0.70 to +$7.10 over the last three years, with a standard error of $5 to $8. Still a pass, about the same as overnight. The 3-cent rise is what the stock's 5-cent rise explains. No dated NU news for today was found in one search.
+
 ## Thursday or Monday?
 Not clear. If implied volatility holds still, the same option is cheaper on Monday 12/28, because three closed days pass. If the market prices by trading day, that gain is gone. [Uncertain]
 
