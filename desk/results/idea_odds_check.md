@@ -1,18 +1,18 @@
 # Does the daily idea tool pick winners? Not shown
 
-2026-12-23. Code: desk/lab/strategies/idea_odds_check/check.py (real prices, 14 seconds) and false_take.py (made-up stocks, "false_take.py 200" takes about a minute). A check of a tool, not a strategy test, so it is not in the registry.
+2026-12-23, numbers updated on 2026-12-24 after two fixes. Code in desk/lab/strategies/idea_odds_check: check.py (real prices, 14 seconds), false_take.py (made-up stocks, "false_take.py 200" takes about a minute) and quiet_week.py (2 seconds). A check of a tool, not a strategy test, so it is not in the registry.
 
 ## Real prices
 The 234 past IWM and SPY options from desk/results/exit_rule.md (196 calls, 38 puts, 12/2017 to 10/2026), sold at +50% or 3 sessions before expiry. Each one was judged by tools/idea_odds.py with prices known on its entry day. Dollars are per $55 option.
 
 - The tool as it stands never said TAKE. The first version said it once, for an IWM 312 call bought 8/27/2026, which lost. Expect SKIP on most days. [Likely]
-- The ranking showed no skill. Calls: the half with better forecasts made -$5.30 on average, the worse half +$1.32 (rank correlation -0.13). Puts: -$11.13 against -$14.24 (+0.10). [Certain about the past, small sample for puts]
+- The ranking showed no skill. Calls: the half with better forecasts made -$4.46 on average, the worse half +$0.48 (rank correlation -0.11). Puts: -$6.90 against -$18.47 (+0.14). [Certain about the past, small sample for puts]
 - The forecasts run gloomy:
 
 | | Real average | Forecast | Tool's pricing on the path the fund really took |
 |---|---|---|---|
-| Calls, 196 | -$1.99, 60% sold | -$14.51 | -$3.79, 61% sold |
-| Puts, 38 | -$12.68, 47% sold | -$22.48 | -$27.67, 32% sold |
+| Calls, 196 | -$1.99, 60% sold | -$15.37 | -$3.79, 61% sold |
+| Puts, 38 | -$12.68, 47% sold | -$23.48 | -$27.67, 32% sold |
 
 - Calls: the pricing is close, so most of the gap is a market that rose more than in the five years before each trade.
 - Puts: the pricing itself is too gloomy. Implied volatility jumps when prices fall, and the tool holds it still. So the tool leans toward calls.
@@ -29,15 +29,22 @@ Five years of random prices with no edge, 200 stocks per line. How often does th
 | Fairly priced, put | wild for years, calm for 60 sessions | 25% | 0% |
 | Fairly priced, call | wild for years, calm for 250 sessions | 4% | 0% |
 | Fairly priced, call | calm for years, wild for 60 sessions | 0% | 0% |
-| Too cheap, call | really moves at 45%, priced at 34% | 2% | 2% |
-| Too cheap, call | really moves at 50%, priced at 34% | 42% | 28% |
-| Too cheap, call | really moves at 60%, priced at 34% | 92% | 79% |
+| Too cheap, call | really moves at 45%, priced at 34% | 2% | 0% |
+| Too cheap, call | really moves at 50%, priced at 34% | 42% | 14% |
+| Too cheap, call | really moves at 60%, priced at 34% | 92% | 78% |
 
 So TAKE means the option looks far too cheap for how the stock has moved. It does not mean the stock will go the right way.
 
 ## The changes made on 2026-12-23
 1. Calm stocks. A separate checker found the first version liked stocks that used to be wild and have calmed down. Since then TAKE also needs all four averages above $0 after past moves are shrunk or stretched to today's volatility. That scaling had failed as a better forecast (the bar, set before running it: closer to the real average in both halves; calls 2018 to 2021 went from -$18.99 to -$11.88 against a real +$0.02, 2022 to 2026 from -$10.30 to -$11.95 against -$3.88). So it is only used to say SKIP more often, never to say TAKE more often. On its own it picked 15 calls that averaged +$19.93, seen after the fact and too few to trust.
 2. Earnings jumps. The option being judged never covers a report, but the past windows did, and one big jump could make a stock look wild. Now past windows with a report in them are left out, and the usual moves skip report days and the single biggest day. In the made-up stocks those jumps had not caused a wrong TAKE. They had made the quoted odds too good by 1 to 2 points of hit rate and about $0.50 to $0.80 a trade.
+
+## The changes made on 2026-12-24
+Both make TAKE harder. Every answer so far was SKIP, so no trade rested on the old numbers.
+3. Calls on jumpy stocks looked too good. "No drift" took out the average log move, which still lets the average price rise by half the variance, about 11% a year for a stock that moves at 47%. On the NU 13 call exp 2/19 at 0.98 that was worth about $20 a contract. A separate checker's own program got 65% and +$4 where the tool said 76% and +$21, and that is how it was found. Now a call's average price stays flat. Puts keep the old version, because for them it is the harder one. The made-up stocks had not shown it, because there the costs were bigger than the error.
+4. The quiet Christmas week. On 84 stocks and funds, 2022 to 2025, daily moves in the five sessions after 12/23 were 62% to 65% of usual, and normal again after that. The checker got 64% for 12/28 to 12/31 (82, 60, 66 and 51% by year). The tool now counts sessions from 12/24 to 12/31 at 65%.
+
+Longer options (about 35 sessions): on 260 made-up stocks with fair prices the tool never said TAKE, before these fixes. On real stocks the checker found luck is common: with fairly priced options, about 8 of 34 stocks at a time showed past averages as good as NU's, and they did no better afterwards.
 
 ## What it cannot say
 Single stocks: no past option prices are saved for them. The daily log, desk/ideas.csv, is the real test. The ranking in tools/idea_candidates.py (usual moves against implied) only saves work. It has not been tested as a way to pick winners either.

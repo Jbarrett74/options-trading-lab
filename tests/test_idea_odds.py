@@ -1,6 +1,7 @@
 """Tests for tools/idea_odds.py on made-up prices. No broker calls."""
 import gzip, json, math, os, sys, tempfile, unittest
 from datetime import datetime, timezone
+from unittest import mock
 
 import numpy as np
 import pandas as pd
@@ -25,6 +26,29 @@ class Odds(unittest.TestCase):
         self.assertEqual(c["sessions"], 12)                 # 12/24, 12/28 to 12/31, 1/4 to 1/8, 1/11, 1/12
         self.assertEqual((c["sale"], c["cost"]), (0.57, 38.04))
         self.assertAlmostEqual(c["iv"], 0.346, delta=0.004)
+
+    def test_christmas_week_counts_as_quiet(self):
+        rng = np.random.default_rng(4)
+        x = np.exp(np.cumsum(rng.standard_normal(1300) * 0.03))
+        c = I.judge(CALL, bars(x, 0.01), NOW)
+        self.assertEqual(c["size"], [I.QUIET] * 5 + [1.0] * 7)                                 # 12/24, 12/28 to 12/31, then January
+        f, days = bars(x, 0.01), [k / 365 for k in (1, 5, 6, 7, 8, 12, 13, 14, 15, 16, 19, 20)]
+        quiet, normal = (I.windows(dict(c, size=z), f, days, None, False, False) for z in (c["size"], None))
+        self.assertLess(quiet[0], normal[0])                                                   # smaller moves reach the sale less often
+        flat = I.windows(dict(c, size=[0.0] * 12), f, days, None, False, False)
+        self.assertEqual((flat[0], flat[3]), (0, normal[3]))                                   # no moves, no sale
+        july = datetime(2026, 7, 8, 16, 44, tzinfo=timezone.utc)
+        g = f.set_axis(pd.bdate_range(end="2026-07-07", periods=1300))
+        self.assertEqual(set(I.judge(dict(CALL, expiry="2026-07-31", sell_by="2026-07-28"), g, july)["size"]), {1.0})
+
+    def test_no_drift_keeps_the_average_price_flat_for_a_call(self):
+        """2026-12-24: taking out the average log move left wild stocks creeping up, about $15 per contract here."""
+        f = bars(10 * np.exp(np.cumsum(np.random.default_rng(8).standard_normal(1300) * 0.05 + 0.002)))
+        c = dict(kind="call", strike=1.0, spot=10.0, T=0.1, iv=0.5, bid=9.0, ask=9.0, sale=1e9, reported=np.zeros(1300, bool), moves=np.log(f["close"]).diff().values)
+        days = [k / 252 for k in range(1, 13)]
+        for scale in (False, True):
+            self.assertAlmostEqual(I.windows(c, f, days, None, False, False, scale)[1], 0, delta=5)      # an option that moves dollar for dollar with the stock
+        self.assertGreater(I.windows(c, f, days, None, True, False)[1], 20)                               # its own rise is still in the other version
 
     def test_earnings_before_the_sale_day_are_refused(self):
         b, c = bars(np.linspace(10, 13, 1300)), dict(CALL, reports=REPORTS)
@@ -78,6 +102,7 @@ class Odds(unittest.TestCase):
         self.assertGreater(call["odds"]["all"][0][0], 0.99)
         self.assertGreater(put["odds"]["all no drift"][0][0], 0.9)   # a 6% daily wick reaches both sides
 
+    @mock.patch.object(I, "QUIET", 1.0)                                                        # the option is priced fairly for normal weeks
     def test_no_edge_is_a_skip_and_calm_stock_is_never_a_take(self):
         rng = np.random.default_rng(3)
         for _ in range(6):
@@ -89,6 +114,7 @@ class Odds(unittest.TestCase):
         wild_then_calm = np.concatenate([np.exp(np.cumsum(rng.standard_normal(1220) * 0.05)), np.full(80, 1.0)])
         self.assertEqual(I.judge(CALL, bars(wild_then_calm, 0.05), NOW)["verdict"], "SKIP")
 
+    @mock.patch.object(I, "QUIET", 1.0)                                                        # normal weeks, so only the calm-stock rule is at work
     def test_a_stock_that_calmed_down_is_not_a_take(self):
         """2026-12-23 review: years at 55% volatility and 60 calm sessions made fairly priced options look good in 18% of tries."""
         def stock(vols, seed):

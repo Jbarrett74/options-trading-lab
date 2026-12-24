@@ -28,6 +28,7 @@ class Cal:                                     # the same calendar, without look
 
 
 I.mcal = Cal
+I.QUIET = 1.0                                  # these stocks have no quiet Christmas week
 CALL = dict(symbol="X", kind="call", strike=13.5, expiry="2027-01-15", sell_by="2027-01-12", spot=SPOT, bid=0.35, ask=0.38, earnings="none")
 T = (datetime(2027, 1, 15, 16, tzinfo=I.ET) - NOW).total_seconds() / (365 * 86400)
 IV = float(I.implied_vol(0.365, SPOT, 13.5, T, I.RATE, "call"))

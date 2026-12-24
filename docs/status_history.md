@@ -174,3 +174,10 @@ Read this first when picking up the work.
 - 12/23, 11:30am: "start giving me trades every single fucking day", and "I need to either up my limit" or "start doing my own thing. You tell me". Claude asked for a yes to three changes. The user said yes at about 1:14pm ET ("Make the three changes", "yes").
 - Until then: one small trade at a time, and SPY, QQQ, IWM only.
 - Eight cheaper stocks and funds (12/23): best was a NU 13.5 call, about break-even. desk/notes/2026-12-23_single_stock_idea.md
+
+## Moved from STATUS.md on 2026-12-24, 1:20am ET
+- One-day SPY options bought at 10am (12/23, modeled): break-even at best. desk/notes/2026-12-23_morning_trades.md
+- The 278 call has no edge: needs 66% hits, similar calls got 61%.
+- 12/23, 11:30am: "I need to either up my limit". ADVICE: keep $60 and $200. The 1:43am "risk my whole account" was never applied.
+- Daily ideas, odds and results: desk/ideas.csv. 12/23: NU 13.5 call and 22 more, all skip. Told the user to expect no new trade 12/24 (desk/notes/2026-12-23_single_stock_idea.md). On 234 past IWM and SPY options the tool never said TAKE and its ranking showed no skill. desk/results/idea_odds_check.md
+- Ten SPY signals (12/23, modeled): none passed. desk/results/batch1223.md

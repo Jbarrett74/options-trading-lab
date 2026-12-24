@@ -25,6 +25,9 @@ implies, not counting report days and the single biggest day. Anything else is S
 (desk/results/idea_odds_check.md), and it cannot see why an option is cheap: read the news first, a stock being bought
 out looks cheap too.
 "tell the user" is the worst of the eight.
+Sessions from 12/24 to 12/31 count 65% of a normal move, because that is how quiet they were from 2022 to 2025.
+"No drift" is the version that is harder on the trade: for a call the average price stays flat, for a put the average
+log price does, which lets the price itself creep up (both in desk/results/idea_odds_check.md).
 --log writes the picked idea (1 is the top one) to the log once a day, which later shows whether these ideas make money.
 --said SKIP records that the user was told SKIP although the tool said TAKE, because of an open trade or a pause.
 Not modeled: dividends, changing implied volatility, holidays inside past windows, and the luck in picking the best
@@ -44,6 +47,7 @@ sys.path.insert(0, ROOT)
 from quant.formulas import implied_vol  # noqa: E402
 
 ET, RATE, FEE = ZoneInfo("America/New_York"), 0.037, 0.04
+QUIET = 0.65  # size of a daily move from 12/24 to 12/31 against a normal day
 ARCHIVE = os.path.join(ROOT, "data", "archive")
 # Plain funds worth over $10 billion on 2026-12-23 (the risk gate checks the size again). They report no earnings. Broad
 # stock indexes, which fight the open IWM trades, and funds that run on borrowed money are left out on purpose.
@@ -194,13 +198,13 @@ def windows(c, bars, days, years, drift, closes, scale=False):
     a = float(np.nanmean(r[st[0] + 1:]))
     with np.errstate(divide="ignore", invalid="ignore"):
         k = np.nan_to_num(np.clip(vol[-1] / vol[st], 1 / 3, 3), nan=1.0) if scale else 1.0
-    hit, half = np.zeros(len(st), bool), (c["ask"] - c["bid"]) / 2
-
-    def path(x, j):
-        return c["spot"] * np.exp(k * (np.log(x[st + j] / cl[st]) - a * j) + (a * j if drift else 0))
+    hit, half, size, moved = np.zeros(len(st), bool), (c["ask"] - c["bid"]) / 2, c.get("size") or [1.0] * n, np.zeros(len(st))
+    creep = 0.0 if drift or not call else math.log(np.mean([np.exp(k * (np.log(cl[st + j] / cl[st + j - 1]) - a)) for j in range(1, n + 1)]))
     for j, day in enumerate(days, 1):
-        hit |= price(c["kind"], path(ext, j), c["strike"], c["T"] - day, c["iv"]) - half >= c["sale"] - 1e-9
-    last = np.floor(np.maximum(price(c["kind"], path(cl, n), c["strike"], c["T"] - days[-1], c["iv"]) - half, 0) * 100 + 1e-9) / 100
+        best, moved = (moved + size[j - 1] * (k * (np.log(x[st + j] / cl[st + j - 1]) - a) - creep) for x in (ext, cl))
+        best, end = (c["spot"] * np.exp(m + (a * j if drift else 0)) for m in (best, moved))
+        hit |= price(c["kind"], best, c["strike"], c["T"] - day, c["iv"]) - half >= c["sale"] - 1e-9
+    last = np.floor(np.maximum(price(c["kind"], end, c["strike"], c["T"] - days[-1], c["iv"]) - half, 0) * 100 + 1e-9) / 100
     res = np.where(hit, 100 * (c["sale"] - c["ask"]) - 2 * FEE, 100 * (last - c["ask"]) - FEE - FEE * (last > 0))
     return hit.mean(), res.mean(), res[~hit].mean() if (~hit).any() else float("nan"), len(st)
 
@@ -227,6 +231,7 @@ def judge(c, bars, now):
         raise ValueError(f"no session after today up to {c['sell_by']}")
     year = 365 * 86400
     days = [(t - now).total_seconds() / year for t in ends]
+    c["size"] = [QUIET if (d.month, d.day) >= (12, 24) else 1.0 for d in (t.astimezone(ET) for t in ends)]
     c["T"] = (datetime.fromisoformat(c["expiry"] + "T16:00:00").replace(tzinfo=ET) - now).total_seconds() / year
     if c["T"] <= days[-1] - 1e-9:
         raise ValueError("the last sale day is after expiry")
