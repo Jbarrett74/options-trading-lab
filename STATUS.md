@@ -19,7 +19,7 @@
 Who set each rule, Claude's own ones included: paper_trading/real_rules.md.
 
 ## 2. Open real trades (account ending 8530)
-Last checked live 2026-12-24 9:58am ET. Open risk $114.06 of $200, at cost with real fees.
+Last checked live 2026-12-24 10:14am ET. Open risk $114.06 of $200, at cost with real fees.
 
 **A. IWM 253/251 put spread, exp Fri 1/15/2027, x1. Needs IWM to fall.**
 - Paid 0.55 on 12/15, most it can lose $55.04. Makes money at expiry only with IWM under 252.45. Sell order working at 1.10 GTC (6b217f14), about +$55 if it fills.
@@ -42,7 +42,7 @@ Last checked live 2026-12-24 9:58am ET. Open risk $114.06 of $200, at cost with 
 ## 3. The record
 From Robinhood executions, checked trade by trade on 2026-12-22. [Certain]
 - Six closed trades, three wins and three losses: KKR +65, RGTI +35, NU -14, SPY put spread +44, SPY call -28, NVDA -76. Total +$26 before fees.
-- With both open trades at Wednesday closing prices, about -$12 to -$15 all time.
+- With both open trades at 10:14am prices on 12/24, about $0 to -$3 all time.
 - The last two closes were losses (12/3 and 12/8). Nothing has closed in the week of 12/21.
 - Every fill: paper_trading/real_trades.csv, readable in paper_trading/scorecard.md. Deposits: not found.
 
@@ -52,7 +52,7 @@ From Robinhood executions, checked trade by trade on 2026-12-22. [Certain]
 - Sell rule (12/23, 196 IWM and SPY calls at real prices, 2018 to 2026): keep +50% and the 0.89 order. +50% averaged -$2 (61% won), double -$1 (46%), triple +$1 (32%). desk/results/exit_rule.md
 - Daily ideas, odds and results: desk/ideas.csv. All skip so far. The tool has not shown it can pick winners. On 12/24 two flaws that flattered calls were fixed. desk/results/idea_odds_check.md
 - Best bet at any price for 12/24: NU 13 call, exp 2/19, 1.01 at 9:58am. About break-even, pass. It needs 0.94 with NU near 13.30. desk/notes/2026-12-24_biggest_bet.md
-- Gamma: 7 SPY mornings logged of 100 needed.
+- Gamma: 8 SPY mornings logged of 100 needed.
 - Full check: docs/evidence_check_2026-12-22.md.
 
 ## 5. Waiting on the user

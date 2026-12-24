@@ -14,3 +14,5 @@ date,time_et,ticker,event,spot,ref_spot,net_gex,net_gex_short_all,regime,gate_vo
 2026-12-21,16:00,SPY,close_am,731.48,730.68,,,,,,,,,,,,,,,0.1095,0.65,,,,,,,,,,,backfilled 2026-12-23 from Robinhood 5-minute bars starting at or after 10:17
 2026-12-22,16:00,SPY,close_am,728.7,726.49,,,,,,,,,,,,,,,0.3042,0.6194,,,,,,,,,,,backfilled 2026-12-23 from Robinhood 5-minute bars starting at or after 10:11
 2026-12-23,10:12,SPY,map_am,730.59,,5321940434,-15393887322,positive,bullish,729.18,727.32,725.69,near_flip,near_flip,positive,734.0,726.0,2026-12-23 2026-12-24 2026-12-28 2026-12-29 2026-12-30,310,,,,,,,,,,,,desk/lab/gamma/snapshots/SPY_2026-12-23_1012ET.csv,
+2026-12-24,10:11,SPY,map_am,739.43,,14292438312,-20945296731,positive,bullish,734.16,730.78,720.59,positive,positive,positive,740.0,730.0,2026-12-24 2026-12-28 2026-12-29 2026-12-30 2026-12-31,320,,,,,,,,,,,,desk/lab/gamma/snapshots/SPY_2026-12-24_1011ET.csv,
+2026-12-23,16:00,SPY,close_am,734.44,730.59,,,,,,,,,,,,,,,0.5270,0.9109,,,,,,,,,,,backfilled 2026-12-24 from Robinhood 5-minute bars starting at or after 10:15 and 30-minute bars from 10:30
