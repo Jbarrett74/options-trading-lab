@@ -19,7 +19,7 @@
 Who set each rule, Claude's own ones included: paper_trading/real_rules.md.
 
 ## 2. Open real trades (account ending 8530)
-Last checked live 2026-12-24 10:59am ET. Open risk $352.06 at cost with real fees. Over the $200 on purpose (trade B), so no new trade fits until B is closed.
+Last checked live 2026-12-25 11:05pm ET, no fills. Open risk $352.06 at cost with real fees. Over the $200 on purpose (trade B), so no new trade fits until B is closed.
 
 **A. IWM 253/251 put spread, exp Fri 1/15/2027, x1. Needs IWM to fall.**
 - Paid 0.55 on 12/15, most it can lose $55.04. Makes money at expiry only with IWM under 252.45. Sell order working at 1.10 GTC (6b217f14), about +$55 if it fills.

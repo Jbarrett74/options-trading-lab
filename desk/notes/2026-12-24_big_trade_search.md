@@ -42,3 +42,8 @@ Every figure is against selling right then at 2.82.
 - If it keeps moving the way it has since it listed (6.6% a day), they average +$48 (68%), +$82 (55%) and +$221.
 - With no order the option ends near zero 69% of the time and beats selling right then only 18 to 22% of the time. Over half of its average comes from the best 5% of outcomes. If moves run 20% under what the option prices in, it averages -$103.
 - The checker would use no order. Claude kept 4.45, because a single trade gets the typical result and not the average, and the better average rests on a forecast nobody can check.
+
+## Why Feb 19 (the user asked on 12/25, test replayed with the 10:24am ET quotes of 12/24)
+- Four calls that each cost about $300, single days shuffled, future moves at 95%. Reached +50%: Jan 15 60 call (3.00) 52%, Jan 22 61 call (3.30) 55%, Jan 29 64 call (3.05) 56%, Feb 19 70 call (2.92) 61%. Average -$53, -$50, -$44 and -$23 a contract. The order is the same at 77, 85 and 106%. All four lose on average. A separate agent wrote its own version that counts daily closes only: 46%, 49%, 50% and 55%, with Feb 19 best at every size of move.
+- The search only took dates whose last sell day comes before the expected report. For Feb 19 that is 2/16 against 2/25, and 2/25 is not confirmed.
+- Not tested: Feb 5, and anything after Feb 19. The next one listed is Mar 19, which would run through the report.
