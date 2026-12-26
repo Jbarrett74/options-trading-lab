@@ -18,3 +18,8 @@ Kalshi (KXBTC15M) and Polymarket US (cpc-btc-updown-15m) both ask whether the 60
 - Fewer than four lasting locks an hour worth 1 cent or more each: drop it.
 - Four or more: a one-week paper run with the full order book, then the user decides. No account, deposit or order from this test.
 - One hour on a holiday night is a small sample. It can rule the idea in for more testing, not prove it.
+
+## Changed after the first minute (12/25, 11:42pm ET)
+- The first samples looked like locks of up to 9 cents. They were fake. Polymarket's public order book is a stored copy that is refreshed only about every 30 seconds, and Bitcoin had moved in between. Live data there needs an account key.
+- So now each fresh Polymarket copy carries its own time stamp, and it is compared with the Kalshi book recorded in that same second (Kalshi is read every second). That gives about 120 fair comparisons an hour.
+- "Still there 2 seconds later" can only be checked on the Kalshi side. The drop rule becomes: fewer than 5% of fair comparisons with a lock of 1 cent or more after API fees means drop it.

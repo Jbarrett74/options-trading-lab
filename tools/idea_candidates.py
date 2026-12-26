@@ -11,7 +11,8 @@ The whole routine. Every "save" is python3 tools/archive_pulls.py, about ten sec
 3. Look up each printed strike with get_option_instruments (chain_symbol, expiration_dates, strike_price, type). Not every
    half-dollar strike exists. Never pull a whole expiry, that is 50 KB a stock. Leave out what asks over 0.59 or has a bid/ask gap over 10%.
 4. For what is left: get_option_quotes and get_equity_quotes in the same turn, get_earnings_results for each stock (funds
-   have none), and the five-year get_equity_historicals call that --rank printed. Save.
+   have none), get_equity_fundamentals for all of them (a dividend before expiry makes calls look cheap), and the five-year
+   get_equity_historicals call that --rank printed. Save.
 5. python3 tools/idea_odds.py --saved
 
 It keeps stocks of $10 billion or more and the funds in FUNDS (tools/idea_odds.py) when they have at least 400,000 open

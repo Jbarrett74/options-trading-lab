@@ -14,12 +14,13 @@
 7. Save every data pull and keep the trade ledger current (12/18, 12/7).
 8. A swarm on every task, Claude's own work included (12/22).
 9. "you have to be profitable for me" (12/18).
-10. One idea every market day, any big, heavily traded stock or fund, two small trades at once. "Make the three changes", "yes" (12/23).
+10. One idea every market day, any big, heavily traded stock or fund, two small trades at once. "Make the three changes", "yes" (12/23). Since 12/25 also one line a day on the best one-day trade: "updates every single fucking day for short-term jumps".
+11. A look at a Kalshi or Polymarket bot for 15-minute Bitcoin (12/25). Tested, answer no, see section 4.
 
 Who set each rule, Claude's own ones included: paper_trading/real_rules.md.
 
 ## 2. Open real trades (account ending 8530)
-Last checked live 2026-12-25 11:05pm ET, no fills. Open risk $352.06 at cost with real fees. Over the $200 on purpose (trade B), so no new trade fits until B is closed.
+Last checked live 2026-12-25 11:53pm ET, no fills. Open risk $352.06 at cost with real fees. Over the $200 on purpose (trade B), so no new trade fits until B is closed.
 
 **A. IWM 253/251 put spread, exp Fri 1/15/2027, x1. Needs IWM to fall.**
 - Paid 0.55 on 12/15, most it can lose $55.04. Makes money at expiry only with IWM under 252.45. Sell order working at 1.10 GTC (6b217f14), about +$55 if it fills.
@@ -29,7 +30,7 @@ Last checked live 2026-12-25 11:05pm ET, no fills. Open risk $352.06 at cost wit
 **B. CoreWeave (CRWV) 70 call, exp Fri 2/19/2027, x1. Needs CoreWeave to rise.**
 - Paid 2.97 at 10:36am ET on 12/24 (order 6b2d3bec), most it can lose $297.02. The user: "ececute coreweave forget about the limits". One-time exception OVR-2026-12-24-01, every other trade stays at $60 and $200.
 - No proven edge. About 60% to reach +50%, needs 67%, average about -$30. A double about 46%, needs 50%, average about -$20 (outside recheck, 12/24). A miss loses about $290. How it was picked: desk/notes/2026-12-24_big_trade_search.md.
-- Sell order working at 4.45 GTC since 10:59am ET on 12/24 (6b2d4152), about +$148 if it fills. The user: "Sell CoreWeave at 4.45". Claude's advice: leave it, add no money. At that point it filled about 64% of the time in the test and averaged about the same as selling right then. A blind check would use no sell order: a better average if CoreWeave keeps its past moves, but near zero 69% of the time. The user was told on 12/24.
+- Sell order working at 4.45 GTC since 10:59am ET on 12/24 (6b2d4152), about +$148 if it fills. The user: "Sell CoreWeave at 4.45". Claude's advice: leave it, add no money. Two checks of that price are in the note above.
 - Last sell day Tue 2/16, ask by 3pm ET. The report is Thu 2/25 on Robinhood, not confirmed, but one calendar says Tue 2/9. ACTION: recheck the date at each daily run from 1/11. If it lands on or before 2/16, ask about selling the day before it.
 - From Fri 2/5 the company and insiders may sell shares again.
 
@@ -43,11 +44,13 @@ From Robinhood executions, checked trade by trade on 2026-12-22, the IWM call ad
 - Every fill: paper_trading/real_trades.csv, readable in paper_trading/scorecard.md. Deposits: not found.
 
 ## 4. What the testing says
-- Nothing has passed every gate in desk/PREREG.md. The registries (desk/registry.csv and desk/results) hold 412 rows, 388 variants, 270 of them priced as option trades. [Certain] The nine SPY ideas of 12/24 all failed (desk/results/batch1224.md).
+- Nothing has passed every gate in desk/PREREG.md. The registries (desk/registry.csv and desk/results) hold 524 rows, 500 variants, 326 of them priced as option trades. [Certain]
 - So every real trade is a bet with no proven edge. Say so in every pitch.
 - Sell rule (12/23, 196 IWM and SPY calls at real prices, 2018 to 2026): keep +50% and the 0.89 order. +50% averaged -$2 (61% won), double -$1 (46%), triple +$1 (32%). desk/results/exit_rule.md
-- Daily ideas, odds and results: desk/ideas.csv. All skip so far. The tool has not shown it can pick winners. On 12/24 two flaws that flattered calls were fixed. desk/results/idea_odds_check.md
-- Best bet before CoreWeave on 12/24: NU 13 call, exp 2/19, 1.01 at 9:58am. About break-even, pass. It needs 0.94 with NU near 13.30. desk/notes/2026-12-24_biggest_bet.md
+- Daily ideas, odds and results: desk/ideas.csv. All skip so far. The tool has not shown it can pick winners. Three flaws that flattered calls are fixed, the last one on 12/26: it ignored dividends. desk/results/idea_odds_check.md
+- One-day trades (12/25, 155 stocks, 56 rules, modeled prices): none holds up. With no signal a day costs about 1% of the price paid, before the real bid/ask gap. desk/results/one_day_jump.md
+- Kalshi 15-minute Bitcoin (12/25, 5,138 markets, 56 rules, real prices): none makes money after fees. A random $5 bet costs about 22 cents. desk/results/kalshi_btc15m.md
+- Monday 12/28: pass at Thursday's prices. desk/notes/2026-12-25_monday_and_bitcoin.md
 - Gamma: 8 SPY mornings logged of 100 needed.
 - Full check: docs/evidence_check_2026-12-22.md.
 
@@ -58,7 +61,7 @@ Ask again only on a date set above, when a fact changes, or when the user brings
 - Private items: the user's desk artifact (find it with list_artifacts), collection "notes", document "private-open-items".
 
 ## 6. Dates
-- Thu 12/24: closes 1pm ET. Closed Fri 12/25, Fri 1/1 and Mon 1/18.
+- Closed Fri 1/1 and Mon 1/18. Fri 1/1 is also the deadline for the China chip bill, which can move CoreWeave.
 - Fri 1/8: jobs report. Wed 1/13: CPI. Both 8:30am ET.
 - Thu 1/14 and Fri 1/15: the spread question.
 - Tue 2/16: last day to sell the CoreWeave call. Closed Mon 2/15.

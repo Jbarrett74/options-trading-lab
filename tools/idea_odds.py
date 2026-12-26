@@ -30,7 +30,9 @@ Sessions from 12/24 to 12/31 count 65% of a normal move, because that is how qui
 log price does, which lets the price itself creep up (both in desk/results/idea_odds_check.md).
 --log writes the picked idea (1 is the top one) to the log once a day, which later shows whether these ideas make money.
 --said SKIP records that the user was told SKIP although the tool said TAKE, because of an open trade or a pause.
-Not modeled: dividends, changing implied volatility, holidays inside past windows, and the luck in picking the best
+Dividends: when a stock goes ex-dividend after today and by expiry, the payment comes out of the stock price first, using the
+date and amount in the newest saved get_equity_fundamentals pull. Without one the output says "dividend not checked".
+Not modeled: changing implied volatility, holidays inside past windows, and the luck in picking the best
 of several ideas, which flatters whatever comes out on top.
 """
 import argparse, csv, glob, gzip, json, math, os, sys
@@ -118,6 +120,22 @@ def load_reports(folder=os.path.join(ROOT, "data", "archive", "robinhood"), file
     return out
 
 
+def load_dividends(folder=os.path.join(ROOT, "data", "archive", "robinhood"), files=10):
+    """{symbol: (ex-date or None, dollars a share)} from the newest saved get_equity_fundamentals pull of each stock."""
+    out = {}
+    for f in sorted(glob.glob(os.path.join(folder, "*.jsonl.gz")))[-files:]:
+        for line in gzip.open(f, "rt"):
+            if '"get_equity_fundamentals"' in line[:300]:
+                try:
+                    rows = payload(json.loads(line)["output"])["results"]
+                except (KeyError, TypeError, ValueError):
+                    continue
+                for x in rows:
+                    if x and x.get("symbol") and "ex_dividend_date" in x:
+                        out[x["symbol"]] = (x["ex_dividend_date"], float(x.get("dividend_per_share") or 0))
+    return out
+
+
 def report_days(bars, reports):
     """Marks the sessions a report may have moved. Robinhood lists about two years of dates: each takes out its own session
     and the next. Older ones are taken to come 52 weeks earlier each year, and take out the biggest day within 10 days."""
@@ -202,7 +220,7 @@ def windows(c, bars, days, years, drift, closes, scale=False):
     creep = 0.0 if drift or not call else math.log(np.mean([np.exp(k * (np.log(cl[st + j] / cl[st + j - 1]) - a)) for j in range(1, n + 1)]))
     for j, day in enumerate(days, 1):
         best, moved = (moved + size[j - 1] * (k * (np.log(x[st + j] / cl[st + j - 1]) - a) - creep) for x in (ext, cl))
-        best, end = (c["spot"] * np.exp(m + (a * j if drift else 0)) for m in (best, moved))
+        best, end = ((c["spot"] - c.get("paid", 0)) * np.exp(m + (a * j if drift else 0)) for m in (best, moved))
         hit |= price(c["kind"], best, c["strike"], c["T"] - day, c["iv"]) - half >= c["sale"] - 1e-9
     last = np.floor(np.maximum(price(c["kind"], end, c["strike"], c["T"] - days[-1], c["iv"]) - half, 0) * 100 + 1e-9) / 100
     res = np.where(hit, 100 * (c["sale"] - c["ask"]) - 2 * FEE, 100 * (last - c["ask"]) - FEE - FEE * (last > 0))
@@ -235,7 +253,9 @@ def judge(c, bars, now):
     c["T"] = (datetime.fromisoformat(c["expiry"] + "T16:00:00").replace(tzinfo=ET) - now).total_seconds() / year
     if c["T"] <= days[-1] - 1e-9:
         raise ValueError("the last sale day is after expiry")
-    c["iv"] = implied_vol((c["bid"] + c["ask"]) / 2, c["spot"], c["strike"], c["T"], RATE, c["kind"])
+    ex, amount = c.get("dividend") or (None, 0)
+    c["paid"] = amount if ex and today < datetime.fromisoformat(ex).date() <= datetime.fromisoformat(c["expiry"]).date() else 0
+    c["iv"] = implied_vol((c["bid"] + c["ask"]) / 2, c["spot"] - c["paid"], c["strike"], c["T"], RATE, c["kind"])
     if not c["iv"] or not math.isfinite(c["iv"]):
         raise ValueError("no implied volatility fits this quote")
     c["sale"] = math.ceil(c["ask"] * 150 - 1e-9) / 100
@@ -259,7 +279,8 @@ def judge(c, bars, now):
 def text(c):
     L = [f"{c['symbol']} {c['strike']:g} {c['kind']} exp {c['expiry']}, {c['bid']:.2f}/{c['ask']:.2f}, stock {c['spot']:g}: {c['verdict']}",
          f"  cost ${c['cost']:.2f}, sale at {c['sale']:.2f} (+${100 * (c['sale'] - c['ask']) - 2 * FEE:.0f}), {c['sessions']} sessions to {c['sell_by']}, "
-         f"implied {100 * c['iv']:.0f}%, usual moves {100 * c['rv20']:.0f}% (20) {100 * c['rv60']:.0f}% (60), one month {100 * c['month']:+.0f}%, bars {c['first_bar']} to {c['last_bar']}"]
+         f"implied {100 * c['iv']:.0f}%, usual moves {100 * c['rv20']:.0f}% (20) {100 * c['rv60']:.0f}% (60), one month {100 * c['month']:+.0f}%, bars {c['first_bar']} to {c['last_bar']}"
+         + (f", ${c['paid']:.2f} dividend on {c['dividend'][0]} taken out" if c["paid"] else "" if "dividend" in c else ", dividend not checked: pull get_equity_fundamentals")]
     for k, (a, b) in c["odds"].items():
         if a is None:
             L.append(f"  {k}: not enough history")
@@ -297,7 +318,7 @@ def main(argv=None):
     ap.add_argument("--said", choices=["SKIP"], help="the user is told SKIP although the tool says TAKE")
     a = ap.parse_args(argv)
     now = datetime.fromisoformat(a.now.replace("Z", "+00:00")) if a.now else datetime.now(timezone.utc)
-    bars, done, reports = load_bars(a.bars) if a.bars else saved_bars(now), [], load_reports()
+    bars, done, reports, pays = load_bars(a.bars) if a.bars else saved_bars(now), [], load_reports(), load_dividends()
     cands, left = saved_cands(now) if a.saved else (json.load(open(a.cands)), [])
     if left:
         print("left out: " + ", ".join(left))
@@ -307,6 +328,8 @@ def main(argv=None):
         if c.get("earnings") != "none":
             c["reports"] = c.get("reports") or reports.get(c.get("symbol"), [])
             c["earnings"] = c.get("earnings") or next((d for d in c["reports"] if d >= str(now.astimezone(ET).date())), None)
+        if "dividend" not in c and c.get("symbol") in pays:
+            c["dividend"] = pays[c["symbol"]]
         try:
             done.append(judge(c, bars[c["symbol"]], now))
         except (KeyError, ValueError) as e:

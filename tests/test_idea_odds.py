@@ -92,6 +92,31 @@ class Odds(unittest.TestCase):
                     f.write('{"id": "y", "ts_utc": "t", "tool": "get_equity_quotes", "input": {}, "output": "{}"}\n' + row(days))
             self.assertEqual(I.load_reports(d), {"NU": REPORTS})
 
+    def test_a_dividend_before_expiry_comes_out_of_the_price(self):
+        """2026-12-25: BMY calls looked cheap (16% against 21%) because its 12/31 dividend was ignored."""
+        f = bars(13 * np.exp(np.cumsum(np.random.default_rng(3).standard_normal(1300) * 0.02)), 0.005)
+        plain = I.judge(CALL, f, NOW)
+        paid = I.judge(dict(CALL, dividend=("2026-12-31", 0.20)), f, NOW)
+        self.assertGreater(paid["iv"], plain["iv"] + 0.02)
+        self.assertLess(paid["odds"]["all no drift"][0][1], plain["odds"]["all no drift"][0][1])
+        self.assertIn("$0.20 dividend on 2026-12-31 taken out", I.text(paid))
+        for ex in (None, "2026-12-23", "2026-11-24", "2027-01-18"):                       # none, already out of the price, old, after expiry
+            c = I.judge(dict(CALL, dividend=(ex, 0.20)), f, NOW)
+            self.assertEqual((c["iv"], c["odds"]), (plain["iv"], plain["odds"]))
+        put = dict(CALL, kind="put", strike=13.0)
+        self.assertLess(I.judge(dict(put, dividend=("2026-12-31", 0.20)), f, NOW)["iv"], I.judge(put, f, NOW)["iv"])
+        self.assertIn("dividend not checked", I.text(plain))                              # funds pay too
+        self.assertNotIn("dividend", I.text(I.judge(dict(CALL, dividend=(None, 0)), f, NOW)))
+
+    def test_dividends_come_from_the_newest_saved_pull(self):
+        with tempfile.TemporaryDirectory() as d:
+            for day, ex in (("2026-12-21", "2026-10-01"), ("2026-12-22", "2026-12-31")):
+                r = dict(tool="get_equity_fundamentals", input=dict(symbols=["X", "Y"]), output=json.dumps(dict(data=dict(results=[
+                    dict(symbol="X", ex_dividend_date=ex, dividend_per_share="0.635"), dict(symbol="Y", ex_dividend_date=None, dividend_per_share=None)]))))
+                with gzip.open(os.path.join(d, day + ".jsonl.gz"), "wt") as f:
+                    f.write(json.dumps(r) + "\n")
+            self.assertEqual(I.load_dividends(d), dict(X=("2026-12-31", 0.635), Y=(None, 0.0)))
+
     def test_flat_stock_loses_and_wild_stock_hits(self):
         flat = I.judge(CALL, bars(np.full(1300, 13.0)), NOW)
         self.assertEqual(flat["verdict"], "SKIP")

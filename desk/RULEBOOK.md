@@ -25,6 +25,7 @@ Money limits live in paper_trading/real_rules.md, with who set each one. The tes
    - Before a TAKE goes out, read the news to see why the option is cheap. A buyout or a one-off jump makes it a SKIP. So does a fight with an open trade or a loss pause. Log those with --said SKIP.
    - Only a TAKE with a free slot goes through the risk gate, with the next report date as "earnings" in the proposal file. Only a PASS ends in an order question. After a FAIL, say what failed and ask nothing. With no free slot or a pause on, send the idea anyway and say it cannot be placed.
    - Fill in the result of older ideas once they hit the sale price or reach the sell date. A sale counts only if the option's high minus half the bid/ask gap logged with the idea reached the sale price.
+   - One-day trade line, every market day (user, 2026-12-25). Take big names whose options have a bid/ask gap of 5% or less (NVDA, TSLA, AAPL, AMZN, AMD, PLTR, META and the like) that moved most this morning. Quote two or three options at 0.59 or less with at least a week left, judge them with tools/idea_odds.py --cands with sell_by set to the next session, and report the best one in one line: price, sale price, chance, average, "no proven edge". No direction rule has passed (desk/results/one_day_jump.md). It needs a TAKE, a free slot and the gate like any other trade.
    - When the user asks for a trade, use the playbook, section 3.
 5. Research: new ideas from desk/notes/idea_backlog.md under desk/PREREG.md, every variant logged in desk/registry.csv.
 6. Save, commit, push, update the desk status, report in under 20 lines.
@@ -45,3 +46,5 @@ Money limits live in paper_trading/real_rules.md, with who set each one. The tes
 - 2026-12-22 (Claude): this file tidied, the 12/15 and 12/18 changes written in late, the risk gate added to the main branch.
 - 2026-12-23 (user): any big, heavily traded stock or fund, two small trades at once, one idea every market day.
 - 2026-12-23 (Claude): how the daily idea is picked (section 3, step 4), the news check before a TAKE, and reports of up to 20 lines, as in the task's stored prompt.
+- 2026-12-26 (Claude): the odds tool now takes a coming dividend out of the stock price, so get_equity_fundamentals is pulled with the other quotes. Before this it made calls on dividend stocks look too good.
+- 2026-12-25 (user): short-term updates every day, "I want you giving me updates every single fucking day for short-term jumps". Claude's reading: one line on the best one-day trade in the daily report (section 3, step 4). The scheduled task's stored prompt is unchanged.
