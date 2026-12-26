@@ -47,10 +47,10 @@ After 100 bets the bad case (1 in 20) is about -$109 and the good case about +$6
 ## What is on GitHub
 An agent read about 60 public projects on 12/25. Nothing was downloaded or run. The first three numbers below were checked again at the source.
 - No project shows that its own code makes money on 15-minute Bitcoin. [Likely]
-- https://github.com/adikaushalll/kalshi-15m-crypto-research made 13 to 18% a trade in its backtest, then lost 7.3% a trade over 3,755 live paper trades in 9 days.
+- https://github.com/adikaushalll/kalshi-15m-crypto-research made 13% (DOGE) and 18% (HYPE) a trade in its backtest, then lost 7.3% a trade over 3,755 live paper trades in 9 days. Its Bitcoin bots lost on paper too.
 - https://github.com/mlysophia/kxbtc15m-overbet-study bought the strong favorite of the first five minutes and made 2.1% a trade on 1,393 trades, December 2025 to August 2026. That is close to the best rule above. It was the best of ten windows tried, and 2 cents of slippage takes nearly all of it.
 - https://github.com/Charlesganu2004/kalshi-15m-backtester replayed a YouTube bot's rule on 273 trades and lost 2.5 cents a contract.
-- The only published log of a Kalshi 15-minute bot with real money lost $10 over 91 trades (https://github.com/5ynwbg9yry-bit/kalshi-15m).
+- The only published log of a Kalshi 15-minute bot with real money lost $10 over 91 trades on Bitcoin and other coins (https://github.com/5ynwbg9yry-bit/kalshi-15m). Its account was down to 3 cents after $142 of deposits, and the agent could not match all of its numbers.
 - One Polymarket wallet made about $423,000 on this market by holding both sides, October 2025 to February 2026 (the agent's count from public data). It stopped on 2/20 and its code is not public.
 - **Copies of these bots have been caught stealing wallet keys**, some with this exact market in the name. Reports: https://panther.com/blog/mapping-the-contagious-trader-delivery-network and https://kmsec.uk/blog/contagious-trader/. Never download one.
 
