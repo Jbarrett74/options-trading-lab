@@ -17,7 +17,8 @@ all such pulls saved today are used.
 
 Buys at the ask, sells at the bid, $0.04 fees each way, implied volatility held where it is now. For every past
 window with the same number of sessions: would the stock's best daily price have lifted the bid to +50%? If not, sell
-at the last close. The rest of today is not counted, which is on the strict side. Four versions: all years and the last three, each with and without the stock's own drift.
+at the last close. The rest of today is not counted, which is on the strict side. For a trade that is sold today, set "sell_by"
+to today: only the part of a daily move that usually comes after this time of day is counted then (REST below). Four versions: all years and the last three, each with and without the stock's own drift.
 "closes" repeats that on closing prices only, the harsh case. "at today's volatility" repeats the four with every past
 window shrunk or stretched to how wild the stock is now, so old wild years cannot flatter a stock that has calmed down.
 TAKE needs all eight averages above $0, and the stock's last 20 and 60 sessions at least as wild as the option price
@@ -50,6 +51,9 @@ from quant.formulas import implied_vol  # noqa: E402
 
 ET, RATE, FEE = ZoneInfo("America/New_York"), 0.037, 0.04
 QUIET = 0.65  # size of a daily move from 12/24 to 12/31 against a normal day
+# Share of a normal daily move still ahead at each hour (ET). From the open to the close: 155 stocks, three years (0.83). The fall
+# during the day: SPY 5-minute bars, April to December 2026.
+REST = ((9.5, .83), (10 + 1 / 6, .73), (11, .60), (12, .50), (13, .40), (14, .33), (15, .27), (16, 0))
 ARCHIVE = os.path.join(ROOT, "data", "archive")
 # Plain funds worth over $10 billion on 2026-12-23 (the risk gate checks the size again). They report no earnings. Broad
 # stock indexes, which fight the open IWM trades, and funds that run on borrowed money are left out on purpose.
@@ -245,11 +249,17 @@ def judge(c, bars, now):
         raise ValueError(f"prices end before the last session, {done}: pull them again")
     sched = mcal.get_calendar("NYSE").schedule(start_date=today, end_date=c["sell_by"])
     ends = [t.to_pydatetime() for t in sched["market_close"] if t.to_pydatetime().astimezone(ET).date() > today]
+    same_day = last == today
+    if same_day:
+        ends = [t.to_pydatetime() for t in sched["market_close"] if t.to_pydatetime() > now]
     if not ends:
         raise ValueError(f"no session after today up to {c['sell_by']}")
     year = 365 * 86400
     days = [(t - now).total_seconds() / year for t in ends]
     c["size"] = [QUIET if (d.month, d.day) >= (12, 24) else 1.0 for d in (t.astimezone(ET) for t in ends)]
+    if same_day:
+        t = now.astimezone(ET)
+        c["size"][0] *= float(np.interp(t.hour + t.minute / 60, *zip(*REST)))
     c["T"] = (datetime.fromisoformat(c["expiry"] + "T16:00:00").replace(tzinfo=ET) - now).total_seconds() / year
     if c["T"] <= days[-1] - 1e-9:
         raise ValueError("the last sale day is after expiry")
@@ -259,7 +269,7 @@ def judge(c, bars, now):
     if not c["iv"] or not math.isfinite(c["iv"]):
         raise ValueError("no implied volatility fits this quote")
     c["sale"] = math.ceil(c["ask"] * 150 - 1e-9) / 100
-    c["cost"], c["sessions"] = round(100 * c["ask"] + FEE, 2), len(days)
+    c["cost"], c["sessions"], c["same_day"] = round(100 * c["ask"] + FEE, 2), len(days), same_day
     c["reported"] = report_days(bars, [pd.Timestamp(d) for d in known]) if known else np.zeros(len(bars), bool)
     c["moves"] = np.where(c["reported"], np.nan, np.log(bars["close"]).diff().values)
     if len(bars) < 61:
@@ -278,7 +288,7 @@ def judge(c, bars, now):
 
 def text(c):
     L = [f"{c['symbol']} {c['strike']:g} {c['kind']} exp {c['expiry']}, {c['bid']:.2f}/{c['ask']:.2f}, stock {c['spot']:g}: {c['verdict']}",
-         f"  cost ${c['cost']:.2f}, sale at {c['sale']:.2f} (+${100 * (c['sale'] - c['ask']) - 2 * FEE:.0f}), {c['sessions']} sessions to {c['sell_by']}, "
+         f"  cost ${c['cost']:.2f}, sale at {c['sale']:.2f} (+${100 * (c['sale'] - c['ask']) - 2 * FEE:.0f}), {c['sessions']} sessions to {c['sell_by']}{' (sold the same day)' if c['same_day'] else ''}, "
          f"implied {100 * c['iv']:.0f}%, usual moves {100 * c['rv20']:.0f}% (20) {100 * c['rv60']:.0f}% (60), one month {100 * c['month']:+.0f}%, bars {c['first_bar']} to {c['last_bar']}"
          + (f", ${c['paid']:.2f} dividend on {c['dividend'][0]} taken out" if c["paid"] else "" if "dividend" in c else ", dividend not checked: pull get_equity_fundamentals")]
     for k, (a, b) in c["odds"].items():

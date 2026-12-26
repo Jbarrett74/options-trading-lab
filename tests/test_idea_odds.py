@@ -108,6 +108,19 @@ class Odds(unittest.TestCase):
         self.assertIn("dividend not checked", I.text(plain))                              # funds pay too
         self.assertNotIn("dividend", I.text(I.judge(dict(CALL, dividend=(None, 0)), f, NOW)))
 
+    def test_a_trade_sold_today_counts_only_the_rest_of_the_day(self):
+        """2026-12-26: Monday's one-day odds were too good, because a third of a normal day was over (or came overnight)."""
+        f, day = bars(13 * np.exp(np.cumsum(np.random.default_rng(3).standard_normal(1300) * 0.03)), 0.005), dict(CALL, sell_by="2026-12-23")
+        early, late = (I.judge(day, f, NOW.replace(hour=h, minute=m)) for h, m in ((15, 10), (20, 0)))           # 10:10am and 3pm ET
+        self.assertEqual((early["sessions"], early["same_day"]), (1, True))
+        self.assertAlmostEqual(early["size"][0], 0.73, places=6)
+        self.assertAlmostEqual(late["size"][0], 0.27, places=6)
+        self.assertLess(late["odds"]["all"][0][0], early["odds"]["all"][0][0])
+        self.assertIn("sold the same day", I.text(early))
+        self.assertNotIn("sold the same day", I.text(I.judge(CALL, f, NOW)))
+        with self.assertRaises(ValueError):
+            I.judge(day, f, NOW.replace(hour=21, minute=5))                                                       # after the close
+
     def test_dividends_come_from_the_newest_saved_pull(self):
         with tempfile.TemporaryDirectory() as d:
             for day, ex in (("2026-12-21", "2026-10-01"), ("2026-12-22", "2026-12-31")):
