@@ -35,3 +35,7 @@ The user: "look for short term trades for monday morning", "I need to be making 
 
 ## Bitcoin
 Results: desk/results/kalshi_btc15m.md. One-day stock test: desk/results/one_day_jump.md.
+
+## Same-day trades and more data (both pages read on 12/26)
+- FINRA dropped the pattern day trader count and its $25,000 minimum from 6/4/2026, but a broker may phase the change in until 10/20/2027 (https://www.finra.org/rules-guidance/notices/26-10). Whether Robinhood already applies it to this account is not confirmed. Check before the first buy and sale of the same option on one day.
+- Real old option prices with bid and ask would help more than extra trades. FirstRate Data sells ten years of them, with updates at about $79 a month after the purchase (https://firstratedata.com/b/49/historical-options-data). Purchase price not found. The weekday task already saves option prices for free.
