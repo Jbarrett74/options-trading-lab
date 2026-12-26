@@ -2,7 +2,7 @@
 
 Decision this was for: is a bot on Kalshi or Polymarket worth real money?
 
-Answer: no. None of 56 simple rules made money after fees on 5,138 real markets. [Likely, one 55-day stretch] A second agent rebuilt 48 of them blind from the raw files, and none passed there either.
+Answer: no. None of 56 simple rules made money after fees on 5,138 real markets. [Likely, one 55-day stretch] A second agent rebuilt 48 of them blind from the raw files, and none passed there either. The one rule that came close was then tested on five other coins and made nothing.
 
 Spec: desk/specs/kalshi_btc15m_2026-12-25.md, committed in 681af47 before any result. Code: desk/lab/strategies/kalshi_btc15m/ (dl.py and cb.py fetch the data again, about 15 minutes). All 56 rows: desk/results/kalshi_btc15m_registry.csv.
 
@@ -59,5 +59,14 @@ Kalshi and Polymarket US run the same bet, with the same index and the same star
 - After the first 14 minutes on Christmas night: 0 of 23 fair same-second comparisons had a lock, even before fees. The recording runs for 75 minutes and this line gets the final count.
 - My first recording showed locks of up to 9 cents. They were fake: Polymarket's free public prices can be 30 seconds old.
 
-## Still running
-The closest rule above (buy the 90 to 95 cent side after five minutes) is being tested on ETH, SOL, XRP, DOGE and BNB, where it was not picked from. Plan: desk/specs/kalshi_other_coins_2026-12-26.md, committed in 75fdd87 before the download.
+## The closest rule on five other coins
+Buying the 90 to 95 cent side after five minutes was tested once more, unchanged, on ETH, SOL, XRP, DOGE and BNB, where it was not picked from. Plan: desk/specs/kalshi_other_coins_2026-12-26.md, committed in 75fdd87 before the download. Code: other_coins.py, which gives the known answer when it is fed the Bitcoin data.
+
+| | Buys | Won | Average after the fee |
+|---|---|---|---|
+| All five coins | 2,047 | 92.3% | -0.06 cents, t -0.1 |
+| Before 12/05 | 1,362 | 91.8% | -0.56 cents |
+| From 12/05 | 685 | 93.4% | +0.95 cents, t 0.7 |
+| Paying 1 cent more | 2,047 | 92.3% | -1.00 cent |
+
+**Fail.** The rule costs what it wins, so the Bitcoin result was luck. [Likely] The lead is closed.
