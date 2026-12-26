@@ -55,9 +55,11 @@ An agent read about 60 public projects on 12/25. Nothing was downloaded or run. 
 - **Copies of these bots have been caught stealing wallet keys**, some with this exact market in the name. Reports: https://panther.com/blog/mapping-the-contagious-trader-delivery-network and https://kmsec.uk/blog/contagious-trader/. Never download one.
 
 ## The same bet on two exchanges
-Kalshi and Polymarket US run the same bet, with the same index and the same start price. Buying Yes on one and No on the other for under $1 would lock in money. Plan: desk/specs/two_exchange_gap_2026-12-25.md.
-- After the first 14 minutes on Christmas night: 0 of 23 fair same-second comparisons had a lock, even before fees. The recording runs for 75 minutes and this line gets the final count.
-- My first recording showed locks of up to 9 cents. They were fake: Polymarket's free public prices can be 30 seconds old.
+Kalshi and Polymarket US run the same bet. The index is the same, and so was the start price in all 6 windows recorded. Buying Yes on one and No on the other for under $1 would lock in money. Plan: desk/specs/two_exchange_gap_2026-12-25.md. Recorded 11:42pm to 12:57am ET on Christmas night.
+- 133 fair same-second comparisons. 10 had a gap before fees (8%), and 1 was left after API fees (under 1%). The plan said to drop the idea below 5%. **Dropped.**
+- The one that was left paid 1.7 cents a contract, about $1.76 with $100 a side. Kalshi's price had jumped 4 cents within that second, so it may only be two prices read a moment apart. [Likely]
+- Polymarket's free prices refresh about every 30 seconds, so a gap between refreshes could not be seen. My first recording ignored that and showed fake gaps of up to 9 cents.
+- One hour on a holiday night is a small sample.
 
 ## The closest rule on five other coins
 Buying the 90 to 95 cent side after five minutes was tested once more, unchanged, on ETH, SOL, XRP, DOGE and BNB, where it was not picked from. Plan: desk/specs/kalshi_other_coins_2026-12-26.md, committed in 75fdd87 before the download. Code: other_coins.py, which gives the known answer when it is fed the Bitcoin data.

@@ -44,7 +44,7 @@ From Robinhood executions, checked trade by trade on 2026-12-22, the IWM call ad
 - Every fill: paper_trading/real_trades.csv, readable in paper_trading/scorecard.md. Deposits: not found.
 
 ## 4. What the testing says
-- Nothing has passed every gate in desk/PREREG.md. The registries (desk/registry.csv and desk/results) hold 525 rows, 501 variants, 326 of them priced as option trades. [Certain]
+- Nothing has passed every gate in desk/PREREG.md. The registries (desk/registry.csv and desk/results) hold 526 rows, 502 variants, 326 of them priced as option trades. [Certain]
 - So every real trade is a bet with no proven edge. Say so in every pitch.
 - Sell rule (12/23, 196 IWM and SPY calls at real prices, 2018 to 2026): keep +50% and the 0.89 order. +50% averaged -$2 (61% won), double -$1 (46%), triple +$1 (32%). desk/results/exit_rule.md
 - Daily ideas, odds and results: desk/ideas.csv. All skip so far. The tool has not shown it can pick winners. Three flaws that flattered calls are fixed, the last one on 12/26: it ignored dividends. desk/results/idea_odds_check.md
