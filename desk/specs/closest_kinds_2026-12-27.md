@@ -111,3 +111,29 @@ Added because test 1 covers nine years. Stock moves only, on years no test here 
 - Bounce: the market's return above bills over the sessions after the drop day, minus the same number of sessions at the average of the period tested. M1 is 5 sessions, M2 is 12 sessions.
 - Judged on 1970 to 2004, t clustered by calendar quarter. Pass: above zero in 1970 to 1987 and in 1988 to 2004, t of 3.0 or more, and at least 0.25 of a normal daily move (60-session standard deviation up to the drop day). From t 2.0 to 3.0 it is a hint.
 - 1926 to 1969, 2005 to 2017 and 2018 to October 2026 are printed for information.
+
+## Amendment 2, 2026-12-27, written after tests 1 to 4 and before any number of test 5 existed
+
+Tests 1, 3 and 4 failed and test 2 failed in the first run (its rebuild is still out). So the closest kinds have nothing left on past data. The next kind is the belief behind the daily idea, which was never tested by itself.
+
+### Test 5. Are options that look cheap against the stock's own swings better buys? (family cheap_options, 5 variants)
+Decision: tools/idea_candidates.py --rank only keeps names whose last 20 and last 60 sessions were at least as wild as the options imply. Keep that filter, change it, or drop it? Relatives: M8 (moves after calm streaks) beat ordinary days by more than any other idea (+13.33, t 3.1) and still lost money.
+
+- Data: Cboe's daily 30-day implied volatility indexes, https://cdn.cboe.com/api/global/us_indices/daily_prices/ (file name, then _History.csv), closes, to 2026-12-24. Pairs: VIX SPY, VXN QQQ, RVX IWM, VXD DIA, VXAPL AAPL, VXAZN AMZN, VXGOG GOOGL, VXGS GS, VXIBM IBM, VXEEM EEM, VXEWZ EWZ, VXGDX GDX, VXSLV SLV, GVZ GLD, OVX USO, VXFXI FXI, VXTLT TLT, VXHYG HYG. Prices: Robinhood daily closes, split-adjusted, from 2010.
+- Trade: at the close, buy the call and the put at the stock's price with 21 sessions left, half the money in each, and hold to the end. That is the average of a random call or put, so no direction is needed. Price: Black-Scholes at the index value, 30 calendar days, no rates. Result = 55 dollars times (absolute move over 21 sessions divided by the price of both, minus 1), less costs of 2.65% of the price (hard 4%).
+- These indexes run a little above the at-the-money implied vol, so the level of the results is too low by a few percent of the price for every variant and for ordinary days alike. The comparison with ordinary days is the fair part.
+- IV is the index close. H20, H60 and H252 are standard deviations of the last 20, 60 and 252 daily log returns, times the square root of 252. A signal uses closes up to the buy day only. "Own past" is the 756 sessions before the buy day (at least 504 needed).
+
+| | Buy when |
+|---|---|
+| C1 | H20 and H60 are both at least IV (the filter in use) |
+| C2 | IV over H60 is in the lowest 20% of its own past |
+| C3 | IV over H252 is in the lowest 20% of its own past |
+| C4 | the 3 of all names with the lowest IV over H60 that day (at least 10 names) |
+| C5 | IV is in the lowest 10% of its own past |
+
+- Every session counts as a buy day. t is clustered by calendar quarter. Ordinary days: all sessions of the same name in the same period, whether or not the signal is on. Extra = result minus that average.
+- Periods of PREREG: design to 2017, validation 2018 to 2022, holdout from 2023. Design needs an average above zero at base and hard costs, t of 3.0 or more, and extra above zero with t of 2.0 or more. Validation and holdout are opened only for a variant that passes design, except for C1: it is in use today, so its extra is shown for all three periods whatever happens.
+- For the filter in use: extra above zero in all three periods and t of 2.0 or more over all years, keep it. Extra below zero in at least two periods, drop it. Anything in between, keep it only as a way to save work and say it has not been shown to help.
+- Checks before results are read: with IV replaced by the volatility that follows (a cheating rule, lowest 20% of IV over the next 21 sessions' volatility) the average must be far above zero. A random 20% of days must show an extra near zero.
+- A pass still needs real option prices, a rebuild by a second agent and 20 paper trades.
