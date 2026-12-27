@@ -99,3 +99,15 @@ Both near misses ahead of reports point at the market and not at the stock. 2005
 - Overnight gap fades on single stocks (one_day_jump): the big numbers came from leaving out the wildest day. Nothing left once fixed.
 - Selling put spreads in an uptrend (regime): spreads are switched off by the user, and the loss is over $60.
 - Dips in single stocks: already worse than average twice (stock_pick S4, one_day_jump).
+
+## Amendment 1, 2026-12-27, written after the results of tests 1 to 3 and before test 4 was run
+
+A fault in the sale code of test 1. For a sale at the opening bell, trade() in exit_rule/real.py prices the option with the average of the last and the same day's closing implied vol. When fear jumps after the open, that invents a sale. The best SPY trade (+462 on 2018-02-05, a day SPY fell 4%) came from it, and Robinhood's close of that option that day (2.42, then 0.52 a day later) is itself a blown-out quote. The verdict does not change: test 1 failed as written, and it also fails with sales at the target only and with closes only. Both are reported next to the planned version.
+
+### Test 4. Does the market bounce after a sharp drop? (family drop_market, 2 variants)
+Added because test 1 covers nine years. Stock moves only, on years no test here has used.
+- Data: the market return of test 3 (return above bills plus bills).
+- Drop day: the market falls 1.0% or more. A drop day is skipped if the last used one is 10 or fewer sessions back, as in test 1.
+- Bounce: the market's return above bills over the sessions after the drop day, minus the same number of sessions at the average of the period tested. M1 is 5 sessions, M2 is 12 sessions.
+- Judged on 1970 to 2004, t clustered by calendar quarter. Pass: above zero in 1970 to 1987 and in 1988 to 2004, t of 3.0 or more, and at least 0.25 of a normal daily move (60-session standard deviation up to the drop day). From t 2.0 to 3.0 it is a hint.
+- 1926 to 1969, 2005 to 2017 and 2018 to October 2026 are printed for information.
