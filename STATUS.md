@@ -19,7 +19,7 @@
 Who set each rule, Claude's own ones included: paper_trading/real_rules.md.
 
 ## 2. Open real trades (account ending 8530)
-Last checked live 2026-12-27 1:54pm ET, no fills. Open risk $352.06 at cost with real fees. Over the $200 on purpose (trade B), so no new trade fits until B is closed.
+Last checked live 2026-12-27 6:22pm ET, no fills. Open risk $352.06 at cost with real fees. Over the $200 on purpose (trade B), so no new trade fits until B is closed.
 
 **A. IWM 253/251 put spread, exp Fri 1/15/2027, x1. Needs IWM to fall.**
 - Paid 0.55 on 12/15, most it can lose $55.04. Makes money at expiry only with IWM under 252.45. Sell order working at 1.10 GTC (6b217f14), about +$55 if it fills.
@@ -29,7 +29,7 @@ Last checked live 2026-12-27 1:54pm ET, no fills. Open risk $352.06 at cost with
 **B. CoreWeave (CRWV) 70 call, exp Fri 2/19/2027, x1. Needs CoreWeave to rise.**
 - Paid 2.97 at 10:36am ET on 12/24 (order 6b2d3bec), most it can lose $297.02. The user: "ececute coreweave forget about the limits". One-time exception OVR-2026-12-24-01, every other trade stays at $60 and $200.
 - No proven edge. About 60% to reach +50%, needs 67%, average about -$30. A double about 46%, needs 50%, average about -$20 (outside recheck, 12/24). A miss loses about $290. How it was picked: desk/notes/2026-12-24_big_trade_search.md.
-- Sell order working at 4.45 GTC since 10:59am ET on 12/24 (6b2d4152), about +$148 if it fills. The user: "Sell CoreWeave at 4.45". Claude's advice: leave it, add no money. Two checks of that price are in the note above.
+- Sell order working at 4.45 GTC since 10:59am ET on 12/24 (6b2d4152), about +$148 if it fills. The user: "Sell CoreWeave at 4.45". Claude's advice: leave it, add no money, same on 12/27 after the chip news.
 - Last sell day Tue 2/16, ask by 3pm ET. The report is Thu 2/25 on Robinhood, not confirmed, but one calendar says Tue 2/9. ACTION: recheck the date at each daily run from 1/11. If it lands on or before 2/16, ask about selling the day before it.
 - It left the Nasdaq-100 on 12/21, before the buy. From Fri 2/5 the company and insiders may sell shares again.
 
@@ -39,7 +39,7 @@ Last checked live 2026-12-27 1:54pm ET, no fills. Open risk $352.06 at cost with
 From Robinhood executions, checked trade by trade on 2026-12-22, the IWM call added 12/24. [Certain]
 - Seven closed trades, four wins and three losses: KKR +65, RGTI +35, NU -14, SPY put spread +44, SPY call -28, NVDA -76, IWM call +17. Total +$43 before fees.
 - With both open trades at Thursday's closing quotes (12/24), about +$3 to -$8 all time.
-- The last close was a win (12/24), so there is no losing streak now.
+- The last close was a win (12/24), so no losing streak now.
 - Every fill: paper_trading/real_trades.csv, readable in paper_trading/scorecard.md. Deposits: not found.
 
 ## 4. What the testing says
@@ -49,12 +49,12 @@ From Robinhood executions, checked trade by trade on 2026-12-22, the IWM call ad
 - Daily ideas, odds and results: desk/ideas.csv. All skip so far. The tool has not shown it can pick winners. desk/results/idea_odds_check.md
 - One-day trades (12/25, 56 rules, modeled): none holds up. desk/results/one_day_jump.md
 - Kalshi 15-minute Bitcoin (12/25, 56 rules): none makes money. desk/results/kalshi_btc15m.md
-- Kinds that came closest, on new data (12/27, 18 versions): all fail. The daily idea no longer looks for options that seem cheap against the stock's own swings, they paid no better. desk/results/closest_kinds.md, next tests: top of desk/notes/idea_backlog.md
+- Kinds that came closest, on new data (12/27, 18 versions): all fail. The daily idea no longer looks for cheap-looking options, they paid no better. desk/results/closest_kinds.md, next tests: top of desk/notes/idea_backlog.md
 - Options before an earnings report (12/27, real prices): none of 12 versions passes. Never hold through a report stays. desk/results/earnings_run.md
 - Picking stocks by 12 chart rules (12/27): none helps. desk/results/stock_pick.md
 - Monday 12/28: pass at Thursday's prices. desk/notes/2026-12-27_scan.md, run notes desk/notes/2026-12-25_monday_and_bitcoin.md
+- NVDA Monday: weak lean up at the open, no trade, score it that day. desk/notes/2026-12-27_nvda.md
 - Gamma: 8 SPY mornings logged of 100 needed.
-- Full check: docs/evidence_check_2026-12-22.md.
 
 ## 5. Waiting on the user
 Ask again only on a date set above, when a fact changes, or when the user brings it up.
@@ -63,7 +63,7 @@ Ask again only on a date set above, when a fact changes, or when the user brings
 - Private items: the user's desk artifact (find it with list_artifacts), collection "notes", document "private-open-items".
 
 ## 6. Dates
-- Closed Fri 1/1 and Mon 1/18. Fri 1/1 is also the deadline for the China chip bill, which can move CoreWeave.
+- Closed Fri 1/1 and Mon 1/18. The China chip bill becomes law 1/1 or 1/2 unsigned, which can move CoreWeave.
 - Fri 1/8: jobs report. Wed 1/13: CPI. Both 8:30am ET.
 - Thu 1/14 and Fri 1/15: the spread question.
 - Tue 2/16: last day to sell the CoreWeave call. Closed Mon 2/15.
