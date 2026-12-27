@@ -209,3 +209,10 @@ Moved from STATUS.md on 2026-12-26:
 - The nine SPY ideas of 12/24 all failed (desk/results/batch1224.md). Counts before 12/25: 412 rows, 388 variants, 270 of them priced as option trades.
 - Best bet before CoreWeave on 12/24: NU 13 call, exp 2/19, 1.01 at 9:58am. About break-even, pass. It needed 0.94 with NU near 13.30. desk/notes/2026-12-24_biggest_bet.md
 - CoreWeave sell price, told to the user on 12/24: from about 2.95/3.05 the test filled 4.45 about 64% of the time and averaged about the same as selling right then. A blind check would use no sell order: a better average if CoreWeave keeps its past moves, but near zero 69% of the time. desk/notes/2026-12-24_big_trade_search.md
+
+Moved from STATUS.md on 2026-12-27:
+- Sell rule (12/23, 196 IWM and SPY calls at real prices, 2018 to 2026): keep +50% and the 0.89 order. +50% averaged -$2 (61% won), double -$1 (46%), triple +$1 (32%). desk/results/exit_rule.md
+- Daily ideas, odds and results: desk/ideas.csv. All skip so far. The tool has not shown it can pick winners. Three flaws that flattered calls are fixed, the last one on 12/26: it ignored dividends. desk/results/idea_odds_check.md
+- Kalshi 15-minute Bitcoin (12/25, 5,138 markets, 56 rules, real prices): none makes money after fees, and the closest one made nothing on five other coins. A random $5 bet costs about 22 cents. desk/results/kalshi_btc15m.md
+- Counts before 12/27: 526 rows, 502 variants, 326 of them priced as option trades. All time with both open trades at 10:45am prices on 12/24: about -$11 to -$18.
+- One-day trades (12/25): with no signal a day costs about 1% of the price paid, before the real bid/ask gap.

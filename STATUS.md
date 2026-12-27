@@ -20,7 +20,7 @@
 Who set each rule, Claude's own ones included: paper_trading/real_rules.md.
 
 ## 2. Open real trades (account ending 8530)
-Last checked live 2026-12-25 11:53pm ET, no fills. Open risk $352.06 at cost with real fees. Over the $200 on purpose (trade B), so no new trade fits until B is closed.
+Last checked live 2026-12-27 1:54pm ET, no fills. Open risk $352.06 at cost with real fees. Over the $200 on purpose (trade B), so no new trade fits until B is closed.
 
 **A. IWM 253/251 put spread, exp Fri 1/15/2027, x1. Needs IWM to fall.**
 - Paid 0.55 on 12/15, most it can lose $55.04. Makes money at expiry only with IWM under 252.45. Sell order working at 1.10 GTC (6b217f14), about +$55 if it fills.
@@ -32,25 +32,27 @@ Last checked live 2026-12-25 11:53pm ET, no fills. Open risk $352.06 at cost wit
 - No proven edge. About 60% to reach +50%, needs 67%, average about -$30. A double about 46%, needs 50%, average about -$20 (outside recheck, 12/24). A miss loses about $290. How it was picked: desk/notes/2026-12-24_big_trade_search.md.
 - Sell order working at 4.45 GTC since 10:59am ET on 12/24 (6b2d4152), about +$148 if it fills. The user: "Sell CoreWeave at 4.45". Claude's advice: leave it, add no money. Two checks of that price are in the note above.
 - Last sell day Tue 2/16, ask by 3pm ET. The report is Thu 2/25 on Robinhood, not confirmed, but one calendar says Tue 2/9. ACTION: recheck the date at each daily run from 1/11. If it lands on or before 2/16, ask about selling the day before it.
-- From Fri 2/5 the company and insiders may sell shares again.
+- It left the Nasdaq-100 on 12/21, before the buy. From Fri 2/5 the company and insiders may sell shares again.
 
 **Together:** A needs a fall, B needs a rise. Both can lose, $352.06 in all. A is worth only about $9 now.
 
 ## 3. The record
 From Robinhood executions, checked trade by trade on 2026-12-22, the IWM call added 12/24. [Certain]
 - Seven closed trades, four wins and three losses: KKR +65, RGTI +35, NU -14, SPY put spread +44, SPY call -28, NVDA -76, IWM call +17. Total +$43 before fees.
-- With both open trades at 10:45am prices on 12/24, about -$11 to -$18 all time.
+- With both open trades at Thursday's closing quotes (12/24), about +$3 to -$8 all time.
 - The last close was a win (12/24), so there is no losing streak now.
 - Every fill: paper_trading/real_trades.csv, readable in paper_trading/scorecard.md. Deposits: not found.
 
 ## 4. What the testing says
-- Nothing has passed every gate in desk/PREREG.md. The registries (desk/registry.csv and desk/results) hold 526 rows, 502 variants, 326 of them priced as option trades. [Certain]
+- Nothing has passed every gate in desk/PREREG.md. The registries (desk/registry.csv and desk/results) hold 550 rows, 526 variants, 338 of them priced as option trades. [Certain]
 - So every real trade is a bet with no proven edge. Say so in every pitch.
-- Sell rule (12/23, 196 IWM and SPY calls at real prices, 2018 to 2026): keep +50% and the 0.89 order. +50% averaged -$2 (61% won), double -$1 (46%), triple +$1 (32%). desk/results/exit_rule.md
-- Daily ideas, odds and results: desk/ideas.csv. All skip so far. The tool has not shown it can pick winners. Three flaws that flattered calls are fixed, the last one on 12/26: it ignored dividends. desk/results/idea_odds_check.md
-- One-day trades (12/25, 155 stocks, 56 rules, modeled prices): none holds up. With no signal a day costs about 1% of the price paid, before the real bid/ask gap. desk/results/one_day_jump.md
-- Kalshi 15-minute Bitcoin (12/25, 5,138 markets, 56 rules, real prices): none makes money after fees, and the closest one made nothing on five other coins. A random $5 bet costs about 22 cents. desk/results/kalshi_btc15m.md
-- Monday 12/28: pass at Thursday's prices. desk/notes/2026-12-25_monday_and_bitcoin.md
+- Sell rule (12/23, 196 calls at real prices): keep +50%. desk/results/exit_rule.md
+- Daily ideas, odds and results: desk/ideas.csv. All skip so far. The tool has not shown it can pick winners. desk/results/idea_odds_check.md
+- One-day trades (12/25, 155 stocks, 56 rules, modeled prices): none holds up. desk/results/one_day_jump.md
+- Kalshi 15-minute Bitcoin (12/25, 56 rules, real prices): none makes money. desk/results/kalshi_btc15m.md
+- Options before an earnings report (12/27, 240 reports, 12 versions, real prices): none passes. Closest: a call bought two weeks before and sold before the report, +$10 per $55, t 2.4 of 3.0, mostly a rising market. Never hold through a report stays. desk/results/earnings_run.md
+- Picking stocks by 12 chart rules (12/27, 2014 to 2018): none helps. desk/results/stock_pick.md
+- Monday 12/28: pass at Thursday's prices. desk/notes/2026-12-27_scan.md, run notes desk/notes/2026-12-25_monday_and_bitcoin.md
 - Gamma: 8 SPY mornings logged of 100 needed.
 - Full check: docs/evidence_check_2026-12-22.md.
 
