@@ -47,3 +47,8 @@ Every figure is against selling right then at 2.82.
 - Four calls that each cost about $300, single days shuffled, future moves at 95%. Reached +50%: Jan 15 60 call (3.00) 52%, Jan 22 61 call (3.30) 55%, Jan 29 64 call (3.05) 56%, Feb 19 70 call (2.92) 61%. Average -$53, -$50, -$44 and -$23 a contract. The order is the same at 77, 85 and 106%. All four lose on average. A separate agent wrote its own version that counts daily closes only: 46%, 49%, 50% and 55%, with Feb 19 best at every size of move.
 - The search only took dates whose last sell day comes before the expected report. For Feb 19 that is 2/16 against 2/25, and 2/25 is not confirmed.
 - Not tested: Feb 5, and anything after Feb 19. The next one listed is Mar 19, which would run through the report.
+
+## Missed on 12/24, found on 12/27: CoreWeave left the Nasdaq-100
+- It was dropped before the open on Mon 12/21, with four other stocks, by the yearly size ranking (https://www.nasdaq.com/press-release/nasdaq-announces-annual-reconstitution-nasdaq-100-indexr-2026-12-12). Neither search on 12/24 mentioned it.
+- Funds that copy the index had to sell by then, three days before the call was bought, so that selling should be over. [Likely] The stock closed at 57.05 on 12/24. No change to the advice: leave the 4.45 order, add no money.
+- No other company news dated 12/26 or 12/27 was found in one search.

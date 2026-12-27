@@ -55,7 +55,7 @@ def variants(T, m):
 
 
 def main():
-    ap = argparse.ArgumentParser(); ap.add_argument("files", nargs="+"); ap.add_argument("--csv")
+    ap = argparse.ArgumentParser(); ap.add_argument("files", nargs="+"); ap.add_argument("--csv"); ap.add_argument("--judge", nargs="*", default=[])
     a = ap.parse_args()
     T = pd.concat([pd.read_csv(f if os.path.exists(f) else os.path.join(HERE, f)) for f in a.files], ignore_index=True)
     T, dropped = clean(T)
@@ -73,6 +73,18 @@ def main():
     R = pd.DataFrame(rows); print("dollars per $55 option, t by week of sale"); print(R.to_string(index=False))
     if a.csv:
         R.to_csv(a.csv, index=False)
+    for k in a.judge:                              # the pass bar of the plan, step 3 and 4
+        _, _, r, other, sold = V[1][k]; hard = V[1.5][k][2]; day = pd.to_datetime(T.report); week = pd.to_datetime(sold).dt.strftime("%G-%V")
+        part = {"2025": day.dt.year == 2025, "Jan-Jun 2026": (day.dt.year == 2026) & (day.dt.month <= 6),
+                "Jul-Dec 2026": (day.dt.year == 2026) & (day.dt.month > 6), "2026": day.dt.year == 2026, "all": day.dt.year > 0}
+        print(k); got = {}
+        for name, m in part.items():
+            x = r[m].dropna(); got[name] = x.mean()
+            print(f"  {name:13s} n {len(x):3d}  base {55 * x.mean():+7.2f}  t {tstat(r[m], week):+5.2f}  hard {55 * hard[m].mean():+7.2f}  wins {100 * (x > 0).mean():.0f}%")
+        t, n = tstat(r, week), int(r.notna().sum()); beat = None if other is None else tstat((r - other) / 2, week)
+        gates = {"Jan-Jun 2026 above 0": got["Jan-Jun 2026"] > 0, "Jul-Dec 2026 above 0": got["Jul-Dec 2026"] > 0, "hard costs above 0": hard.mean() > 0,
+                 "n 100": n >= 100, "t 3.0": t >= 3, "beats the opposite by t 2": beat is None or beat >= 2}
+        print("  " + ("PASS" if all(gates.values()) else "FAIL"), {g: bool(v) for g, v in gates.items()}, "beats opposite t", None if beat is None else round(beat, 2))
 
 
 if __name__ == "__main__":
