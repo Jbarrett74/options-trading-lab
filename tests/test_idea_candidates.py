@@ -70,7 +70,7 @@ class Candidates(unittest.TestCase):
             self.assertEqual([r["symbol"] for r in C.scan(NOW)], ["B"])             # the newest one, nothing from the future
 
     def test_which_stocks_are_kept(self):
-        rows = [stock("OK"), stock("BEST", rv=0.60), stock("DEAR", price=41), stock("CHEAP", price=2.9), stock("SMALL", size=9.9e9), stock("NOSIZE", size=None),
+        rows = [stock("OK"), stock("MOST", open_=9e5), stock("DEAR", price=41), stock("CHEAP", price=2.9), stock("SMALL", size=9.9e9), stock("NOSIZE", size=None),
                 stock("XLF", iv=0.16, rv=0.18, price=55, size=None, report=None), stock("QQQM", size=None, report=None), stock("QUIET", iv=0.15, rv=0.165, price=80), stock("THIN", open_=3e5), stock("CALM", rv=0.39),
                 stock("REPORTS", report="20270112"), stock("AFTER", report="2.0270113e+07"), stock("NODATE", report=None), stock("SKIPPED"), stock("OLDSKIP")]
         with Archive([scans(rows)]), tempfile.TemporaryDirectory() as d:
@@ -78,14 +78,14 @@ class Candidates(unittest.TestCase):
             with open(log, "w") as f:
                 f.write("symbol,told_user\nOLDSKIP,SKIP\nSKIPPED,SKIP\n" + "X,TAKE\n" * 4)
             with mock.patch.object(C, "LOG", log):
-                self.assertEqual([r["symbol"] for r in C.keep(C.scan(NOW), TODAY, EXPIRY, LAST)], ["BEST", "OK", "AFTER", "NODATE", "OLDSKIP", "XLF", "QUIET"])
+                self.assertEqual([r["symbol"] for r in C.keep(C.scan(NOW), TODAY, EXPIRY, LAST)], ["MOST", "OK", "QUIET", "CALM", "AFTER", "NODATE", "OLDSKIP", "XLF"])
 
-    def test_rank_needs_fresh_prices_and_wilder_moves(self):
+    def test_rank_needs_fresh_prices_and_keeps_the_order(self):
         rows = [{"symbol": s, "iv": 0.40} for s in ("WILD", "WILDER", "CALM", "SHORT", "OLD", "NONE")]
         b = {"WILD": bars(80, 0.03), "WILDER": bars(80, 0.04), "CALM": bars(80, 0.02), "SHORT": bars(50, 0.04), "OLD": bars(80, 0.04)[:-1]}
         out = C.rank(rows, b, {}, date(2026, 12, 22))
-        self.assertEqual([r["symbol"] for r in out], ["WILDER", "WILD"])
-        self.assertAlmostEqual(out[1]["ratio"], 0.03 * 252 ** 0.5 / 0.40, delta=0.05)
+        self.assertEqual([r["symbol"] for r in out], ["WILD", "WILDER", "CALM"])            # calm ones stay since 2026-12-27
+        self.assertAlmostEqual(out[0]["ratio"], 0.03 * 252 ** 0.5 / 0.40, delta=0.05)
 
     def test_strikes_fit_the_limit(self):
         T = 23 / 365

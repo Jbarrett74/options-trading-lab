@@ -45,3 +45,6 @@ Looking once a day at the close, and selling then if the option is at or above +
 
 ## The bug
 The first run said 74% of trades reached +50%. Robinhood's daily highs for cheap options are far too high on about 17% of days, and the first filter let many of them count as sales. The first run also said keep. After the fix, simulated options with the same bad highs give the right answer, and seven trades were checked by hand.
+
+## Checked again on 2026-12-27
+The code prices a sale at the opening bell too well on days when fear jumps after the open. Without any sales at the open +50% averages -$3.69 instead of -$2.06. The verdict stays: double was +$9.29 better in 2018 to 2021 and -$4.43 worse in 2022 to 2026, triple +$8.86 and -$5.39, and with luck taken out t is 0.1 and -0.3. The hint above got no support on 250 new contracts. Details: desk/results/closest_kinds.md.

@@ -10,12 +10,11 @@
 3. $60 max loss per trade and $200 total open, "bigger budget 60 and 200" (12/13). Claude picks the size inside that (12/22).
 4. A yes before every real order (12/13, again 12/19). The 12/15 exception for a strategy that passes is unused, and Claude asks again before using it.
 5. Every pitch is checked against the open trades first (12/19).
-6. Daily map and daily tests on SPY only, ten new ideas a day (12/15). Gamma checks stay in (12/13).
+6. Daily map and daily tests on SPY only, ten new ideas a day (12/15). Gamma checks stay in (12/13). Since 12/27 the kinds closest to an edge go first: "start testing those more frequently".
 7. Save every data pull and keep the trade ledger current (12/18, 12/7).
 8. A swarm on every task, Claude's own work included (12/22).
 9. "you have to be profitable for me" (12/18).
 10. One idea every market day, any big, heavily traded stock or fund, two small trades at once. "Make the three changes", "yes" (12/23). Since 12/25 also one line a day on the best one-day trade: "updates every single fucking day for short-term jumps".
-11. A look at a Kalshi or Polymarket bot for 15-minute Bitcoin (12/25). Tested, answer no, see section 4.
 
 Who set each rule, Claude's own ones included: paper_trading/real_rules.md.
 
@@ -44,14 +43,15 @@ From Robinhood executions, checked trade by trade on 2026-12-22, the IWM call ad
 - Every fill: paper_trading/real_trades.csv, readable in paper_trading/scorecard.md. Deposits: not found.
 
 ## 4. What the testing says
-- Nothing has passed every gate in desk/PREREG.md. The registries (desk/registry.csv and desk/results) hold 550 rows, 526 variants, 338 of them priced as option trades. [Certain]
+- Nothing has passed every gate in desk/PREREG.md. The registries (desk/registry.csv and desk/results) hold 568 rows, 544 variants, 347 of them priced as option trades. [Certain]
 - So every real trade is a bet with no proven edge. Say so in every pitch.
 - Sell rule (12/23, 196 calls at real prices): keep +50%. desk/results/exit_rule.md
 - Daily ideas, odds and results: desk/ideas.csv. All skip so far. The tool has not shown it can pick winners. desk/results/idea_odds_check.md
-- One-day trades (12/25, 155 stocks, 56 rules, modeled prices): none holds up. desk/results/one_day_jump.md
-- Kalshi 15-minute Bitcoin (12/25, 56 rules, real prices): none makes money. desk/results/kalshi_btc15m.md
-- Options before an earnings report (12/27, 240 reports, 12 versions, real prices): none passes. Closest: a call bought two weeks before and sold before the report, +$10 per $55, t 2.4 of 3.0, mostly a rising market. Never hold through a report stays. desk/results/earnings_run.md
-- Picking stocks by 12 chart rules (12/27, 2014 to 2018): none helps. desk/results/stock_pick.md
+- One-day trades (12/25, 56 rules, modeled): none holds up. desk/results/one_day_jump.md
+- Kalshi 15-minute Bitcoin (12/25, 56 rules): none makes money. desk/results/kalshi_btc15m.md
+- Kinds that came closest, on new data (12/27, 18 versions): all fail. The daily idea no longer looks for options that seem cheap against the stock's own swings, they paid no better. desk/results/closest_kinds.md, next tests: top of desk/notes/idea_backlog.md
+- Options before an earnings report (12/27, real prices): none of 12 versions passes. Never hold through a report stays. desk/results/earnings_run.md
+- Picking stocks by 12 chart rules (12/27): none helps. desk/results/stock_pick.md
 - Monday 12/28: pass at Thursday's prices. desk/notes/2026-12-27_scan.md, run notes desk/notes/2026-12-25_monday_and_bitcoin.md
 - Gamma: 8 SPY mornings logged of 100 needed.
 - Full check: docs/evidence_check_2026-12-22.md.

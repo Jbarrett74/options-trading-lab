@@ -24,7 +24,8 @@ window shrunk or stretched to how wild the stock is now, so old wild years canno
 TAKE needs all eight averages above $0, and the stock's last 20 and 60 sessions at least as wild as the option price
 implies, not counting report days and the single biggest day. Anything else is SKIP. TAKE is not a proven edge
 (desk/results/idea_odds_check.md), and it cannot see why an option is cheap: read the news first, a stock being bought
-out looks cheap too.
+out looks cheap too. Options that looked cheap against the stock's own swings paid no better than others from 2011 to 2026
+(desk/results/closest_kinds.md, test 5), so the average quoted for a TAKE is too kind, and the output says so.
 "tell the user" is the worst of the eight.
 Sessions from 12/24 to 12/31 count 65% of a normal move, because that is how quiet they were from 2022 to 2025.
 "No drift" is the version that is harder on the trade: for a call the average price stays flat, for a put the average
@@ -300,6 +301,8 @@ def text(c):
     L.append("  at today's volatility: " + ", ".join(f"{k} {100 * v[0]:.0f}% ${v[1]:+.2f}" if v else f"{k} not enough history" for k, v in c["now"].items()))
     if c["worst"]:
         L.append(f"  tell the user: hits the sale price about {100 * c['worst'][0]:.0f}% of the time, average ${c['worst'][1]:+.2f} a trade")
+    if c["verdict"] == "TAKE":
+        L.append("  not an edge: options that looked this cheap paid no better than others in the past, so expect less than that average (desk/results/closest_kinds.md, test 5)")
     return "\n".join(L)
 
 

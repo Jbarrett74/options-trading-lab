@@ -163,8 +163,10 @@ class Odds(unittest.TestCase):
         calmed = [I.judge(CALL, stock([.55] * 1240 + [.35] * 60, s), NOW) for s in range(12)]
         self.assertTrue(any(min(v[0][1] for v in c["odds"].values()) > 0 for c in calmed))     # the old rule would have liked some of these
         self.assertEqual({c["verdict"] for c in calmed}, {"SKIP"})
-        wild = [I.judge(CALL, stock([.70] * 1300, s), NOW)["verdict"] for s in range(6)]
-        self.assertGreaterEqual(wild.count("TAKE"), 4)                                         # an option priced at half the real moves is a TAKE
+        takes = [c for c in (I.judge(CALL, stock([.70] * 1300, s), NOW) for s in range(6)) if c["verdict"] == "TAKE"]
+        self.assertGreaterEqual(len(takes), 4)                                                 # an option priced at half the real moves is a TAKE
+        self.assertTrue(all("not an edge" in I.text(c) for c in takes))                        # and the output says what that is worth
+        self.assertNotIn("not an edge", I.text(calmed[0]))
 
     def test_old_prices_are_refused_and_today_is_left_out(self):
         b = bars(np.linspace(10, 13, 1300))

@@ -1,4 +1,4 @@
-"""First half of the daily idea: which big, heavily traded stocks and funds moved more lately than their options imply?
+"""First half of the daily idea: which big, heavily traded stocks and funds have an option near the money for $60?
 No broker calls.
 
     python3 tools/idea_candidates.py           which ones to pull prices for
@@ -18,8 +18,13 @@ The whole routine. Every "save" is python3 tools/archive_pulls.py, about ten sec
 It keeps stocks of $10 billion or more and the funds in FUNDS (tools/idea_odds.py) when they have at least 400,000 open
 option contracts (below that nearly every bid/ask gap was over 10% on 2026-12-23), an at-the-money option worth about $150
 or less, so that $60 buys one close to the price, no report from today to the last sale day, and no SKIP in the last five
-ideas. --rank also needs the last 20 and 60 sessions to have been at least as wild as implied, not
-counting saved report days and the single biggest day. These cuts only save work. The answer comes from tools/idea_odds.py.
+ideas. Companies come before funds, because the user was tired of index funds (2026-12-23). Within each, the most open contracts
+come first: a small bid/ask gap is the one thing sure to help, and in our saved quotes of 11 names the gap shrank with the
+number of open contracts (rank correlation -0.68, a small sample).
+Until 2026-12-27 a name also had to have moved at least as much lately as its options implied. That cut is gone, here and in the
+scan: on 18 stocks and funds from 2011 to 2026 it did not find better buys (desk/results/closest_kinds.md, test 5). These cuts
+only save work. The answer comes from tools/idea_odds.py, which still says SKIP when the last 20 or 60 sessions were calmer
+than implied.
 """
 import argparse, csv, json, math, os, sys
 from datetime import date, datetime, timedelta, timezone
@@ -65,10 +70,10 @@ def keep(rows, today, e, last):
     if os.path.exists(LOG):
         with open(LOG, newline="") as f:
             skips = {r["symbol"] for r in list(csv.DictReader(f))[-5:] if r["told_user"] == "SKIP"}
-    ok = [r for r in rows if (r["size"] >= floor or r["symbol"] in I.FUNDS) and r["open"] >= 4e5 and r["wild"] >= r["iv"] > 0
+    ok = [r for r in rows if (r["size"] >= floor or r["symbol"] in I.FUNDS) and r["open"] >= 4e5 and r["iv"] > 0
           and r["price"] >= 3 and 0.4 * r["price"] * r["iv"] * root <= 1.5       # about what an at-the-money option costs a share
           and r["symbol"] not in skips and not (r["report"] and today <= r["report"] <= last)]
-    return sorted(ok, key=lambda r: -r["wild"] / r["iv"])
+    return sorted(ok, key=lambda r: (r["symbol"] in I.FUNDS, -r["open"]))
 
 
 def strikes(kind, S, iv, T, most=0.55, least=0.15):
@@ -83,6 +88,7 @@ def strikes(kind, S, iv, T, most=0.55, least=0.15):
 
 
 def rank(rows, bars, reports, done):
+    """The names with fresh prices, in the order given, with their usual moves against the implied ones for information."""
     out = []
     for r in rows:
         b = bars.get(r["symbol"])
@@ -93,8 +99,8 @@ def rank(rows, bars, reports, done):
             m = np.where(I.report_days(b, days), np.nan, m)
         r["v20"], r["v60"] = (float(I.usual_vol(m, n)[-1] * math.sqrt(252)) for n in (20, 60))
         r["ratio"] = min(r["v20"], r["v60"]) / r["iv"]
-        out += [r] if r["ratio"] >= 1 else []
-    return sorted(out, key=lambda r: -r["ratio"])
+        out += [r] if math.isfinite(r["ratio"]) else []
+    return out
 
 
 def main(argv=None):
@@ -116,10 +122,10 @@ def main(argv=None):
     done = max(t.to_pydatetime() for t in past if t.to_pydatetime() <= now).astimezone(I.ET).date()
     best = rank(rows, I.saved_bars(now), I.load_reports(), done)[:10]
     if not best:
-        sys.exit("nothing left. Either nothing is wilder than implied, or today's daily prices are not saved yet")
+        sys.exit("nothing left: today's daily prices are not saved yet")
     T = (datetime.fromisoformat(f"{e}T16:00:00").replace(tzinfo=I.ET) - now).total_seconds() / (365 * 86400)
     for k, r in enumerate(best, 1):
-        print(f"{k}. {r['symbol']} ${r['price']:.2f}, moves {r['ratio']:.2f} times implied ({100 * r['iv']:.0f}% against {100 * r['v20']:.0f}% and {100 * r['v60']:.0f}%), "
+        print(f"{k}. {r['symbol']} ${r['price']:.2f}, {r['open'] / 1e6:.1f}M open contracts, moves {r['ratio']:.2f} times implied ({100 * r['iv']:.0f}% against {100 * r['v20']:.0f}% and {100 * r['v60']:.0f}%), "
               f"{'a fund, no reports' if r['symbol'] in I.FUNDS else 'next report ' + str(r['report'] or 'not found')}. Calls {strikes('call', r['price'], r['iv'], T)}. Puts {strikes('put', r['price'], r['iv'], T)}")
     five = date(today.year - 5, today.month, min(today.day, 28))
     print("get_equity_historicals " + pull([r["symbol"] for r in best], five))

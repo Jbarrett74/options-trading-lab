@@ -223,12 +223,12 @@ date,group,tool,calls
 2026-12-27,robinhood,get_earnings_calendar,25
 2026-12-27,robinhood,get_earnings_results,5
 2026-12-27,robinhood,get_equity_fundamentals,1
-2026-12-27,robinhood,get_equity_historicals,3
+2026-12-27,robinhood,get_equity_historicals,7
 2026-12-27,robinhood,get_equity_quotes,2
-2026-12-27,robinhood,get_option_historicals,49
-2026-12-27,robinhood,get_option_instruments,281
+2026-12-27,robinhood,get_option_historicals,72
+2026-12-27,robinhood,get_option_instruments,399
 2026-12-27,robinhood,get_option_orders,1
 2026-12-27,robinhood,get_option_positions,1
 2026-12-27,robinhood,get_option_quotes,2
-2026-12-27,robinhood,preview_scan,1
+2026-12-27,robinhood,preview_scan,2
 2026-12-27,web,WebSearch,6

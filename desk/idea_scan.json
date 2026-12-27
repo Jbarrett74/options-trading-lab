@@ -18,26 +18,10 @@
    "display_title": "Price"
   },
   {
-   "expression": "statVol(candleCount=20, candlePeriod=\"1d\", session=\"regular\") > atmIv30Day",
-   "predicate": "PREDICATE_EQUAL",
-   "values": [
-    "True"
-   ],
-   "display_title": "20 day moves above implied"
-  },
-  {
-   "expression": "statVol(candleCount=60, candlePeriod=\"1d\", session=\"regular\") > atmIv30Day",
-   "predicate": "PREDICATE_EQUAL",
-   "values": [
-    "True"
-   ],
-   "display_title": "60 day moves above implied"
-  },
-  {
    "expression": "optionsTotalOpenInterest",
    "predicate": "PREDICATE_GREATER_THAN",
    "values": [
-    "150000"
+    "400000"
    ],
    "display_title": "Option open interest"
   }

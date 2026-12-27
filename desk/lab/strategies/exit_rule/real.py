@@ -36,6 +36,7 @@ def iv(px, S, K, tau, cp, q, r=R):
 def trade(bar, und, K, cp, q, r=R, cost=0.025, half=0.005, fee=0.04, gap=True, rule="fixed", drift=DRIFT):
     """bar: list of (high, low, close) or None per session, entry first, last sell date last. und: list of (open, high, low, close) of the ETF for the same sessions.
     rule: "fixed" (amendment 1), "closes" (no highs, look once a day at the close), "first" (the filter with the bug, kept to reproduce the first run).
+    gap=True has a fault found on 2026-12-27: the option's price at the open uses the same day's closing vol, which invents sales on wild days. Use gap=False in new tests (desk/results/closest_kinds.md).
     Returns a dict with the result of every exit in shares of the price paid, or None if there is no real entry price."""
     n = len(bar) - 1
     if bar[0] is None: return None

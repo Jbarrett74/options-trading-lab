@@ -51,4 +51,4 @@ Both make TAKE harder. Every answer so far was SKIP, so no trade rested on the o
 Longer options (about 35 sessions): on 260 made-up stocks with fair prices the tool never said TAKE, before these fixes. On real stocks the checker found luck is common: with fairly priced options, about 8 of 34 stocks at a time showed past averages as good as NU's, and they did no better afterwards.
 
 ## What it cannot say
-Single stocks: no past option prices are saved for them. The daily log, desk/ideas.csv, is the real test. The ranking in tools/idea_candidates.py (usual moves against implied) only saves work. It has not been tested as a way to pick winners either.
+Single stocks: no past option prices are saved for them. The daily log, desk/ideas.csv, is the real test. tools/idea_candidates.py used to put first the stocks that moved most against what their options implied. That was tested on 2026-12-27 on 18 names since 2011 and did not find better buys, so the cut was dropped (desk/results/closest_kinds.md, test 5). This tool still asks for it before a TAKE, where it can only make TAKE rarer.

@@ -2,7 +2,7 @@
 
 Decision this was for: which stocks the daily idea looks at first, and whether to look at the call or the put.
 
-**Answer: none of the 12 chart rules helps.** All fail on the design data, so the newer data was not opened. The daily idea keeps comparing the stock's usual moves with the option price. [Certain that they fail this bar, Likely that they are of no use]
+**Answer: none of the 12 chart rules helps.** All fail on the design data, so the newer data was not opened. The daily idea keeps comparing the stock's usual moves with the option price (dropped later the same day, see closest_kinds.md). [Certain that they fail this bar, Likely that they are of no use]
 
 Plan: desk/specs/batch_2026-12-27.md, committed in cbe750a before any result. Code: desk/lab/strategies/stock_pick/stock_pick.py, written by an agent, rerun by Claude with an identical table. Data: https://raw.githubusercontent.com/plotly/datasets/master/all_stocks_5yr.csv, 505 members of the S&P 500 in early 2018, signals from 2014-02-10 to 2018-01-17, 992 days, 487 stocks a day.
 
