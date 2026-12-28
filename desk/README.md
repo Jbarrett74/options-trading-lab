@@ -14,6 +14,7 @@ What lives here
 - results/: one result file per strategy family.
 - notes/: decisions, ideas to test, data quality.
 - ../automation/scheduled_tasks.md: the two scheduled runs.
+- ../dashboard/README.md: the user's live page. Open trades, gamma, delta and theta, morning prices, every test, and what each helper did.
 
 Settings
 - Single calls and puts on any big, heavily traded stock or fund. Robinhood account ending 8530, options Level 3.
@@ -24,5 +25,5 @@ How a day works
 1. Claude runs the research and paper side on its own.
 2. A real trade is proposed as a small trade (two at a time, $60 max loss each, +50% take-profit, last date to sell; see paper_trading/real_rules.md), or from a strategy that passed PREREG.md. None has. Every proposal gives the exact option, limit, max loss and odds.
 3. The user says yes or no.
-4. At the end of a run Claude saves the raw pulls (`python3 tools/archive_pulls.py`, which masks account details), then commits.
+4. At the end of a run Claude saves the raw pulls (`python3 tools/archive_pulls.py`, which masks account details), commits, and refreshes the dashboard.
 5. paper_trading/scorecard.md is the all-time real-money record. Update it whenever a real position is marked, opened or closed.

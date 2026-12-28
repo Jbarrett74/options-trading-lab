@@ -16,9 +16,11 @@ The container is thrown away after a while, so work that is not on GitHub is los
 
    `python3 tools/save_work.py -m "What changed" --trailer "..." --trailer "..." FILE FILE`
 
-   It saves the raw pulls, runs every test at once, runs the privacy scan, commits, pushes and compares GitHub with here. A check that fails stops it with nothing committed: fix the cause and run it again. If only the push fails, the work is committed here and NOT on GitHub, and the last line says so. `--check` does everything but the commit.
+   It saves the raw pulls, rebuilds the dashboard's data, runs every test at once, runs the privacy scan, commits, pushes and compares GitHub with here. A check that fails stops it with nothing committed: fix the cause and run it again. If only the push fails, the work is committed here and NOT on GitHub, and the last line says so. `--check` does everything but the commit.
 4. **Read its last line.** Only "saved." means saved. Then look at the "NOT SAVED" list above it.
-5. **Desk page.** The user's own artifact with "desk" in the title (find it with list_artifacts), document meta/status: read it with db_get, then write only the fields that changed (headline, note, open_risk, updated) with the version you read. Use the real time. Private notes go there and nowhere else.
+5. **The user's two pages.** Find both with list_artifacts.
+   - The dashboard, "Trading desk, live": finish this job's row, change a call if the advice changed, and upload the data files the save listed (dashboard/README.md).
+   - The notes page, title ending in "desk", document meta/status: read it with db_get, then write only the fields that changed (headline, note, open_risk, updated) with the version you read. Use the real time. Private notes go there and nowhere else.
 
 ## Traps
 

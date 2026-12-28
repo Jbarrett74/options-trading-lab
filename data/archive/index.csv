@@ -223,7 +223,7 @@ date,group,tool,calls
 2026-12-27,robinhood,get_earnings_calendar,25
 2026-12-27,robinhood,get_earnings_results,5
 2026-12-27,robinhood,get_equity_fundamentals,1
-2026-12-27,robinhood,get_equity_historicals,13
+2026-12-27,robinhood,get_equity_historicals,14
 2026-12-27,robinhood,get_equity_quotes,14
 2026-12-27,robinhood,get_indexes,1
 2026-12-27,robinhood,get_option_chains,2
@@ -236,3 +236,7 @@ date,group,tool,calls
 2026-12-27,robinhood,preview_scan,2
 2026-12-27,web,WebFetch,19
 2026-12-27,web,WebSearch,27
+2026-12-28,robinhood,get_equity_quotes,2
+2026-12-28,robinhood,get_option_orders,4
+2026-12-28,robinhood,get_option_positions,2
+2026-12-28,robinhood,get_option_quotes,2

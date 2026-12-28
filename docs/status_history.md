@@ -227,3 +227,8 @@ Moved from STATUS.md on 2026-12-27, night:
 - One-day trades (56 rules): none holds up. Kalshi 15-minute Bitcoin (56 rules): none makes money. desk/results/one_day_jump.md, desk/results/kalshi_btc15m.md
 - Options before an earnings report (12/27, 12 versions): none passes. Never hold through a report stays. desk/results/earnings_run.md
 - Picking stocks by 12 chart rules, or after a report with the GitHub skill's grade (12/27): none helps. desk/results/stock_pick.md, desk/results/after_report.md
+
+Moved from STATUS.md on 2026-12-28:
+- Tested 12/25 to 12/27, none holds up: one-day trades, 15-minute Bitcoin on Kalshi, options before a report, 12 chart rules, the GitHub skill's report grade, SPY's morning balance prices. Pages in desk/results.
+- NVDA for Monday 12/28 was called slightly up at 6:26pm ET on Sunday 12/27. Down 1.9% by 8:55pm.
+- CoreWeave call at Sunday night's 55.18: odds 49% by check_in.py, about $217 at the open, all time about -$84.

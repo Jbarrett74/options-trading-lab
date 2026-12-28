@@ -56,8 +56,8 @@ class SaveWork(unittest.TestCase):
     def test_saves_and_pushes_once_everything_passes(self):
         code, seen = self.go(["-m", "x", "--trailer", "A: b", "f.md"])
         self.assertEqual(code, 0)
-        self.assertIn("git add -- data/archive f.md", seen); self.assertIn("git push -u origin main", seen)
-        self.assertIn("git commit -q -m x\n\nA: b -- data/archive f.md", seen)          # only what was named, whatever else was staged before
+        self.assertIn("git add -- data/archive dashboard/data f.md", seen); self.assertIn("git push -u origin main", seen)
+        self.assertIn("git commit -q -m x\n\nA: b -- data/archive dashboard/data f.md", seen)          # only what was named, whatever else was staged before
         self.assertFalse([s for s in seen if "--force" in s or " -f" in s])
 
     def test_nothing_is_committed_after_a_failure(self):
@@ -65,6 +65,11 @@ class SaveWork(unittest.TestCase):
             code, seen = self.go(["-m", "x", "f.md"], **fail)
             self.assertEqual(code, 1, fail)
             self.assertFalse([s for s in seen if s.startswith(("git add", "git commit", "git push"))], fail)
+
+    def test_a_failed_dashboard_build_does_not_lose_the_work(self):
+        code, seen = self.go(["-m", "x", "f.md"], **{"dashboard/build.py": 1})
+        self.assertEqual(code, 0)
+        self.assertIn("git push -u origin main", seen)
 
     def test_a_refused_push_is_not_called_saved(self):
         self.assertEqual(self.go(["-m", "x", "f.md"], push=1)[0], 1)

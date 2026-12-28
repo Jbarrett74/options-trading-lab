@@ -1,10 +1,10 @@
-"""Save finished work: raw pulls, every test, the privacy scan, commit, push, and proof that GitHub has it.
+"""Save finished work: raw pulls, the dashboard's data, every test, the privacy scan, commit, push, and proof that GitHub has it.
 
     python3 tools/save_work.py --check                                         everything but the commit and the push
     python3 tools/save_work.py -m "What changed" --trailer "Key: value" FILE [FILE ...]
     python3 tools/save_work.py -m "What changed" --trailer "Key: value" --all   after reading git status
 
-Name the files. data/archive is always added. Files that changed and were not named are listed, not saved. It stops at the first
+Name the files. data/archive and dashboard/data are always added. Files that changed and were not named are listed, not saved. It stops at the first
 failure and then nothing is committed. It never forces a push and never changes branch. Trailers come from the session's own
 instructions, one --trailer for each line.
 """
@@ -12,6 +12,7 @@ import argparse, concurrent.futures as cf, glob, os, subprocess, sys, time
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 CAP = 1200
+ALWAYS = ["data/archive", "dashboard/data"]
 
 
 def run(*cmd):
@@ -52,6 +53,12 @@ def main(argv=None):
     if r.returncode:
         print(f"STOPPED, the pulls were not saved:\n{r.stderr[-1500:]}")
         return 1
+    r = run(sys.executable, "dashboard/build.py")
+    if r.returncode:                                                  # an old chart is no reason to lose work
+        print("dashboard data: NOT rebuilt, the rest is still saved. " + ((r.stderr or r.stdout).strip().splitlines() or ["no output"])[-1])
+    else:
+        new = [os.path.basename(x) for x in run("git", "status", "--short", "dashboard/data").stdout.splitlines()]
+        print("dashboard data: " + (f"changed, upload to the page (dashboard/README.md): {' '.join(new)}" if new else "nothing new for the page"))
     ok, lines = tests()
     print("\n".join(lines))
     with open(os.path.join(ROOT, "STATUS.md")) as f:
@@ -64,11 +71,11 @@ def main(argv=None):
     if a.check:
         print(run("git", "status", "--short").stdout or "nothing changed")
         return 0
-    r = run("git", "add", "-A") if a.all else run("git", "add", "--", "data/archive", *a.files)
+    r = run("git", "add", "-A") if a.all else run("git", "add", "--", *ALWAYS, *a.files)
     if r.returncode:
         print(f"STOPPED, nothing was committed: {r.stderr.strip()}")
         return 1
-    only = [] if a.all else ["--", "data/archive", *a.files]          # a file staged earlier and not named here stays out of the commit
+    only = [] if a.all else ["--", *ALWAYS, *a.files]          # a file staged earlier and not named here stays out of the commit
     if run("git", "diff", "--cached", "--quiet", *only).returncode:
         r = run("git", "commit", "-q", "-m", a.message + ("\n\n" + "\n".join(a.trailer) if a.trailer else ""), *only)
         if r.returncode:

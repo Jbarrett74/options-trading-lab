@@ -1,0 +1,264 @@
+<meta name="dash-one-writer">
+<meta name="dash-form" content="dashboard">
+<link rel="stylesheet" href="desk.css">
+<div class="td">
+  <header class="td-head">
+    <h1 class="td-title" id="top">Trading desk</h1>
+    <p class="td-lead">
+      <span data-on="trades" data-is="some" hidden>All your trades together are at <b data-draw="v" data-source="all_time" data-field="now" data-row="0" data-fmt="signed" data-tone></b> if the <b data-draw="v" data-source="open_sum" data-field="trades" data-row="0" data-fmt="int"></b> open ones are sold at the last option prices.</span>
+      <span data-on="trades" data-is="one" hidden>All your trades together are at <b data-draw="v" data-source="all_time" data-field="now" data-row="0" data-fmt="signed" data-tone></b> if the open one is sold at the last option price.</span>
+      <span data-on="trades" data-is="none" hidden>All your trades together made <b data-draw="v" data-source="all_time" data-field="now" data-row="0" data-fmt="signed" data-tone></b>. No trade is open.</span>
+      <span data-on="market" data-is="shut" hidden>Options are closed right now, and the stocks have moved since. My estimate for the next open is <b data-draw="v" data-source="all_time" data-field="next" data-row="0" data-fmt="signed" data-tone></b>.</span>
+      <span data-on="link" data-is="wait" hidden>Your open trades are not here yet, because the page needs your OK to read from Robinhood. It can only look. It cannot place an order.</span>
+      <span data-on="link" data-is="error" hidden>Robinhood did not answer, so your open trades are missing. Press Refresh.</span>
+      <span data-on="passed" data-is="none" hidden>Nothing I have tested has a proven edge.</span>
+    </p>
+    <p class="td-note"><span data-on="trades" data-is="some one" hidden>Option prices from <span data-draw="v" data-source="open_sum" data-field="quoted_at" data-row="0" data-fmt="stamp"></span>. Stock prices from <span data-draw="v" data-source="open_sum" data-field="stock_at" data-row="0" data-fmt="stamp"></span>.</span> <button type="button" class="td-link-button" data-refresh="open_trades work verdicts">Refresh</button></p>
+  </header>
+
+  <nav class="td-tabs" role="tablist" aria-label="Parts of the desk">
+    <button type="button" role="tab" class="td-tab" data-tab="now" aria-selected="true">Now</button>
+    <button type="button" role="tab" class="td-tab" data-tab="trades" aria-selected="false">My trades</button>
+    <button type="button" role="tab" class="td-tab" data-tab="gamma" aria-selected="false">Gamma, delta, theta</button>
+    <button type="button" role="tab" class="td-tab" data-tab="morning" aria-selected="false">Morning prices</button>
+    <button type="button" role="tab" class="td-tab" data-tab="tests" aria-selected="false">Tests</button>
+    <button type="button" role="tab" class="td-tab" data-tab="agents" aria-selected="false">Agents</button>
+    <button type="button" role="tab" class="td-tab" data-tab="data" aria-selected="false">Where it comes from</button>
+  </nav>
+
+  <section id="now" class="td-page">
+    <div class="td-tiles">
+      <div class="td-card" id="tile-open" data-embeddable>
+        <h2 class="td-label">Open trades</h2>
+        <p class="td-big" data-draw="v" data-source="open_sum" data-field="up_down" data-row="0" data-fmt="signed" data-tone></p>
+        <p class="td-sub" data-on="link" data-is="ok loading">Paid <span data-draw="v" data-source="open_sum" data-field="paid" data-row="0" data-fmt="usd0"></span>, sells for <span data-draw="v" data-source="open_sum" data-field="sells_for" data-row="0" data-fmt="usd0"></span></p>
+        <p class="td-sub" data-on="market" data-is="shut" hidden>About <span data-draw="v" data-source="open_sum" data-field="next_up_down" data-row="0" data-fmt="signed"></span> at the next open, my estimate</p>
+      </div>
+      <div class="td-card" id="tile-closed" data-embeddable>
+        <h2 class="td-label">Closed trades</h2>
+        <p class="td-big" data-draw="v" data-source="closed_sum" data-field="result" data-row="0" data-fmt="signed" data-tone></p>
+        <p class="td-sub"><span data-draw="v" data-source="closed_sum" data-field="won" data-row="0" data-fmt="int"></span> won, <span data-draw="v" data-source="closed_sum" data-field="lost" data-row="0" data-fmt="int"></span> lost</p>
+      </div>
+      <div class="td-card" id="tile-risk" data-embeddable>
+        <h2 class="td-label">Money at risk</h2>
+        <p class="td-big" data-draw="v" data-source="open_sum" data-field="at_risk" data-row="0" data-fmt="usd0"></p>
+        <div class="td-meter" data-draw="risk_meter" data-source="open_sum"></div>
+        <p class="td-sub"><span data-on="limit" data-is="over" hidden>Over your <span data-draw="const" data-name="LIMIT" data-fmt="usd0"></span> limit, so nothing new fits</span><span data-on="limit" data-is="under" hidden>Your limit is <span data-draw="const" data-name="LIMIT" data-fmt="usd0"></span></span></p>
+      </div>
+      <div class="td-card" id="tile-tests" data-embeddable>
+        <h2 class="td-label">Rules tested</h2>
+        <p class="td-big" data-draw="v" data-source="tests_sum" data-field="versions" data-row="0" data-fmt="int"></p>
+        <p class="td-sub"><span data-draw="v" data-source="tests_sum" data-field="passed" data-row="0" data-fmt="int"></span> passed every step</p>
+      </div>
+    </div>
+    <div class="td-card td-gap" id="results" data-embeddable>
+      <h2 class="td-h3 td-first">Every trade so far</h2>
+      <p class="td-legend"><span><i class="td-sw td-sw-good"></i>made money</span><span><i class="td-sw td-sw-bad"></i>lost money</span><span><i class="td-sw td-sw-open"></i>still open, if sold at the last prices</span><span><i class="td-sw-line td-sw-total"></i>running total</span></p>
+      <div class="td-chart td-h230" data-draw="results_chart" data-source="results"></div>
+    </div>
+    <h2 class="td-h2" id="doing">What Claude is doing</h2>
+    <p class="td-p"><span data-on="running" data-is="yes" hidden><b data-draw="v" data-source="log_total" data-field="running" data-row="0" data-fmt="int"></b> running right now. </span>Every helper I start is listed here with the job I gave it and what it found.</p>
+    <div class="td-list" data-draw="feed" data-source="log"></div>
+    <button type="button" class="td-chip" data-go="agents">See all of them</button>
+    <h2 class="td-h2" id="weighed">Weighed up, my call on each part</h2>
+    <div class="td-calls-grid" data-draw="verdicts" data-source="verdicts"></div>
+  </section>
+
+  <section id="trades" class="td-page" hidden>
+    <h2 class="td-h2" id="open-trades">Open trades</h2>
+    <p class="td-p">Nothing on this page can buy or sell. When a trade needs your yes, I ask you in our chat.</p>
+    <div class="td-two" data-draw="trade_cards" data-source="positions"></div>
+
+    <div class="td-card td-gap" id="whatif" data-embeddable>
+      <h2 class="td-h2 td-first">What if</h2>
+      <p class="td-p" data-on="link" data-is="wait error" hidden>This starts when your open trades are here.</p>
+      <div data-on="link" data-is="ok loading">
+      <p class="td-p">Pick a trade, move the sliders and see what it would sell for.</p>
+      <div class="td-row" data-draw="whatif_pick" data-source="positions whatif"></div>
+      <div class="td-sliders">
+        <label class="td-slider"><span>Stock price <b><span data-draw="v" data-source="whatif" data-field="stock" data-row="0" data-fmt="usd"></span> (<span data-draw="v" data-source="whatif" data-field="move_pct" data-row="0" data-fmt="change"></span>)</b></span><input type="range" min="-100" max="100" step="1" value="0" data-param="move" aria-label="Stock price"></label>
+        <label class="td-slider"><span>Day <b data-draw="v" data-source="whatif" data-field="at" data-row="0" data-fmt="stamp"></b></span><input type="range" min="0" max="100" step="1" value="0" data-param="when" aria-label="Day"></label>
+        <label class="td-slider"><span>Swings the market expects <b><span data-draw="v" data-source="whatif" data-field="swing" data-row="0" data-fmt="pct"></span> a year</b></span><input type="range" min="-50" max="50" step="5" value="0" data-param="swing" aria-label="Swings the market expects"></label>
+        <button type="button" class="td-chip" data-reset>Reset the sliders</button>
+      </div>
+      <p class="td-result"><b data-draw="v" data-source="whatif" data-field="up_down" data-row="0" data-fmt="signed" data-tone></b> <span>after fees. It sells for <span data-draw="v" data-source="whatif" data-field="sells_for" data-row="0" data-fmt="usd0"></span>, you paid <span data-draw="v" data-source="whatif" data-field="paid" data-row="0" data-fmt="usd0"></span>.</span></p>
+      <p class="td-p"><span data-on="even" data-is="price" hidden>On that day it breaks even with the stock at <b data-draw="v" data-source="whatif" data-field="even_at" data-row="0" data-fmt="usd"></b>. </span><span data-on="even" data-is="never" hidden>On that day it cannot break even any more. </span><span data-on="order" data-is="price" hidden>Your sell order at <span data-draw="v" data-source="whatif" data-field="order_price" data-row="0" data-fmt="usd"></span> fills with the stock at <b data-draw="v" data-source="whatif" data-field="order_at" data-row="0" data-fmt="usd"></b> and makes <b data-draw="v" data-source="whatif" data-field="order_makes" data-row="0" data-fmt="signed" data-tone></b>.</span><span data-on="order" data-is="filled" hidden>Your sell order would have filled on the way there.</span><span data-on="order" data-is="never" hidden>Your sell order cannot fill that late.</span></p>
+      <p class="td-legend"><span><i class="td-sw td-sw-calls"></i>on the day you picked</span><span><i class="td-sw td-sw-muted"></i>at the first chance to sell</span></p>
+      <div class="td-chart td-h300" data-draw="whatif_chart" data-source="whatif_curve whatif"></div>
+      <h3 class="td-h3">If the stock just sits at your price</h3>
+      <p class="td-p">This is theta over time. The line falls because the option loses value every day the stock does not move your way.</p>
+      <div class="td-chart td-h200" data-draw="whatif_days" data-source="whatif_days whatif"></div>
+      <div class="td-three">
+        <div><h3 class="td-h3">Delta</h3><p class="td-sub">Dollars the trade gains when the stock rises $1</p><div class="td-chart td-h170" data-draw="whatif_delta" data-source="whatif_curve whatif"></div></div>
+        <div><h3 class="td-h3">Gamma</h3><p class="td-sub">How much delta changes when the stock rises $1</p><div class="td-chart td-h170" data-draw="whatif_gamma" data-source="whatif_curve whatif"></div></div>
+        <div><h3 class="td-h3">Theta</h3><p class="td-sub">Dollars the trade gains or loses each day</p><div class="td-chart td-h170" data-draw="whatif_theta" data-source="whatif_curve whatif"></div></div>
+      </div>
+      <p class="td-note">An estimate. It uses the standard option formula, the volatility that gives the last middle price, 3.7% interest and no dividends. It sells half of the bid and ask gap below the middle.</p>
+      </div>
+    </div>
+
+    <div class="td-card td-gap" id="closed" data-embeddable>
+      <h2 class="td-h2 td-first">Closed trades</h2>
+      <p class="td-p">The bars are the results, the line is the running total. Fees are taken off only where Robinhood's record shows them.</p>
+      <div class="td-chart td-h230" data-draw="closed_chart" data-source="trades"></div>
+      <div class="td-scroll"><table class="td-table td-stack" data-source="trades" data-row-key="id"><thead><tr><th data-field="name">Stock</th><th data-field="what">Trade</th><th data-field="opened" data-fmt="date">Bought</th><th data-field="closed" data-fmt="date">Sold</th><th class="td-n" data-field="paid" data-fmt="usd">Paid</th><th class="td-n" data-field="sold" data-fmt="usd">Sold for</th><th class="td-n td-key" data-field="result" data-fmt="signed" data-tone>Result</th></tr></thead><tbody data-draw="rows"></tbody></table></div>
+      <p class="td-note">Paid and sold are per share. One contract is 100 shares.</p>
+    </div>
+
+    <div class="td-card td-gap" id="ideas" data-embeddable>
+      <h2 class="td-h2 td-first">Ideas I priced</h2>
+      <p class="td-p">The best trade of each day under your <span data-draw="const" data-name="EACH" data-fmt="usd0"></span> limit. Chance is how often it reached +50% on past prices. Average is what one such trade made or lost after costs.</p>
+      <div class="td-scroll"><table class="td-table td-stack" data-source="ideas" data-row-key="id"><thead><tr><th data-field="date" data-fmt="date">Day</th><th class="td-wide" data-field="what">Idea</th><th class="td-n" data-field="cost" data-fmt="usd">Cost</th><th class="td-n" data-field="chance" data-fmt="pct">Chance</th><th class="td-n" data-field="average" data-fmt="signed" data-tone>Average</th><th class="td-key" data-field="verdict">My call</th></tr></thead><tbody data-draw="rows"></tbody></table></div>
+    </div>
+  </section>
+
+  <section id="gamma" class="td-page" hidden>
+    <h2 class="td-h2">SPY gamma, delta and theta</h2>
+    <p class="td-p">All open SPY options within 2% of the price, added up. The map shows where the big option positions sit. It does not say which way SPY goes.</p>
+    <div class="td-row">
+      <select class="dash-select" data-draw="day_pick" data-source="map_days" aria-label="Which moment"></select>
+      <button type="button" class="td-chip" data-set="exp" data-value="1" aria-pressed="false">Next end date only</button>
+      <button type="button" class="td-chip" data-set="exp" data-value="5" aria-pressed="true">Next five end dates</button>
+      <button type="button" class="td-link-button" data-refresh="spy_now" data-on="day" data-is="live instead">Refresh</button>
+    </div>
+    <p class="td-p" data-on="day" data-is="instead" hidden>The live numbers are not here yet, so this is the last morning I saved.</p>
+    <p class="td-call"><span data-on="mood" data-is="calm" hidden>Total gamma is above zero. On the usual reading, smaller swings are more likely.</span><span data-on="mood" data-is="wild" hidden>Total gamma is below zero. On the usual reading, bigger swings are more likely.</span><span data-on="mood" data-is="near" hidden>SPY sits right at the flip, so the map says nothing either way.</span> <span class="td-pill td-sure-uncertain">Uncertain</span></p>
+    <p class="td-note">Option prices from <span data-draw="m" data-field="asof" data-fmt="stamp"></span>, <span data-draw="m" data-field="contracts" data-fmt="int"></span> different options. <span data-on="filled" data-is="some" hidden>Robinhood gave no greeks for <span data-draw="m" data-field="filled" data-fmt="int"></span> of them, so I worked those out from the strike next to them.</span></p>
+    <div class="td-tiles td-tiles-small">
+      <div class="td-card"><h3 class="td-label">SPY</h3><p class="td-mid" data-draw="m" data-field="spot" data-fmt="price"></p><p class="td-sub">when the map was made</p></div>
+      <div class="td-card"><h3 class="td-label">Gamma flip</h3><p class="td-mid" data-draw="m" data-field="flip" data-fmt="price"></p><p class="td-sub" data-on="flip" data-is="near far">below it, bigger swings are more likely</p><p class="td-sub" data-on="flip" data-is="none" hidden>it is not within 5% of the price</p></div>
+      <div class="td-card"><h3 class="td-label">Call wall</h3><p class="td-mid" data-draw="m" data-field="call_wall" data-fmt="int"></p><p class="td-sub">above the price, where calls beat puts the most</p></div>
+      <div class="td-card"><h3 class="td-label">Put wall</h3><p class="td-mid" data-draw="m" data-field="put_wall" data-fmt="int"></p><p class="td-sub">below the price, where puts beat calls the most</p></div>
+      <div class="td-card"><h3 class="td-label">Max pain</h3><p class="td-mid" data-draw="m" data-field="max_pain" data-fmt="int"></p><p class="td-sub">if SPY ends here, the next options to end pay out least</p></div>
+      <div class="td-card"><h3 class="td-label">Total gamma</h3><p class="td-mid" data-draw="m" data-field="net" data-fmt="big"></p><p class="td-sub">for a 1% move</p></div>
+      <div class="td-card"><h3 class="td-label">Total delta</h3><p class="td-mid" data-draw="m" data-field="delta" data-fmt="big"></p><p class="td-sub">acts like this much SPY</p></div>
+      <div class="td-card"><h3 class="td-label">Total theta</h3><p class="td-mid" data-draw="m" data-field="theta" data-fmt="big"></p><p class="td-sub">owners lose this a day</p></div>
+    </div>
+    <div class="td-card td-gap" id="gamma-total" data-embeddable>
+      <h3 class="td-h3 td-first">Total gamma at every SPY price</h3>
+      <p class="td-p">Where the line crosses zero is the flip. <span data-on="flip" data-is="none" hidden>It does not cross zero within 5% of the price here.</span><span data-on="flip" data-is="far" hidden>Here it lies outside the strikes I pulled, so read it as far away and not as an exact price.</span> The flip moves a lot with the way it is counted. On Dec 24 three ways gave 720.59, 730.78 and 734.16, so read it as a zone.</p>
+      <div class="td-chart td-h280" data-draw="gamma_curve"></div>
+    </div>
+    <div class="td-card td-gap" id="gamma-strikes" data-embeddable>
+      <h3 class="td-h3 td-first">Gamma by strike</h3>
+      <p class="td-p">How many dollars of SPY dealers would have to trade after a 1% move. The thin line is calls and puts together. Its highest point at or above the price is the call wall, its lowest point at or below the price is the put wall.</p>
+      <p class="td-legend"><span><i class="td-sw td-sw-calls"></i>calls</span><span><i class="td-sw td-sw-puts"></i>puts</span><span><i class="td-sw-line td-sw-net"></i>together</span></p>
+      <div class="td-chart td-h280" data-draw="gamma_strikes"></div>
+    </div>
+    <div class="td-card td-gap" id="delta-strikes" data-embeddable>
+      <h3 class="td-h3 td-first">Delta by strike</h3>
+      <p class="td-p">How much SPY stock the open options at each strike act like, in dollars.</p>
+      <p class="td-legend"><span><i class="td-sw td-sw-calls"></i>calls</span><span><i class="td-sw td-sw-puts"></i>puts</span></p>
+      <div class="td-chart td-h240" data-draw="delta_strikes"></div>
+    </div>
+    <div class="td-card td-gap" id="theta-strikes" data-embeddable>
+      <h3 class="td-h3 td-first">Theta by strike</h3>
+      <p class="td-p">What everyone who owns options at that strike loses in one day if SPY does not move. The tall bars are strikes near the price with many open options.</p>
+      <p class="td-legend"><span><i class="td-sw td-sw-calls"></i>calls</span><span><i class="td-sw td-sw-puts"></i>puts</span></p>
+      <div class="td-chart td-h240" data-draw="theta_strikes"></div>
+    </div>
+    <details class="td-details"><summary>The numbers behind the three charts</summary><div data-draw="strike_table"></div></details>
+    <div class="td-gap" data-draw="verdict" data-part="spy" data-source="verdicts"></div>
+    <p class="td-note">Every gamma map makes the same guess, that dealers bought all the calls and sold all the puts. Nobody outside can check that. The flip, the walls and max pain are the four option levels on the Morning prices tab.</p>
+  </section>
+
+  <section id="morning" class="td-page" hidden>
+    <h2 class="td-h2">Equilibrium prices</h2>
+    <p class="td-p">Prices where buying and selling were in balance. I took your word to mean these ten, six from SPY's own prices and four from its options.</p>
+    <div class="td-row"><select class="dash-select" data-draw="mday_pick" data-source="map_days" aria-label="Which morning"></select><button type="button" class="td-link-button" data-refresh="spy_today spy_now" data-on="mday" data-is="live instead">Refresh</button></div>
+    <p class="td-p" data-on="mday" data-is="instead" hidden>The live prices are not here yet, so this is the last morning I saved.</p>
+    <div class="td-card td-gap" id="morning-chart" data-embeddable>
+      <h3 class="td-h3 td-first">SPY against its levels</h3>
+      <p class="td-legend"><span><i class="td-sw td-sw-calls"></i>SPY</span><span><i class="td-sw td-sw-muted"></i>before the open</span><span><i class="td-sw td-sw-third"></i>average price paid today</span><span><i class="td-sw-line"></i>price level</span><span><i class="td-sw-line td-sw-dash"></i>option level</span></p>
+      <div class="td-chart td-h340" data-draw="morning_path"></div>
+      <div data-draw="levels_table"></div>
+      <p class="td-note"><span data-on="mday" data-is="saved instead" hidden>The levels are as they stood when the map was made, a little after 10am ET. Reached means SPY traded there later that day.</span><span data-on="mday" data-is="live" hidden>Reached means SPY has traded there since the first five minutes of that session. It is blank where the level itself keeps moving. Levels far from the price are in the table and not on the chart.</span></p>
+    </div>
+    <div class="td-card td-gap" id="morning-grid" data-embeddable>
+      <h3 class="td-h3 td-first">Did SPY go back to the level later that day?</h3>
+      <p class="td-legend"><span><i class="td-hit"></i>reached</span><span><i class="td-miss"></i>not reached</span></p>
+      <div class="td-scroll" data-draw="mornings_table" data-source="mornings_grid grid_sum"></div>
+      <p class="td-note">Too few mornings to mean anything yet. A level close to the price is reached more often just because it is close.</p>
+    </div>
+    <div class="td-card td-gap" id="morning-test" data-embeddable>
+      <h3 class="td-h3 td-first">The same question over 21 years</h3>
+      <p class="td-p">If a level pulls the price, SPY should come back to it more often than it goes just as far the other way. The number on the right is the gap in points. It had to be 5 with a score of 3.0 in the first years, then hold in both later periods. None did.</p>
+      <p class="td-legend"><span><i class="td-dot-key td-sw-calls"></i>came back to the level</span><span><i class="td-dot-key td-sw-muted"></i>went as far the other way</span></p>
+      <div class="td-chart td-h540" data-draw="balance_chart" data-source="balance"></div>
+      <p class="td-note">SPY by the minute, 2005 to April 2026, from 10:10am ET to the close. The four option levels cannot be tested this way, because old counts of open options are not saved anywhere I can reach.</p>
+    </div>
+    <div class="td-gap" data-draw="verdict" data-part="morning" data-source="verdicts"></div>
+  </section>
+
+  <section id="tests" class="td-page" hidden>
+    <h2 class="td-h2">Everything I tested</h2>
+    <p class="td-p">Each dot is one version of a rule. The score says how far the result is from luck. Zero is luck. Luck alone gets a rule to 3.0 about once in 400 to 700 tries, and I have made <b data-draw="v" data-source="tests_sum" data-field="versions" data-row="0" data-fmt="int"></b>, so a rule also has to hold on years it has never seen. <b data-draw="v" data-source="tests_sum" data-field="over_bar" data-row="0" data-fmt="int"></b> cleared the first bar. <b data-draw="v" data-source="tests_sum" data-field="passed" data-row="0" data-fmt="int"></b> held up all the way.</p>
+    <div class="td-card td-gap" id="tests-dots" data-embeddable>
+      <p class="td-note td-first">Tap a dot to read the rule. Tap a row to list its versions below. <span data-on="score" data-is="some" hidden><span data-draw="v" data-source="tests_sum" data-field="no_score" data-row="0" data-fmt="int"></span> versions have no score and are only in the lists.</span></p>
+      <div class="td-chart td-h680" data-draw="tests_chart" data-source="tests test_kinds"></div>
+    </div>
+    <div class="td-card td-gap" id="tests-kind">
+      <h3 class="td-h3 td-first">One kind of rule, version by version</h3>
+      <div class="td-row"><select class="dash-select" data-draw="kind_pick" data-source="test_kinds" aria-label="Kind of rule"></select></div>
+      <p class="td-p" data-draw="kind" data-field="what"></p>
+      <p class="td-p"><b>How it ended.</b> <span data-draw="kind" data-field="ended"></span></p>
+      <div class="td-scroll td-tall"><table class="td-table td-stack" data-source="tests_picked" data-row-key="id"><thead><tr><th class="td-wide" data-field="rule">Rule</th><th class="td-n" data-field="score" data-fmt="num">Score</th><th class="td-n" data-field="tried">Tried</th><th class="td-n" data-field="won" data-fmt="pct">Won</th><th class="td-wide" data-field="average">Average result</th><th class="td-wide" data-field="later">On other years</th></tr></thead><tbody data-draw="rows"></tbody></table></div>
+    </div>
+    <div class="td-card td-gap" id="tests-closest">
+      <h3 class="td-h3 td-first">The ones that looked good, and what broke them</h3>
+      <div class="td-scroll"><table class="td-table td-stack" data-source="tests_closest" data-row-key="id"><thead><tr><th class="td-wide" data-field="rule">Rule</th><th class="td-n" data-field="score" data-fmt="num">Score</th><th class="td-n" data-field="tried">Tried</th><th class="td-wide" data-field="why">What broke it</th></tr></thead><tbody data-draw="rows"></tbody></table></div>
+    </div>
+    <div class="td-gap" data-draw="verdict" data-part="tests" data-source="verdicts"></div>
+  </section>
+
+  <section id="agents" class="td-page" hidden>
+    <h2 class="td-h2">What I asked my helpers, and what came back</h2>
+    <p class="td-p"><b data-draw="v" data-source="log_total" data-field="runs" data-row="0" data-fmt="int"></b> jobs since <span data-draw="v" data-source="log_total" data-field="first" data-row="0" data-fmt="date"></span>, <b data-draw="v" data-source="log_total" data-field="steps" data-row="0" data-fmt="int"></b> steps in all. <b data-draw="v" data-source="log_total" data-field="mistakes" data-row="0" data-fmt="int"></b> of them caught a mistake of mine. None can place an order.</p>
+    <div class="td-bars" data-draw="outcomes" data-source="log_sum"></div>
+    <p class="td-note">Tap a bar to see only those. Tap it again for all.</p>
+    <div class="td-list" data-draw="agent_list" data-source="log"></div>
+  </section>
+
+  <section id="data" class="td-page" hidden>
+    <h2 class="td-h2">Where every number comes from</h2>
+    <p class="td-p">Live numbers are asked from Robinhood when you open the tab, with your own access, and only to read. Nothing on this page can place an order. Open Sources in the bar above the page for the formula behind any number.</p>
+    <div class="td-list" id="sources-list">
+      <article class="td-entry"><p class="td-entry-top"><span class="td-pill td-kind-live">Live</span><span class="td-note">last stock price <span data-draw="v" data-source="open_sum" data-field="stock_at" data-row="0" data-fmt="stamp"></span></span></p><p class="td-asked">Open trades and sell orders</p><p class="td-p">Robinhood, the one account I may trade in.</p></article>
+      <article class="td-entry"><p class="td-entry-top"><span class="td-pill td-kind-live">Live</span><span class="td-note">loads when you open the gamma tab</span></p><p class="td-asked">SPY options now</p><p class="td-p">Robinhood option quotes with its own delta, gamma and theta. Strikes within 2% of the price, five end dates.</p></article>
+      <article class="td-entry"><p class="td-entry-top"><span class="td-pill td-kind-live">Live</span><span class="td-note">loads when you open the morning tab</span></p><p class="td-asked">SPY prices now</p><p class="td-p">Robinhood, every 5 minutes from 4am ET.</p></article>
+      <article class="td-entry"><p class="td-entry-top"><span class="td-pill td-kind-live">Live</span><span class="td-note">changes while you look</span></p><p class="td-asked">Helper log since Dec 27, and my calls</p><p class="td-p">Written by me while I work.</p></article>
+      <article class="td-entry"><p class="td-entry-top"><span class="td-pill td-kind-saved">Saved</span><span class="td-note"><span data-draw="v" data-source="files_sum" data-field="rows" data-where="id=spy_mornings" data-fmt="int"></span> rows, <span data-draw="v" data-source="files_sum" data-field="from" data-where="id=spy_mornings" data-fmt="date"></span> to <span data-draw="v" data-source="files_sum" data-field="to" data-where="id=spy_mornings" data-fmt="date"></span></span></p><p class="td-asked">SPY options, saved mornings</p><p class="td-p">Robinhood, pulled a little after 10am ET each market day.</p></article>
+      <article class="td-entry"><p class="td-entry-top"><span class="td-pill td-kind-saved">Saved</span><span class="td-note"><span data-draw="v" data-source="files_sum" data-field="rows" data-where="id=spy_bars" data-fmt="int"></span> rows, <span data-draw="v" data-source="files_sum" data-field="from" data-where="id=spy_bars" data-fmt="date"></span> to <span data-draw="v" data-source="files_sum" data-field="to" data-where="id=spy_bars" data-fmt="date"></span></span></p><p class="td-asked">SPY prices, saved days</p><p class="td-p">Robinhood, every 5 minutes.</p></article>
+      <article class="td-entry"><p class="td-entry-top"><span class="td-pill td-kind-saved">Saved</span><span class="td-note"><span data-draw="v" data-source="files_sum" data-field="rows" data-where="id=trades" data-fmt="int"></span> rows, <span data-draw="v" data-source="files_sum" data-field="from" data-where="id=trades" data-fmt="date"></span> to <span data-draw="v" data-source="files_sum" data-field="to" data-where="id=trades" data-fmt="date"></span></span></p><p class="td-asked">Closed trades</p><p class="td-p">Robinhood's list of filled orders, checked against my ledger.</p></article>
+      <article class="td-entry"><p class="td-entry-top"><span class="td-pill td-kind-saved">Saved</span><span class="td-note"><span data-draw="v" data-source="files_sum" data-field="rows" data-where="id=tests" data-fmt="int"></span> rows, <span data-draw="v" data-source="files_sum" data-field="from" data-where="id=tests" data-fmt="date"></span> to <span data-draw="v" data-source="files_sum" data-field="to" data-where="id=tests" data-fmt="date"></span></span></p><p class="td-asked">Tests</p><p class="td-p">My test records, one row for each version, bad ones included.</p></article>
+      <article class="td-entry"><p class="td-entry-top"><span class="td-pill td-kind-saved">Saved</span><span class="td-note"><span data-draw="v" data-source="files_sum" data-field="rows" data-where="id=balance" data-fmt="int"></span> rows, <span data-draw="v" data-source="files_sum" data-field="from" data-where="id=balance" data-fmt="text"></span> to <span data-draw="v" data-source="files_sum" data-field="to" data-where="id=balance" data-fmt="text"></span></span></p><p class="td-asked">21-year test of the morning prices</p><p class="td-p">SPY by the minute, 5,281 days that count.</p></article>
+      <article class="td-entry"><p class="td-entry-top"><span class="td-pill td-kind-saved">Saved</span><span class="td-note"><span data-draw="v" data-source="files_sum" data-field="rows" data-where="id=agents" data-fmt="int"></span> rows, <span data-draw="v" data-source="files_sum" data-field="from" data-where="id=agents" data-fmt="date"></span> to <span data-draw="v" data-source="files_sum" data-field="to" data-where="id=agents" data-fmt="date"></span></span></p><p class="td-asked">Helper log up to Dec 27</p><p class="td-p">The chat log in plain words by me. Helpers checked 90 of the 92 lines against the original reports, I checked the other two, and I rewrote what was wrong.</p></article>
+    </div>
+    <h3 class="td-h3">What is missing</h3>
+    <ul class="td-ul">
+      <li>What dealers really hold. No one publishes it, so every gamma map guesses.</li>
+      <li>Old counts of open SPY options. Without them the gamma levels cannot be tested on past years, so I save one map each market day and will judge them after 100.</li>
+      <li>SPY by the minute for August 2016.</li>
+      <li>Fees on some of the closed trades.</li>
+      <li>A confirmed date for CoreWeave's next report.</li>
+    </ul>
+  </section>
+
+  <template data-name="verdict"><article class="td-card td-verdict"><p class="td-label" data-f="part"></p><p class="td-verdict-word" data-f="verdict"></p><p class="td-p" data-f="why"></p><p class="td-note"><span data-sure></span> written <span data-f="at:stamp"></span></p></article></template>
+  <template data-name="entry"><article class="td-entry"><p class="td-entry-top"><span data-end></span><span class="td-note"><span data-f="who"></span>, <span data-f="at:stamp"></span><span data-steps></span></span></p><p class="td-asked" data-f="asked"></p><p class="td-p" data-f="found"></p></article></template>
+  <template data-name="trade"><article class="td-card"><h3 class="td-h3 td-first" data-f="name"></h3>
+    <p class="td-big" data-f="up_down:signed" data-tone></p><p class="td-sub">if sold at the last option prices, <span data-f="quoted_at:stamp"></span></p>
+    <p class="td-p" data-if="shut">Options are closed. <span data-f="symbol"></span> is now at <b data-f="stock:usd"></b>, <span data-f="stock_move_pct:change"></span> since then. My estimate for the open is <b data-f="next_up_down:signed" data-tone></b>.</p>
+    <p class="td-p" data-if="spread"><span data-f="spread"></span>. Together they can be worth <span data-f="most_worth:usd0"></span> at most.</p>
+    <dl class="td-facts"><div><dt>You paid</dt><dd data-f="paid:usd0"></dd></div><div><dt>It sells for</dt><dd data-f="sells_for:usd0"></dd></div><div data-if="order_price"><dt>Sell order waiting at</dt><dd><span data-f="order_price:usd"></span> a share</dd></div><div data-if="order_price"><dt>If it fills, you make</dt><dd data-f="order_makes:signed" data-tone></dd></div><div><dt>The most it can lose</dt><dd data-f="most_to_lose:usd"></dd></div><div data-if="end_even"><dt>Held to the end, it makes money only with <span data-f="symbol"></span></dt><dd><span data-f="end_side"></span> <span data-f="end_even:usd"></span></dd></div><div data-if="end_chance"><dt>Chance of that, from the option prices</dt><dd data-f="end_chance:pct"></dd></div><div><dt>Decide by</dt><dd data-f="last_sale:day"></dd></div><div><dt>Ends</dt><dd data-f="end_date:day"></dd></div></dl>
+    <dl class="td-facts td-greeks"><div><dt><b>Delta</b> if the stock rises $1</dt><dd data-f="delta:signed" data-tone></dd></div><div><dt><b>Gamma</b> how much that changes with it</dt><dd data-f="gamma:signed"></dd></div><div><dt><b>Theta</b> each day that passes</dt><dd data-f="theta:signed" data-tone></dd></div></dl>
+    <p class="td-note" data-if="order_stays">The sell order stays until it fills or the trade ends. I cancel it only with your yes.</p>
+    <div data-slot="verdict"></div></article></template>
+  <template data-name="strikes"><div class="td-scroll"><table class="td-table" data-row-key="strike"><thead><tr><th class="td-n" data-field="strike" data-fmt="text">Strike</th><th class="td-n" data-field="call_gamma" data-fmt="big">Call gamma</th><th class="td-n" data-field="put_gamma" data-fmt="big">Put gamma</th><th class="td-n" data-field="call_delta" data-fmt="big">Call delta</th><th class="td-n" data-field="put_delta" data-fmt="big">Put delta</th><th class="td-n" data-field="call_theta" data-fmt="big">Call theta</th><th class="td-n" data-field="put_theta" data-fmt="big">Put theta</th><th class="td-n" data-field="call_oi" data-fmt="int">Calls open</th><th class="td-n" data-field="put_oi" data-fmt="int">Puts open</th></tr></thead><tbody></tbody></table></div></template>
+  <template data-name="levels"><div class="td-scroll"><table class="td-table td-levels"><thead><tr><th>Level</th><th class="td-n">Price</th><th class="td-n">From SPY</th><th>Reached</th></tr></thead><tbody></tbody></table></div></template>
+</div>
+<script src="math.js"></script>
+<script src="ui.js"></script>
+<script src="data.js"></script>
+<script src="charts.js"></script>
+<script src="tabs.js"></script>

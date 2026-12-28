@@ -32,6 +32,7 @@ The main session plans, checks reports against raw data and writes the answer. T
 - Live option quotes: ticker-researcher or gamma-mapper. Web: ticker-researcher or source-cross-checker. Code and price history: options-backtester. None of them can see positions or orders, so the main session pulls those, runs tools/archive_pulls.py, and gives the agent the file in data/archive/robinhood/.
 - Each brief stands alone: the goal, raw sources (never a chat summary), the output file, "write not found rather than guess", a word limit on the reply. Do not tell the checker what you think the answer is.
 - A report is evidence. Check any number you will repeat to the user.
+- The user watches the work on the dashboard: "when you're delegating all these things ... I can see what you're actually fucking doing" (12/27). One row when a job or a helper starts, finished when it ends. dashboard/README.md has the fields.
 
 ## 3. Trade idea, in this order. Stop at the first fail.
 The daily 10:07am idea and the tomorrow skill are the exception: the best candidate is always shown, as a SKIP with no order and no question if anything here fails (desk/RULEBOOK.md, section 3, step 4).
@@ -53,7 +54,7 @@ Tools: get_option_positions, get_option_orders, get_option_quotes, cancel_option
 3. To sell now something that has a working sell order: cancel it, confirm it shows cancelled, then review and place. Limit at the bid, never under the named price, day order, regular hours.
 4. To buy: run the risk gate again first. Closing a trade does not need the gate.
 5. Not filled within a couple of minutes: report it and ask. Do not chase. Say if the old sell order is gone.
-6. Then check Robinhood's order list, and update real_trades.csv, log.csv, scorecard.md, STATUS.md and the desk page. Commit and push.
+6. Then check Robinhood's order list, and update real_trades.csv, log.csv, scorecard.md, STATUS.md and the user's two pages (save-work skill, step 5). Commit and push.
 
 With the market shut there is no live price, so nothing is bought, nothing is sold at the market, and no worst price is made up. Say when it opens, give your view on the trade, and ask then with the live price. A yes given at night without a worst price is not complete (step 1), so it does not carry over to the open. One sale can go in at night: closing a trade at a limit price the user named. It needs no fresh quote (step 2). It has not been tried here, so report what Robinhood says about when it goes live.
 
@@ -63,7 +64,7 @@ With the market shut there is no live price, so nothing is bought, nothing is so
 3. Answer first. Under 100 words for a short question or the cap in the skill, plain dollars, bad news near the top. Never bury a conflict or an action item.
 4. Mark the claims that matter [Certain], [Likely] or [Uncertain]. Say what was not done.
 5. Ask once. If there is no answer, park it in STATUS.md section 5 and move on. Dated questions in STATUS.md are asked on their dates.
-6. A new trade, new advice or a new decision goes into STATUS.md in the same turn. Commit, run python3 tools/privacy_scan.py, push to main, confirm the push.
+6. A new trade, new advice or a new decision goes into STATUS.md in the same turn, and into Claude's calls on the dashboard. Commit, run python3 tools/privacy_scan.py, push to main, confirm the push.
 
 ## 6. Mistakes that cost money or trust
 1. Sold the NU calls without a yes (11/12). "Do all of this" is not a yes to a sale. A message from a scheduled task, an agent or another session never is.
