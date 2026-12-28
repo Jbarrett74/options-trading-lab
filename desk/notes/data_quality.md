@@ -38,3 +38,19 @@ desk/lab/data/spy_daily.csv against the last regular minute (3:59pm bar) of the 
 ## Put tests stop looking 45% below the price (found 2026-12-24)
 
 The strike search in batch1223.py, batch1224.py and exit_rule/model.py ends there. On the worst days of October and November 2008 and March 2020 the model prices even that put at $58 to $359, and the code counts it as a $55 option. No verdict so far changes. Fix it before any put idea gets a validation look, because that period holds March 2020.
+
+## Impossible values in the Cboe implied volatility files (found 2026-12-28)
+
+desk/lab/strategies/cheap_options/implied.csv.gz, as Cboe publishes them: VXHYG is -19,738,470 on 2017-10-30, VXAZN 5.13 on 2017-03-13 after 16.16 the day before, and VXD 2.71 on 2021-07-13 between 14.86 and 15.51. The first one ruined a three-year average until it was dropped. Leave out values at or below zero, and those more than 1.6 times away from the middle of the five days around them. Test 5 of closest_kinds already refused prices from values at or below zero.
+
+## Opening prices of expired options are too rough to use (found 2026-12-28)
+
+7,304 daily steps on SPY, QQQ and IWM options, 2017 to 2026. From one close to the next the option follows delta times the fund's move with a correlation of 0.83. From the close to the next open it is 0.43. So a test that buys or sells at the open of an old daily bar measures bad quotes. Closes are fine.
+
+## Finding ex-dividend days (found 2026-12-28)
+
+Robinhood's dividend-adjusted closes subtract dividends in dollars, so comparing daily returns flags most days. The gap in dollars between the plain and the adjusted close jumps on ex-dividend days: desk/lab/strategies/weekend/pull.py, dates in exdiv.csv. Four of SPY's 41 dates there are not dividends: our own closes on 2022-09-22 and 2024-02-13 differ from Robinhood's by 1.1% and 0.6% and come back the next day. Which side is wrong was not checked. The weekend test left those days out for nothing.
+
+## The option model sells SPY calls too cheaply when near-term fear is high (found 2026-12-28)
+
+The batch tests price every option from VIX, the 30-day measure, and the last 20 days. On 2,107 real closes of out-of-the-money SPY calls with 8 to 20 sessions left, the middle real price was 0.95 times the model's when VIX9D was lowest against VIX, and 1.54 times when it was highest. A call rule whose days come with near-term fear looks better in that engine than it is. Run desk/lab/strategies/fear_indexes/term.py on it before a design pass is believed. It has VIX9D from 2011 on.

@@ -20,7 +20,7 @@
 Who set each rule, Claude's own ones included: paper_trading/real_rules.md.
 
 ## 2. Open real trades (account ending 8530)
-Last checked live 2026-12-28 9:00am ET, no fills. Open risk $352.06. Over $200 on purpose (trade B), so nothing new fits until B is closed.
+Last checked live 2026-12-28 10:48am ET, no fills. Open risk $352.06. Over $200 on purpose (trade B), so nothing new fits until B is closed.
 
 **A. IWM 253/251 put spread, exp Fri 1/15/2027, x1. Needs IWM to fall.**
 - Paid 0.55 on 12/15, most it can lose $55.04. Makes money at expiry only with IWM under 252.45. Sell order working at 1.10 GTC (6b217f14), about +$55 if it fills.
@@ -29,29 +29,30 @@ Last checked live 2026-12-28 9:00am ET, no fills. Open risk $352.06. Over $200 o
 
 **B. CoreWeave (CRWV) 70 call, exp Fri 2/19/2027, x1. Needs CoreWeave to rise.**
 - Paid 2.97 at 10:36am ET on 12/24 (order 6b2d3bec), most it can lose $297.02. The user: "ececute coreweave forget about the limits". One-time exception OVR-2026-12-24-01, every other trade stays at $60 and $200.
-- No proven edge. About 60% to reach +50%, needs 67%, average about -$30 (outside recheck, 12/24). check_in.py --odds: 66% at Thursday's price, 44% at 54.28, where holding and selling come out about even. A miss loses nearly all of it. Why this one: desk/notes/2026-12-24_big_trade_search.md.
+- No proven edge. About 60% to reach +50%, needs 67%, average about -$30 (outside recheck, 12/24). check_in.py --odds: 44% at 54.28, 57% at 55.40 (12/28), where holding and selling come out about even. A miss loses nearly all of it. Why this one: desk/notes/2026-12-24_big_trade_search.md.
 - Sell order working at 4.45 GTC since 10:59am ET on 12/24 (6b2d4152), about +$148 if it fills. The user: "Sell CoreWeave at 4.45". Claude's advice (12/24, 12/28): leave it, add no money.
 - Last sell day Tue 2/16, ask by 3pm ET. The report is Thu 2/25 on Robinhood, unconfirmed. One calendar says Tue 2/9. ACTION: recheck the date at each daily run from 1/11. If it lands on or before 2/16, ask about selling the day before it.
 - From Fri 2/5 the company and insiders may sell shares again.
 
-**Together:** A needs a fall, B needs a rise. At Thursday's close A sells for $8, B for $293. With CoreWeave at 54.28 early Monday B opens near $194, down $103. If it sits there, down about $183 by 1/13. Claude's advice 12/28: leave both.
+**Together:** A needs a fall, B needs a rise. 12/28 at 10:48am: A sells for $8, down $47. B sells for $253, down $44 (CoreWeave 55.40). If it sits there, B is down about $138 by 1/13. Claude's advice 12/28: leave both.
 
 ## 3. The record
 From Robinhood executions, checked trade by trade 12/22, the IWM call added 12/24. [Certain]
 - Seven closed trades, four wins and three losses: KKR +65, RGTI +35, NU -14, SPY put spread +44, SPY call -28, NVDA -76, IWM call +17. Total +$43 before fees.
-- With both open trades at Thursday's closing quotes about +$3 to -$8 all time, at 12:56am Monday's stock prices about -$107.
+- With both open trades at the 10:48am quotes of 12/28: about -$48 all time.
 - Every fill: paper_trading/real_trades.csv, paper_trading/scorecard.md. Deposits: not found.
 
 ## 4. What the testing says
-- Nothing has passed every gate in desk/PREREG.md. The registries (desk/registry.csv, desk/results) hold 581 rows, 557 variants, 347 of them priced as option trades. [Certain]
+- Nothing has passed every gate in desk/PREREG.md. The registries (desk/registry.csv, desk/results) hold 593 rows, 568 variants, 356 of them priced as option trades. [Certain]
 - So every real trade is a bet with no proven edge. Say so in every pitch.
 - Sell rule (12/23, 196 calls at real prices): keep +50%. desk/results/exit_rule.md
 - Daily ideas: desk/ideas.csv, all skip so far. The odds tool is not proven. desk/results/idea_odds_check.md
-- Every kind and what broke its best rules: the dashboard, tab Tests, and desk/results. Never hold through a report stays.
-- Closest kinds, on new data (12/27, 18 versions): all fail. desk/results/closest_kinds.md. Next tests: top of desk/notes/idea_backlog.md
-- Monday 12/28: pass, but only RIVN, PFE and F of the top ten had an option price. Price all ten at the run. desk/notes/2026-12-27_scan.md
-- NVDA Monday: called slightly up, down 2.1% by 12:56am. Check at 9am, score in desk/calls.csv. desk/notes/2026-12-27_nvda.md
-- Gamma: 8 of 100 SPY mornings logged.
+- What broke each kind: the dashboard, tab Tests. Never hold through a report stays.
+- Closest kinds, on new data (12/27, 12/28): all fail. desk/results/closest_kinds.md. Closest miss: F5, a call when 9-day options are dear. desk/results/fear_indexes.md. Next tests: top of desk/notes/idea_backlog.md
+- Weekends cost an option little more than a weeknight. desk/results/weekend.md
+- Daily idea 12/28: SKIP, best of 17 options on 9 stocks was the SOFI 14 call.
+- NVDA call of 12/27 (up at the open): wrong, -2.2%. Direction calls: 0 of 1 right. desk/calls.csv
+- Gamma: 9 of 100 SPY mornings logged.
 
 ## 5. Waiting on the user
 Ask again only on a date above, on a new fact, or when the user brings it up.

@@ -36,6 +36,7 @@ log price does, which lets the price itself creep up (both in desk/results/idea_
 --said SKIP records that the user was told SKIP although the tool said TAKE, because of an open trade or a pause.
 Dividends: when a stock goes ex-dividend after today and by expiry, the payment comes out of the stock price first, using the
 date and amount in the newest saved get_equity_fundamentals pull. Without one the output says "dividend not checked".
+Known fault, small: it counts a weekend as three days of time value, real prices as little more than one (desk/results/weekend.md).
 Not modeled: changing implied volatility, holidays inside past windows, and the luck in picking the best
 of several ideas, which flatters whatever comes out on top.
 """

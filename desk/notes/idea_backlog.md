@@ -4,12 +4,15 @@ Rules: one line per idea. Mark each one tested with its registry family and verd
 
 ## Queue: the kinds that came closest, on new data only (user, 2026-12-27)
 No edge has been found. What came closest and how it broke: desk/results/closest_kinds.md. Take the first open line each market day. Plan committed before any result, and gap=False in trade() of exit_rule/real.py.
-1. After a calm stretch. M8 of batch1221 is the only idea that clearly beat its own control (+13.33 a trade over the same trade on every day, t 3.1), and it still lost $1.30. Try it on the 17 names other than SPY in desk/lab/strategies/cheap_options (prices and implied volatility since 2011 are saved there). Measure calm against each name's implied move, because 1% means nothing for silver. Those files were read once for test 5 of closest_kinds, so say that in the plan.
+1. F5 of fear_indexes at real option prices, one version and one look. It missed by a little once the model's price was corrected, and its days from 2018 on have never been opened. Buy a SPY call after VIX9D over VIX closes in the top tenth of its past year with VIX under VIX3M, sale at +50%, 5 sessions. Real closes only, no model price, so the buy is at a close. Same bar: t 3.0, better than ordinary days by t 2, both halves above zero.
 2. The January and February 2027 reports. Rerun desk/lab/strategies/earnings_run on the same 30 stocks with no change, and again after every season. E1 needs t 3.0. Also A5 of after_report as it is (a jump of 2 normal days on the report day, call, 15 sessions), on the new reports only.
 3. The daily idea's own odds. From 12/28 on every option the run prices is a forward trade. After its last sale day, compare what it did with the odds tools/idea_odds.py gave. The first ones are due 1/13. Needs a short script that reads data/archive.
-Closed, do not rerun: calls after a drop in SPY or IWM up to 2026-12-11, stocks ahead of and after their own reports 2013 to 2018, the earnings grade of the GitHub skill, the market in reporting season, options that look cheap against the stock's own swings, the last half hour with dealer gamma.
+4. The clock of tools/idea_odds.py (small effect, no hurry). It counts a weekend as three days, real prices as little more than one (desk/results/weekend.md). New plan: a day without a session counts 0.2 of a market day, checked on about 40 call and put pairs on stocks from 2023 and 2024, never pulled before.
+While 2 and 3 wait for January, take the next idea from the top of the list below.
+Closed, do not rerun: calls after a drop in SPY or IWM up to 2026-12-11, stocks ahead of and after their own reports 2013 to 2018, the earnings grade of the GitHub skill, the market in reporting season, options that look cheap against the stock's own swings, the last half hour with dealer gamma, weekends, F1 to F4 of Cboe's other fear indexes, 30 calm sessions in a row (Z2 is a hint, its years from 2018 on are unopened, and it needs a cheaper trade first).
 
 Untested ideas (seed list, add more as they come up)
+- Night against day: does an option lose its value overnight or during the session? Needs the option bars saved every evening since 12/15 (desk/lab/data/intraday_options), because the opening prices of expired options are too rough. Look again in March.
 - VIX term structure: VIX above its 20-day mean by X points -> SPY bull put spread 7-14 days out.
 - Post-gap fade: SPY gaps down over 1% and closes green -> 1-wide call spread to the next Friday.
 - Month-end flows: last 3 sessions of the quarter, SPY put spread sold vs random 3-session windows.
@@ -23,6 +26,9 @@ Untested ideas (seed list, add more as they come up)
 - IWM vs SPY mean reversion: spread of 20-day returns over 2 standard deviations.
 
 Tested
+- fear_indexes (2026-12-28), five rules on VIX9D, VIX3M, VVIX, SKEW and implied correlation: none holds. F5 cleared design with the old model price (+14.32, t 4.10) and missed with the corrected one (+11.32, t 2.95, against ordinary days t 1.83). See desk/results/fear_indexes.md.
+- calm_stretch (2026-12-28), four versions on 17 names, all fail on design: held 21 sessions -5.18 and -9.60, sold after 10 -3.31 and -5.72 per $55. Z2 (usual move, sold after 10) is a hint against ordinary days, too small for the costs. See desk/results/calm_stretch.md.
+- weekend (2026-12-28), real prices: an option loses a little more from Friday to Monday than on one weeknight, about 2 points on large stocks, and far less than three days' worth. No change to when the desk buys or sells. See desk/results/weekend.md.
 - H3 one-night bull put (2026-12-15): fail on design, all 3 variants negative.
 - batch1216 (2026-12-16), all fail on design: VIX spike, gap-down reversal, quarter end, quiet-market condor (infeasible), VIX over 30 (no fit), pre-holiday, QQQ leads SPY, IWM-SPY stretch both ways, three down days with VIX up, opex week. See desk/results/batch1216.md.
 - batch1217 (2026-12-17), all fail on design: weekly put-write, earnings season, 52-week high, overextended above SMA20, golden cross, NR7 in uptrend, QQQ gap-up continuation. See desk/results/batch1217.md.

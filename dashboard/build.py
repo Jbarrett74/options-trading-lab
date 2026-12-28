@@ -146,6 +146,12 @@ KINDS = [  # key, families, name, what was tried, how it ended (sources: the pag
      "All four call versions lost money from 2022 on. The market itself did not bounce more than usual from 1970 to 2004."),
     ("stocks", ("stock_pick",), "Picking stocks by chart", "Twelve chart rules for which stock to buy a call or a put on.", "The best scored 2.9, a put rule that only lost less than other puts did. No option was priced, only the stocks' own moves."),
     ("cheap", ("cheap_options",), "Options that look cheap", "Buy a call and a put together when a stock's options look cheap against its own swings.", "All five lost money."),
+    ("calm", ("calm_stretch",), "After a calm stretch", "Buy a call and a put together once a stock or fund has been calm for 30 days.",
+     "All four lost money. The best one lost less than the same trade on ordinary days, because prices moved a little more after the calm, but not enough to pay for the options."),
+    ("fear", ("fear_indexes",), "Cboe's other fear indexes", "Buy a SPY call or put when one of five measures of fear is unusual, like the next 9 days against the next 30, or the price of crash insurance.",
+     "None holds. One looked great, 79% winners on 73 trades, until I found that my price model made those calls too cheap. Corrected, it just misses. It gets one more try at real option prices."),
+    ("weekend", ("weekend",), "Over the weekend", "Does an option lose more of its price from Friday to Monday than on a weeknight? Real prices of 485 SPY, QQQ and IWM options and 240 pairs on large stocks.",
+     "Only a little. No clear difference on the index funds, about 2% of the option's price on large stocks, so about $1 on a $50 option. That is far from three days of decay."),
     ("oneday", ("one_day_jump",), "One-day stock trades", "A call or put for one to three days on 155 big names after a gap, a jump, a drop, a new high or low, heavy volume or a run of days.",
      "Two passed only because my plan left out each stock's wildest day of the quarter. The scores below still leave it out. The last column has them with every day in, and nothing holds up."),
     ("bitcoin", ("kalshi15m",), "15-minute Bitcoin on Kalshi", "Bet on Bitcoin up or down for 15 minutes at real Kalshi prices.", "Nothing beat the fees by more than luck on new days."),
@@ -164,6 +170,7 @@ WHY = {
     ("originals", "H5|IWM|bullput|W2|ret<=-1.5|hold"): "In 2023 to 2026 it made $3.67 a trade, and lost $1.02 once costs were half again as high.",
     ("originals", "H1|IWM|bullcall|W2|ret<=-1.0|tp2"): MODEL,
     ("originals", "H1|IWM|bullcall|W2|ret<=-1.5|tp2"): MODEL,
+    ("fear_indexes", "F5 VIX9D over VIX in the top tenth of its past year with VIX under VIX3M, call 5 sessions"): "My price model made these calls too cheap. Corrected on 2,107 real option prices it scored 2.95 and needed 3, and 1.83 against ordinary days, where it needed 2.",
     ("morning_balance", "E2 yesterday's close"): "It needed 5 points and got 4.95, then scored 1.5 in 2018 to 2022. The gain is about 0.01% a trade.",
 }
 for _r in ("0.40", "0.45", "0.48"):
@@ -285,9 +292,11 @@ def average(r):
         return f"{x:+.1f}% of the price paid, averaged by day"
     if f == "morning_balance":
         return f"went back on {100 * num(r['win_rate']):.1f}% of days, {abs(x):.1f} points {'more' if x > 0 else 'less'} often than it went as far the other way"
-    if f == "cheap_options":
+    if f in ("cheap_options", "calm_stretch"):
         return f"{money(x)} per $55 in a call and a put"
-    if f in ("exit_rule", "batch1223", "batch1224", "earnings_run", "drop_call"):
+    if f == "weekend":
+        return f"lost {abs(x):.1f}% of its price {'more' if x < 0 else 'less'} than on a weeknight"
+    if f in ("exit_rule", "batch1223", "batch1224", "earnings_run", "drop_call", "fear_indexes"):
         return f"{money(x)} per $55 option"
     return f"{money(x)} a trade"
 
@@ -317,7 +326,7 @@ def coded(rows):
         raise SystemExit("codes left in the test names:\n" + "\n".join(bad[:40]) + f"\n{len(bad)} in all")
 
 
-UNIT = dict(one_day_jump="days", stock_pick="days", report_season="quarters", morning_balance="days", cheap_options="buys", report_runup="reports", after_report="reports", drop_market="drops")
+UNIT = dict(one_day_jump="days", stock_pick="days", report_season="quarters", morning_balance="days", cheap_options="buys", calm_stretch="buys", weekend="weekends", report_runup="reports", after_report="reports", drop_market="drops")
 
 
 def tried(r):
@@ -337,6 +346,8 @@ def noted(r):
     if f == "one_day_jump":
         m, a = re.search("holdout" + pair, s), re.search("nothing left out" + pair + " then" + pair, s)
         return [f"new days: {float(m[1]):+.1f}% of the price paid, score {float(m[2]):.1f}", f"with every day in: score {float(a[2]):.1f}, then {float(a[4]):.1f} on new days"]
+    if f == "weekend":
+        return [f"{a} to {b}: {abs(float(x)):.1f}% {'more' if float(x) < 0 else 'less'}, score {float(t):.1f}" for a, b, x, t in re.findall(r"(\d{4}) to (\d{4})" + pair, s)]
     if f in ("morning_balance", "drop_market"):
         unit = " points" if f == "morning_balance" else "%"
         return [f"{a} to {b}: {float(x):+.1f}{unit}, score {float(t):.1f}" for a, b, x, t in re.findall(r"(\d{4}) to (\d{4})" + pair, s)]
@@ -364,7 +375,7 @@ def tests():
         if fam not in OF:
             raise SystemExit(f"new kind of test, {fam}: describe it in KINDS, dashboard/build.py")
         k, (line, r) = OF[fam], rows[0]
-        later = [f"{years(x['period'])}: {average(x) or 'no result'}" + (f", score {num(x['t_stat']):.1f}" if num(x["t_stat"]) is not None else "") + f", {tried(x)}" for _, x in rows[1:]] + noted(r)
+        later = [f"{years(x['period'])}: {average(x) or 'no result'}" + (f", score {num(x['t_stat']):.2f}" if num(x["t_stat"]) is not None else "") + f", {tried(x)}" for _, x in rows[1:]] + noted(r)
         t, n, won = num(r["t_stat"]), num(r["n"]), None if var.startswith(NO_WINS) or fam == "morning_balance" else num(r["win_rate"])
         out.append(dict(id=f"{os.path.basename(path)}:{line}", kind=k[0], kind_name=k[2], rule=rule(r), score=None if t is None else round(t, 2), trades=None if n is None else int(n), tried=tried(r),
                         won=None if won is None else round(100 * won, 1), average=average(r), period=years(r["period"]), later=". ".join(x[:1].upper() + x[1:] for x in later) or None,

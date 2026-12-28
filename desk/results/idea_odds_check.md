@@ -50,5 +50,8 @@ Both make TAKE harder. Every answer so far was SKIP, so no trade rested on the o
 
 Longer options (about 35 sessions): on 260 made-up stocks with fair prices the tool never said TAKE, before these fixes. On real stocks the checker found luck is common: with fairly priced options, about 8 of 34 stocks at a time showed past averages as good as NU's, and they did no better afterwards.
 
+## Found on 2026-12-28, not changed
+7. Weekends. The tool counts calendar days, so it takes three days of time value off over a weekend. Real prices take little more than one weeknight's worth. The first fix missed its own bar on large stocks and is not in. On that day's 17 options it would have changed no answer, and the averages of the best four by 19 to 44 cents (desk/results/weekend.md).
+
 ## What it cannot say
 Single stocks: no past option prices are saved for them. The daily log, desk/ideas.csv, is the real test. tools/idea_candidates.py used to put first the stocks that moved most against what their options implied. That was tested on 2026-12-27 on 18 names since 2011 and did not find better buys, so the cut was dropped (desk/results/closest_kinds.md, test 5). This tool still asks for it before a TAKE, where it can only make TAKE rarer.

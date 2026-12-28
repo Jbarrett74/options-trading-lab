@@ -55,3 +55,10 @@ Validation (2018 to 2022) and then the holdout (from 2023) are opened only for a
 - A cheating rule that knows the coming swings (lowest 20% of implied against the volatility of the holding time) must gain far above ordinary days, for both holding times.
 - A random 20% of days must show an extra near zero.
 - For the 10-session sale, an option sold on the day it was bought must return its price before costs.
+
+## Amendment 1, 2026-12-28, after the first run
+A fault in the source data, not in the rule. Cboe's file for VXHYG holds -19,738,470 on 2017-10-30. It made one HYG trade in Z2 lose 200 times what it cost, and it spoiled HYG's usual level for the three years after. Index values at or below zero are now left out, as test 5 already did for option prices. Nothing else changes, and all four versions had failed before the fix.
+
+For information only, the four are also run without index values that differ by more than 1.6 times from the middle of the five days around them (for example 5.13 for AMZN on 2017-03-13, after 16.16 the day before).
+
+The counts of buy days given above, 984 and 3,437, still had the fault in them: it made about 30 HYG days count as calm. The right ones are 954 and 3,433.

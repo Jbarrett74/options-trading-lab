@@ -199,6 +199,23 @@ NAMES = {
         "C4": "Call and put together for 21 days on the 3 stocks with the cheapest options against their last 60 days",
         "C5": "Call and put together for 21 days when options are in the cheapest tenth of their own past",
     },
+    "calm_stretch": {
+        "Z1": "Call and put together for 21 days after 30 days without a move bigger than the stock's usual implied one",
+        "Z2": "Call and put together for 10 days after 30 days without a move bigger than the stock's usual implied one",
+        "Z3": "Call and put together for 21 days after 30 days without a move much bigger than options expected the evening before",
+        "Z4": "Call and put together for 10 days after 30 days without a move much bigger than options expected the evening before",
+    },
+    "fear_indexes": {
+        "F1": "SPY call for 12 days when the 30-day fear index drops back under the 3-month one",
+        "F2": "SPY put for 12 days when crash insurance is unusually expensive",
+        "F3": "SPY put for 5 days when options on the fear index are expensive while the index itself is low",
+        "F4": "SPY put for 12 days when options expect the big stocks to move apart, lowest tenth of the past year",
+        "F5": "SPY call for 5 days when options for the next 9 days are unusually expensive and the 3-month fear index is still higher",
+    },
+    "weekend": {
+        "N1": "Does an option lose more over a weekend than over one weeknight?",
+        "N2": "Does an option lose more over its last weekend than over the weeknights around it?",
+    },
     "morning_balance": {
         "E1": "SPY goes back to today's open between 10:10am and the close",
         "E2": "SPY goes back to yesterday's close between 10:10am and the close",
