@@ -62,16 +62,19 @@ class Trade:
     def due(s, t):                                            # a dividend that still comes out of the stock price before expiry
         return s.pay if s.ex and t.astimezone(ET).date() < s.ex <= s.end.date() else 0.0
 
+    def value(s, stock, t):
+        """The middle price per share with the stock there at that time."""
+        return sum((1 if l["side"] == "long" else -1) * model(l["right"], stock - s.due(t), l["strike"], s.years(t), v) for l, v in zip(s.legs, s.vols))
+
     def bid(s, stock, t):
         """What it sells for per share with the stock there at that time."""
-        v = sum((1 if l["side"] == "long" else -1) * model(l["right"], stock - s.due(t), l["strike"], s.years(t), v) for l, v in zip(s.legs, s.vols))
-        return max(v - s.half, 0.0)
+        return max(s.value(stock, t) - s.half, 0.0)
 
     def stock_for(s, price, t, stock=None):
         """The stock price from which on it sells for that price at that time, or None. In profit already, that is how far the stock can
         go the wrong way."""
         x0 = stock or s.stock
-        up = 1 if s.bid(x0 * 1.02, t) + s.bid(x0 * 1.1, t) >= s.bid(x0 * 0.98, t) + s.bid(x0 * 0.9, t) else -1      # a call gains on the way up
+        up = 1 if s.value(x0 * 1.5, t) >= s.value(x0 * 0.5, t) else -1      # a call gains on the way up. Far apart, because near the price both can be 0
         grid = [x0 * (1 + up * k / 400) for k in range(0, 1201 if up > 0 else 390)]
         if s.bid(x0, t) < price:
             return next((x for x in grid if s.bid(x, t) >= price), None)
@@ -98,10 +101,10 @@ def day(t):
     return f"{t:%a} {t.month}/{t.day}"
 
 
-def table(tr, paid, qty, sell_by, sell_at=None, stock=None, now=None):
+def table(tr, paid, qty, sell_by, sell_at=None, stock=None, now=None, part=None):
     """Lines of text: dollars made or lost by stock price and date, the day half of it is gone, and the stock price the sale needs.
-    stock and now: where to start from when the stock has moved since the option quote."""
-    stock, now = stock or tr.stock, now or tr.at
+    stock and now: where to start from when the stock has moved since the option quote. part: how many of qty the sell order covers."""
+    stock, now, part = stock or tr.stock, now or tr.at, min(part or qty, qty)
     days = closes(now, sell_by)
     if not days:
         return ["  What if: the last sell day has passed."]
@@ -115,13 +118,14 @@ def table(tr, paid, qty, sell_by, sell_at=None, stock=None, now=None):
             v = tr.bid(x, t)
             hit = bool(sell_at) and v >= sell_at                   # on the way there the sell order fills, so it makes no more than that
             capped |= hit
-            row += f"{C.result(sell_at if hit else v, paid, qty, len(tr.legs)):+,.0f}{'*' if hit else ''}".rjust(10)
+            total = C.result(sell_at if hit else v, paid, part, len(tr.legs)) + C.result(v, paid, qty - part, len(tr.legs))
+            row += f"{total:+,.0f}{'*' if hit else ''}".rjust(10)
         out.append(f"    {x:>8.2f} ({f'{k * step:+g}%' if k else 'no change'})".ljust(24) + row)
     if capped:
-        out.append(f"    * sold at {sell_at:.2f} before it gets there.")
+        out.append(f"    * {f'{part} of {qty} ' if part < qty else ''}sold at {sell_at:.2f} before it gets there.")
     first = tr.bid(stock, now)
     half = next((t for t in closes(now, sell_by, 999) if tr.bid(stock, t) <= first / 2), None)
-    if first > 0:
+    if first >= 0.01:
         out.append(f"  If the stock stays at {stock:.2f}, half of the {first:.2f} it sells for is gone by {day(half)}." if half else
                    f"  If the stock stays at {stock:.2f}, more than half of the {first:.2f} it sells for is left on the last sell day.")
     for label, p in (("to get back what it cost", paid + 2 * C.FEE * len(tr.legs) / 100), (f"to sell at {sell_at:.2f}" if sell_at else "", sell_at)):
@@ -167,7 +171,7 @@ def start(symbol, legs, expiry, arch=C.ARCH):
     if not then:
         raise ValueError("no stock price from the time of the option quote, pull both together")
     tr = Trade(legs, then, expiry, at, I.load_dividends(os.path.join(arch, "robinhood")).get(symbol))
-    if not s or (s["time"] - at).total_seconds() < 1200 or abs(s["price"] / then - 1) < 0.003:
+    if not s or s["time"] <= at or abs(s["price"] / then - 1) < 0.003:       # minutes after the close count too: that is when reports come out
         return tr, then, at, None
     is_open, nxt, *_ = C.sessions(s["time"])
     t = s["time"] if is_open else R.utc(nxt[1])
@@ -180,13 +184,13 @@ def moved(tr, stock, t, price, paid, qty):
             f"at {C.when(t)}, {C.money(C.result(price, paid, qty, len(tr.legs)))}. An estimate.")
 
 
-def one(symbol, legs, expiry, paid, qty, sell_by, sell_at, arch=C.ARCH):
+def one(symbol, legs, expiry, paid, qty, sell_by, sell_at, arch=C.ARCH, part=None):
     """The table for one trade."""
     try:
         tr, stock, t, price = start(symbol, legs, expiry, arch)
     except ValueError as e:
         return [f"  What if: not found ({e})."]
-    return ([] if price is None else [moved(tr, stock, t, price, paid, qty)]) + table(tr, paid, qty, sell_by, sell_at, stock, t)
+    return ([] if price is None else [moved(tr, stock, t, price, paid, qty)]) + table(tr, paid, qty, sell_by, sell_at, stock, t, part)
 
 
 def main(argv=None):

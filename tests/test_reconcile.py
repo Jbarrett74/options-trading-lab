@@ -181,9 +181,37 @@ class Reconcile(unittest.TestCase):
         self.assertNotIn("ledger_working_order_done", codes(R.reconcile([OPEN, gone], POSITIONS, ledger([OPEN_ROW, row]), today=TODAY, rules=RULES)))
         self.assertIn("ledger_working_order_done", codes(R.reconcile([OPEN, gone], POSITIONS, ledger([OPEN_ROW, TP_ROW]), today=TODAY, rules=RULES)))
         self.assertIn("ledger_says_cancelled", codes(R.reconcile([OPEN, TP], POSITIONS, ledger([OPEN_ROW, row]), today=TODAY, rules=RULES), "block"))
-        for text in ("limit 1.10 credit GTC (order bbbbbbbb, not cancelled)", "limit 1.10 credit GTC (replaces the 1.00 order, which was cancelled; order bbbbbbbb, working)"):
+        for text in ("limit 1.10 credit GTC (order bbbbbbbb, not cancelled)", "limit 1.10 credit GTC (replaces the 1.00 order, which was cancelled; order bbbbbbbb, working)",
+                     "limit 1.10 credit GTC (order bbbbbbbb, not filled or cancelled)", "limit 1.10 credit GTC (order bbbbbbbb has not yet been cancelled)",
+                     "limit 1.10 credit GTC (order bbbbbbbb replaces the cancelled 0.89 order)"):
             row[4] = text
             self.assertEqual(codes(R.reconcile([OPEN, TP], POSITIONS, ledger([OPEN_ROW, row]), today=TODAY, rules=RULES), "block"), [], text)
+
+    def test_an_option_that_ran_out_gets_its_own_row(self):
+        """IWM 253/251, exp 1/15: Robinhood shows no closing order for an option that expires, and no row could settle it."""
+        day = date(2027, 1, 19)
+        go = lambda *rows, pos=(), today=day: R.reconcile([OPEN], list(pos), ledger([OPEN_ROW, *rows]), today=today, rules=RULES)  # noqa: E731
+        row = lambda price, pnl, oid="aaaaaaaa": ["2027-01-15", "IWM", "expired", OPEN_ROW[3], f"order {oid}, seen in the account on 1/19", price, "", "", pnl, ""]  # noqa: E731
+        out = go()
+        self.assertIn("expired_or_assigned", codes(out, "block")); self.assertEqual(out["closed_trades"], [])
+        self.assertEqual([(x["order"], x["cost"]) for x in out["expired"]], [("aaaaaaaa-0000", 55.0)])
+        out = go(row("0.00 credit", "-55.04"))
+        self.assertEqual((out["status"], out["expired"]), ("clean", []), out["findings"])
+        self.assertEqual([(c["closed_at"], c["pnl_gross"]) for c in out["closed_trades"]], [("2027-01-15T21:00:00Z", -55.0)])
+        self.assertEqual(go(row("2.00 credit", "144.96"))["closed_trades"][0]["pnl_gross"], 145.0)          # under 251 at the end it is worth 2.00
+        self.assertIn("ledger_pnl_mismatch", codes(go(row("0.00 credit", "-20")), "block"))
+        for bad in (go(row("0.00 credit", "-55.04", "cccccccc")), go(row("", "-55.04")), go(row("0.00 credit", "-55.04"), pos=POSITIONS), go(row("0.00 credit", "-55.04"), pos=POSITIONS, today=TODAY)):
+            self.assertIn("expired_row_wrong", codes(bad, "block")); self.assertEqual(bad["closed_trades"], [])
+
+    def test_two_trades_in_one_expiry_after_selling_half_of_each(self):
+        o = lambda oid, strike, eff, at: order(oid, "filled", "debit" if eff == "open" else "credit", 3, 2 if eff == "open" else 1, 2 if eff == "open" else 1,  # noqa: E731
+                                               [leg(f"C{strike}", "buy" if eff == "open" else "sell", eff, strike, "C", [(2 if eff == "open" else 1, 3.00, at)], "2027-02-19")], ticker="XYZ")
+        r = lambda act, strike, oid, n: ["2026-12-15", "XYZ", act, f"long call {strike} exp 2027-02-19 x{n}", f"(order {oid})", "3.00 " + ("debit" if act == "open" else "credit"), "", "", "", ""]  # noqa: E731
+        orders = [o("a1aaaaaa", 100, "open", TS), o("a2aaaaaa", 110, "open", TS), o("a3aaaaaa", 100, "close", "2026-12-15T18:53:38Z"), o("a4aaaaaa", 110, "close", "2026-12-15T18:54:38Z")]
+        rows = [r("open", 100, "a1aaaaaa", 2), r("open", 110, "a2aaaaaa", 2), r("close", 100, "a3aaaaaa", 1), r("close", 110, "a4aaaaaa", 1)]
+        held = [pos("C100", "long", 1, 300, "2027-02-19", "XYZ"), pos("C110", "long", 1, 300, "2027-02-19", "XYZ")]
+        self.assertEqual(codes(R.reconcile(orders, held, ledger(rows), today=TODAY, rules=RULES), "block"), [])
+        self.assertIn("position_qty_mismatch", codes(R.reconcile(orders, held, ledger(rows[:3]), today=TODAY, rules=RULES), "block"))
 
     def test_the_ledger_must_have_the_same_count_and_sale_price(self):
         go = lambda *rows, orders=(OPEN, TP): codes(R.reconcile(list(orders), POSITIONS, ledger(list(rows)), today=TODAY, rules=RULES), "block")  # noqa: E731

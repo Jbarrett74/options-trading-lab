@@ -80,6 +80,12 @@ class Candidates(unittest.TestCase):
             with mock.patch.object(C, "LOG", log):
                 self.assertEqual([r["symbol"] for r in C.keep(C.scan(NOW), TODAY, EXPIRY, LAST)], ["MOST", "OK", "QUIET", "CALM", "AFTER", "NODATE", "OLDSKIP", "XLF"])
 
+    def test_names_without_an_option_price_are_told(self):
+        """12/27: seven of the ten had no price and the list did not say so."""
+        q = {"results": [{"quote": {"instrument_id": "a"}}, {"error": "x"}]}
+        with Archive([("20:30:00", "get_option_quotes", {}, q)], [("a", "NU", 14, "call"), ("b", "SOFI", 20, "call")]):
+            self.assertEqual(C.unpriced([{"symbol": "NU"}, {"symbol": "SOFI"}, {"symbol": "NOK"}], NOW), ["SOFI", "NOK"])
+
     def test_rank_needs_fresh_prices_and_keeps_the_order(self):
         rows = [{"symbol": s, "iv": 0.40} for s in ("WILD", "WILDER", "CALM", "SHORT", "OLD", "NONE")]
         b = {"WILD": bars(80, 0.03), "WILDER": bars(80, 0.04), "CALM": bars(80, 0.02), "SHORT": bars(50, 0.04), "OLD": bars(80, 0.04)[:-1]}

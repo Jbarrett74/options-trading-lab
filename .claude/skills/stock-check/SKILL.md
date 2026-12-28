@@ -21,7 +21,7 @@ disallowed-tools:
 
 The user wants a direction and gets one, with how sure you are. Most of the time the honest size of the lean is small: news is in the price within minutes, and a stock that opens up a little goes on up about half the time.
 
-No orders here. The order tools are off until the turn ends, so a question can never turn into a trade. If the user says yes to an order while this is running, stop, finish with the exact order in one line, and ask them to say yes to it once more. Only that second yes sends it.
+No orders here. The order tools are off until the turn ends, so a question can never turn into a trade. If the user says yes to an order while this is running, stop, finish with the exact order in one line, and ask them to say yes to it once more. Only that second yes sends it. If it is not clear which trade they mean, or the market is shut, answer as in playbook section 4.
 
 ## Steps
 

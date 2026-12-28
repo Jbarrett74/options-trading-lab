@@ -20,6 +20,10 @@ What it checks
 - working orders: known to the ledger, and closing orders still have a position to close
 - realized P&L per closing order (FIFO on executions) against the broker's trade history and the
   ledger's pnl column (the ledger nets fees with mixed conventions, so up to $0.50 is reported, not blocked)
+
+An option that runs past its expiry has no closing order, so it needs its own ledger row: action "expired", the structure as in
+the opening row (exp and x), "order" and the first 8 signs of the OPENING order in legs, and the price it was worth at the end:
+"0.00 credit" when worthless. Look at the account first. Cash or shares there mean it was not worthless.
 """
 import argparse, csv, glob, gzip, json, os, re, sys
 from collections import defaultdict, deque
@@ -224,8 +228,8 @@ def realized_by_order(fills):
                 unmatched.append(f"order {f['id'][:8]} closes {q:g} {f['ticker']} {l['strike']:g}{l['right']} "
                                  f"with no opening fill in the history")
         if f["effect"] == "close" and matched:
-            fees = PREREG_FEE * n_legs * f["filled"] * 2
-            rows.append(dict(closed_at=f["last"].isoformat().replace("+00:00", "Z"), ticker=f["ticker"],
+            fees = PREREG_FEE * n_legs * f["filled"] * (1 if f.get("expired") else 2)
+            rows.append(dict(closed_at=f["last"].isoformat().replace("+00:00", "Z"), ticker=f["ticker"], expired=bool(f.get("expired")),
                              order=f["id"][:8], pnl_gross=round(pnl, 2), pnl_after_prereg_fees=round(pnl - fees, 2)))
     open_lots = {k: list(v) for k, v in lots.items() if v}
     return rows, unmatched, open_lots
@@ -247,8 +251,22 @@ def read_ledger(path=LEDGER):
                              expiry=e.group(1) if e else None, qty=int(q.group(1)) if q else None,
                              order=oid.group(1) if oid else None, pnl=num(r.get("pnl"), None),
                              structure=r.get("structure"), limit=float(lim.group(1)) if lim else None,
-                             cancelled=bool(oid and re.search(rf"\border {oid.group(1)}\b[^;()]*?(?<!not )\bcancelled\b", text))))
+                             cancelled=bool(oid and re.search(rf"\border {oid.group(1)}\)?,? (?:was |then )?cancelled\b", text))))
     return rows
+
+
+def expired_fill(r, fills, holding, today):
+    """A ledger row "expired" as a closing order, because Robinhood has none for it: (fill, None), or (None, what is wrong with it)."""
+    f = next((f for f in fills if f["effect"] == "open" and r["order"] and f["id"].startswith(r["order"])), None)
+    if not f or r["price"] is None:
+        return None, "needs the id of the opening order and a price such as 0.00 credit"
+    exp, qty = f["legs"][0]["expiry"], r["qty"] or f["filled"]
+    if date.fromisoformat(exp) >= today or any(l["option_id"] in holding for l in f["legs"]):
+        return None, "has not expired yet, or the account still holds it"
+    end = datetime.fromisoformat(f"{exp}T16:00:00").replace(tzinfo=ET).astimezone(timezone.utc)
+    worth = next((l["option_id"] for l in f["legs"] if l["side"] == ("buy" if r["kind"] == "credit" else "sell")), None)
+    legs = [dict(l, side="sell" if l["side"] == "buy" else "buy", effect="close", qty=qty * l["ratio"], price=r["price"] if l["option_id"] == worth else 0.0) for l in f["legs"]]
+    return dict(f, effect="close", state="filled", filled=qty, first=end, last=end, legs=legs, expired=True), None
 
 
 # ------------------------------------------------------------------------------------- reconcile
@@ -306,9 +324,17 @@ def reconcile(orders, positions, ledger_rows, equity=None, history=None, today=N
     for f in fills:
         if f["id"] not in used:
             add("block", "fill_missing_from_ledger", "broker fill has no ledger row", describe_fill(f))
+    holding, ran_out = {p.get("option_id") for p in positions if num(p.get("quantity")) > 0}, []
+    for r in (r for r in ledger_rows if r["action"] == "expired"):
+        f, wrong = expired_fill(r, fills, holding, today)
+        if wrong:
+            add("block", "expired_row_wrong", f"ledger line {r['line']} (expired) {wrong}")
+        else:
+            fills = fills + [f]
+            ran_out.append(r)
 
     # 3. working orders
-    tp_rows = {r["order"]: r for r in ledger_rows if r["action"] not in ("open", "close") and r["order"]}
+    tp_rows = {r["order"]: r for r in ledger_rows if r["action"] not in ("open", "close", "expired") and r["order"]}
     for oid, r in tp_rows.items():
         o = [f for f in fills_all if f["id"].startswith(oid)]
         if not o:
@@ -321,13 +347,12 @@ def reconcile(orders, positions, ledger_rows, equity=None, history=None, today=N
                 f"broker state is {o[0]['state']} (filled {o[0]['filled']:g}): update the ledger")
         elif r.get("limit") is not None and o[0]["limit"] is not None and abs(r["limit"] - o[0]["limit"]) > PRICE_TOL:
             add("block", "working_order_price_mismatch", f"ledger line {r['line']} has order {oid} at {r['limit']:g}, the broker at {o[0]['limit']:g}")
-    pos_ids = {p.get("option_id") for p in positions if num(p.get("quantity")) > 0}
     for w in working:
         if not any(w["id"].startswith(k) for k in tp_rows):
             add("block", "working_order_not_in_ledger", f"working {w['effect']} order {w['id'][:8]} {w['ticker']} "
                 f"limit {w['limit']} {w['direction']} {w['tif']} is not in the ledger")
         if w["effect"] == "close":
-            gone = [l for l in w["legs"] if l["option_id"] not in pos_ids]
+            gone = [l for l in w["legs"] if l["option_id"] not in holding]
             if gone:
                 add("block", "orphan_closing_order", f"working close order {w['id'][:8]} refers to "
                     f"{len(gone)} leg(s) with no open position")
@@ -369,7 +394,7 @@ def reconcile(orders, positions, ledger_rows, equity=None, history=None, today=N
 
     # 5. ledger positions vs broker positions (by ticker and expiry)
     led_open = defaultdict(int)
-    for r in sorted(trade_rows, key=lambda r: (r["date"], r["line"])):
+    for r in sorted(trade_rows + ran_out, key=lambda r: (r["date"], r["line"])):
         key = (r["ticker"], r["expiry"])
         led_open[key] += (r["qty"] or 1) * (1 if r["action"] == "open" else -1)
     for key, n in led_open.items():
@@ -392,13 +417,14 @@ def reconcile(orders, positions, ledger_rows, equity=None, history=None, today=N
         ct = utc(c["closed_at"])
         h = [x for x in hist if x.get("symbol") == c["ticker"] and utc(x.get("timestamp"))
              and abs((utc(x["timestamp"]) - ct).total_seconds()) <= 120]
-        if hist and not h:
+        if hist and not h and not c["expired"]:
             add("warn", "realized_not_in_broker_history", f"{c['ticker']} close {c['closed_at']} (order {c['order']}) "
                 f"not found in broker trade history")
         elif h and abs(num(h[0].get("realized_gain")) - c["pnl_gross"]) > 1.0:
             add("block", "realized_mismatch", f"{c['ticker']} order {c['order']}: executions give {c['pnl_gross']:+.2f}, "
                 f"broker history {num(h[0].get('realized_gain')):+.2f}")
-        lr = [r for r in trade_rows if r["action"] == "close" and r["order"] and c["order"].startswith(r["order"])] or \
+        lr = [r for r in ran_out if c["order"].startswith(r["order"])] if c["expired"] else \
+             [r for r in trade_rows if r["action"] == "close" and r["order"] and c["order"].startswith(r["order"])] or \
              [r for r in trade_rows if r["action"] == "close" and r["ticker"] == c["ticker"] and r["date"] == et_day(ct)]
         if lr and lr[0]["pnl"] is not None:
             d = lr[0]["pnl"] - c["pnl_gross"]
@@ -452,10 +478,14 @@ def reconcile(orders, positions, ledger_rows, equity=None, history=None, today=N
                         direction=w["direction"], limit=w["limit"], expiry=w["legs"][0]["expiry"] if w["legs"] else None,
                         legs=[dict(right=l["right"], strike=l["strike"], side="long" if l["side"] == "buy" else "short")
                               for l in w["legs"]]) for w in working]
-    for key in broker_keys:                                       # how many the ledger has open against how many the broker holds
-        have = [p.get("qty") for p in frag_pos if (p["ticker"], p["expiry"]) == key]
-        if led_open.get(key, 0) > 0 and None not in have and sum(have) != led_open[key]:
-            add("block", "position_qty_mismatch", f"ledger has {led_open[key]} of {key[0]} exp {key[1]} open, the broker holds {sum(have)}")
+    units = defaultdict(float)                                    # open trades by ticker and expiry, counted in the orders that opened them
+    for f in fills:
+        rest = [sum(q for q, _, _, order in lots.get(l["option_id"], []) if order == f["id"]) / l["ratio"] for l in f["legs"]] if f["effect"] == "open" else []
+        if any(rest):
+            units[(f["ticker"], f["legs"][0]["expiry"])] += min(x for x in rest if x > 0)
+    for key in broker_keys:                                       # how many the ledger has open against how many the fills leave open
+        if led_open.get(key, 0) > 0 and units[key] and abs(units[key] - led_open[key]) > 1e-6:
+            add("block", "position_qty_mismatch", f"ledger has {led_open[key]} of {key[0]} exp {key[1]} open, the broker holds {units[key]:g}")
     blocking = [x for x in findings if x["severity"] == "block"]
     # trades that ran past expiry with no closing order: not in closed_trades, because the result is not known from the fills
     past = {}
@@ -463,7 +493,7 @@ def reconcile(orders, positions, ledger_rows, equity=None, history=None, today=N
         l = leg_info[oid]
         if l["expiry"] and date.fromisoformat(l["expiry"]) < today and not held.get(oid):
             for q, price, side, order in xs:
-                t = past.setdefault(order, dict(expiry=l["expiry"], cost=0.0, ticker=next(f["ticker"] for f in fills if f["id"] == order)))
+                t = past.setdefault(order, dict(order=order, expiry=l["expiry"], cost=0.0, ticker=next(f["ticker"] for f in fills if f["id"] == order)))
                 t["cost"] = round(t["cost"] + (price if side == "long" else -price) * q * 100, 2)
     return dict(status="clean" if not blocking else "mismatch", findings=findings, expired=list(past.values()),
                 closed_trades=[dict(closed_at=c["closed_at"], ticker=c["ticker"], pnl=c["pnl_after_prereg_fees"],

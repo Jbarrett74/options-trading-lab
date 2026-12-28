@@ -72,7 +72,8 @@ class Archive(unittest.TestCase):
             d.now = lambda tz=None: datetime(2027, 1, 19, 10, 0, tzinfo=ET)
             d.fromisoformat = datetime.fromisoformat
             out = C.report(datetime(2027, 1, 19, 10, 0, tzinfo=ET), self.tmp.name, self.ledger)
-        self.assertIn("NOT COUNTED ABOVE: IWM ran past its expiry on 2027-01-15 without a sale. It cost $55.00", out)
+        self.assertIn("NOT COUNTED ABOVE: IWM ran past its expiry on 2027-01-15 without a closing order. It cost $55.00", out)
+        self.assertIn('add the "expired" row (top of tools/reconcile.py) for order aaaaaaaa', out)
         self.assertIn("DOES NOT MATCH", out)
 
     def test_a_losing_streak_pauses_only_its_own_week(self):
@@ -87,6 +88,35 @@ class Archive(unittest.TestCase):
         self.assertEqual(C.close_before(x, datetime(2026, 12, 23, 17, 39, tzinfo=ET)), (734.46, "2026-12-23"))      # Robinhood still says 728.70
         self.assertEqual(C.close_before(x, datetime(2026, 12, 23, 15, 0, tzinfo=ET)), (728.70, "2026-12-22"))
         self.assertEqual(C.close_before(dict(x, close=734.4, close_date="2026-12-23"), datetime(2026, 12, 24, 8, 0, tzinfo=ET)), (734.4, "2026-12-23"))
+        noon = dict(x, day_time=datetime(2026, 12, 23, 16, 0, tzinfo=timezone.utc))                                 # a price from 11am is not the close
+        self.assertEqual(C.close_before(noon, datetime(2026, 12, 23, 20, 0, tzinfo=ET)), (728.70, "2026-12-22"))
+
+    def test_when_a_stock_price_is_too_old(self):
+        at = lambda *t, regular=True: dict(time=datetime(2026, 12, *t, tzinfo=ET), regular=regular)  # noqa: E731
+        self.assertTrue(C.stale(at(23, 11, 0), datetime(2026, 12, 23, 20, 0, tzinfo=ET)))
+        self.assertFalse(C.stale(at(23, 15, 59), datetime(2026, 12, 23, 20, 0, tzinfo=ET)))
+        self.assertTrue(C.stale(at(23, 11, 0), datetime(2026, 12, 23, 11, 20, tzinfo=ET)))
+        self.assertFalse(C.stale(at(23, 11, 0), datetime(2026, 12, 23, 11, 10, tzinfo=ET)))
+        self.assertTrue(C.stale(at(27, 20, 18, regular=False), datetime(2026, 12, 27, 21, 30, tzinfo=ET)))
+        self.assertIn("TOO OLD", C.report(datetime(2026, 12, 21, 18, 0, tzinfo=ET), self.tmp.name, self.ledger).split("\n")[5])
+
+    def test_a_spread_nobody_wants_costs_no_more_than_was_paid(self):
+        gz_csv(os.path.join(self.tmp.name, "option_quotes.csv.gz"), ["instrument_id", "updated_at", "bid_price", "ask_price"], [["L253", "2026-12-21T15:00:00Z", "0.00", "0.02"], ["S251", "2026-12-21T15:00:00Z", "0.00", "0.03"]])
+        out = C.report(AT, self.tmp.name, self.ledger)
+        self.assertIn("Sells for 0.00 now", out); self.assertIn("-$55.04 if sold", out); self.assertNotIn("-0.03", out)
+
+    def test_a_drop_minutes_after_the_close_counts(self):
+        """Reports come out within minutes of 4pm. Until 12/27 the first 20 minutes were ignored."""
+        gz_csv(os.path.join(self.tmp.name, "option_quotes.csv.gz"), ["instrument_id", "updated_at", "bid_price", "ask_price"], [["L253", "2026-12-21T20:59:00Z", "4.00", "4.10"], ["S251", "2026-12-21T20:59:00Z", "3.30", "3.40"]])
+        self.stock([("258.00", "2026-12-21T20:59:00Z")])
+        q = dict(symbol="IWM", last_trade_price="258.00", venue_last_trade_time="2026-12-21T20:59:00Z", adjusted_previous_close="260.00", previous_close_date="2026-12-18", bid_price="244.99", ask_price="245.01",
+                 last_non_reg_trade_price="245.00", venue_last_non_reg_trade_time="2026-12-21T21:10:00Z")
+        self.pull(("get_equity_quotes", {"symbols": ["IWM"]}, {"results": [{"symbol": "IWM", "quote": q}]}), at="2026-12-21T21:10:30+00:00")
+        self.assertIn("With the stock at 245.00 it sells for about", C.what_if(self.tmp.name, self.ledger)[0][1][0])
+
+    def test_a_move_that_cannot_be_worked_out_is_said(self):
+        self.stock([("245.00", "2026-12-20T16:00:00Z")])
+        self.assertIn("is not counted in: no stock price from the time", C.report(AT, self.tmp.name, self.ledger))
 
     def test_the_dated_questions_name_their_trade(self):
         p = os.path.join(self.tmp.name, "S.md")
@@ -176,6 +206,23 @@ class WhatIf(unittest.TestCase):
         need = p.stock_for(1.0, datetime(2026, 12, 31, 16, tzinfo=ET), 240.0)
         self.assertTrue(240 < need < 268, need)
 
+    def test_a_put_far_from_the_price_still_looks_down(self):
+        """Quoted 0.00/0.02 every price near by is worth 0, and the search went the wrong way: "out of reach"."""
+        at = datetime(2026, 12, 28, 10, 0, tzinfo=ET)
+        t = W.Trade([dict(side="long", right="P", strike=80.0, bid=0.0, ask=0.02)], 100.0, "2027-01-15", at)
+        need = t.stock_for(0.34, datetime(2027, 1, 12, 16, tzinfo=ET))
+        self.assertTrue(78 < need < 90, need)
+
+    def test_a_sell_order_for_one_of_two(self):
+        at, last = datetime(2027, 1, 4, 12, 0, tzinfo=ET), datetime(2027, 1, 19).date()
+        t = W.Trade([dict(side="long", right="C", strike=100.0, bid=2.90, ask=3.10)], 100.0, "2027-02-19", at)
+        cell = lambda **k: [int(x.strip("*").replace(",", "")) for x in next(l for l in W.table(t, 3.0, 2, last, 3.5, **k) if "(+" in l)[24:].split()]  # noqa: E731
+        both, one = cell(), cell(part=1)
+        self.assertTrue(all(x == 100 for x in both), both)
+        x = 100 * (1 + float(re.search(r"\(\+([\d.]+)%\)", next(l for l in W.table(t, 3.0, 2, last, 3.5) if "(+" in l))[1]) / 100)
+        self.assertEqual(one, [round(50 - 0.04 + 100 * (t.bid(x, d) - 3.0) - 0.04) for d in W.closes(at, last)])
+        self.assertTrue(any("1 of 2 sold at 3.50" in l for l in W.table(t, 3.0, 2, last, 3.5, part=1)))
+
     def test_a_deep_one_is_worth_what_using_it_brings(self):
         at = datetime(2026, 12, 24, 13, 0, tzinfo=ET)
         t = W.Trade([dict(side="long", right="C", strike=12.5, bid=4.40, ask=4.60)], 17.0, "2027-01-15", at)
@@ -227,6 +274,8 @@ class HoldOrSell(unittest.TestCase):
     def test_the_target_is_already_reached(self):
         out = self.line(4.60, 4.80, 4.45)
         self.assertIn("already sells for 4.60", out); self.assertNotIn("nan", out)
+        night = self.line(2.93, 3.10, 4.45, 75.0, 11.0)                          # an estimate from the night is not a sale
+        self.assertIn("should sell for about 11.00", night); self.assertIn("nothing is sold yet", night); self.assertNotIn("already", night)
 
     def test_the_odds_follow_the_stock(self):
         chance = lambda s: int(re.search(r"about (\d+)% of the time", s)[1])  # noqa: E731
@@ -275,6 +324,9 @@ class Calls(unittest.TestCase):
                 self.assertEqual(S.main(["--exit", "NVDA", "2026-12-28", "140.40"], p, now), 2)   # it is still Sunday in New York
                 now += timedelta(hours=14)
                 self.assertEqual(S.main(["--exit", "NVDA", "2026-12-28", "0"], p, now), 2)
+                for when in ("open", "lunch"):                                                    # it is 10am: the open is known, lunch is no price
+                    with self.assertRaises(SystemExit):
+                        S.main(args[:6] + ["2026-12-28", when, "too late"], p, now)
                 self.assertEqual(S.main(["--exit", "NVDA", "2026-12-29", "140"], p, now), 2)
                 self.assertEqual(S.main(["--exit", "NVDA", "2026-12-28", "140.40"], p, now), 0)
                 self.assertEqual(S.main(["--exit", "NVDA", "2026-12-28", "150"], p, now), 2)      # judged once, not until it fits

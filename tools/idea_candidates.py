@@ -26,7 +26,7 @@ scan: on 18 stocks and funds from 2011 to 2026 it did not find better buys (desk
 only save work. The answer comes from tools/idea_odds.py, which still says SKIP when the last 20 or 60 sessions were calmer
 than implied.
 """
-import argparse, csv, json, math, os, sys
+import argparse, csv, gzip, json, math, os, sys
 from datetime import date, datetime, timedelta, timezone
 
 import numpy as np
@@ -103,6 +103,14 @@ def rank(rows, bars, reports, done):
     return out
 
 
+def unpriced(best, now):
+    """The names of the list for which no option quote was saved today. The odds tool says nothing about them."""
+    with gzip.open(os.path.join(I.ARCHIVE, "option_instruments.csv.gz"), "rt", newline="") as f:
+        name = {r["id"]: r["symbol"] for r in csv.DictReader(f)}
+    have = {name.get(r["quote"]["instrument_id"]) for _, _, d in I.saved("get_option_quotes", now) for r in d["results"] if r.get("quote")}
+    return [r["symbol"] for r in best if r["symbol"] not in have]
+
+
 def main(argv=None):
     ap = argparse.ArgumentParser(description=__doc__.split("\n")[0])
     ap.add_argument("--rank", action="store_true")
@@ -127,6 +135,9 @@ def main(argv=None):
     for k, r in enumerate(best, 1):
         print(f"{k}. {r['symbol']} ${r['price']:.2f}, {r['open'] / 1e6:.1f}M open contracts, moves {r['ratio']:.2f} times implied ({100 * r['iv']:.0f}% against {100 * r['v20']:.0f}% and {100 * r['v60']:.0f}%), "
               f"{'a fund, no reports' if r['symbol'] in I.FUNDS else 'next report ' + str(r['report'] or 'not found')}. Calls {strikes('call', r['price'], r['iv'], T)}. Puts {strikes('put', r['price'], r['iv'], T)}")
+    bare = unpriced(best, now)
+    if bare:
+        print(f"No option price saved today for {len(bare)} of these: {', '.join(bare)}. Do steps 3 and 4 for them, or say how many were priced.")
     five = date(today.year - 5, today.month, min(today.day, 28))
     print("get_equity_historicals " + pull([r["symbol"] for r in best], five))
     return 0

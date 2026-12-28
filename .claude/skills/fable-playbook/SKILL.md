@@ -49,11 +49,13 @@ If the user still wants it after a fail: a conflict or bad odds is advice, so sa
 ## 4. Carrying out a yes
 Tools: get_option_positions, get_option_orders, get_option_quotes, cancel_option_order, review_option_order, place_option_order (load each with ToolSearch first).
 1. The question must have named the action, the contract and the worst price. The yes covers exactly that, including a cancel it named. A direct order that leaves something open (which trade, the worst price, cancelling a working order) gets one question that names all of it.
-2. Pull the position, the working orders and a quote under a minute old. If a sell order already filled, or the price is worse than the one named, stop and tell the user. If a working order already does what was asked, say so and place nothing.
+2. Pull the position, the working orders and a quote. If a working order already does what was asked, or it already filled, say so and place nothing. Otherwise the quote must be under a minute old, and a price worse than the one named means stop and tell the user.
 3. To sell now something that has a working sell order: cancel it, confirm it shows cancelled, then review and place. Limit at the bid, never under the named price, day order, regular hours.
 4. To buy: run the risk gate again first. Closing a trade does not need the gate.
 5. Not filled within a couple of minutes: report it and ask. Do not chase. Say if the old sell order is gone.
 6. Then check Robinhood's order list, and update real_trades.csv, log.csv, scorecard.md, STATUS.md and the desk page. Commit and push.
+
+With the market shut there is no live price, so nothing is sold or bought at the market and no worst price is made up. Say when it opens, give your view on the trade, and ask then with the live price: a yes from the night before is over by then. Not tried yet: a limit order at the user's own price, entered at night.
 
 ## 5. Before anything is sent
 1. Recompute each number from the raw pull. Check the sign, and per share against per contract.
@@ -90,5 +92,5 @@ Do the read-only part, write down what you found, and ask one clear question wit
 
 - The first four cannot place, change or cancel an order while they run. A clear order from the user needs no skill: section 4.
 - From the user's GitHub repo, tradermonty/claude-trading-skills ("Use the skills from the git hub repo that I sent you originally too", 12/27), in skills/. In use: options-strategy-advisor prices the what-if table, position-sizer gives the bet size, signal-postmortem judges direction calls.
-- Not in use: earnings-trade-analyzer, its grade failed on 6,516 graded reports (desk/results/after_report.md). drawdown-circuit-breaker and pre-trade-discipline-gate, tools/risk_gate.py does both with the limits in paper_trading/real_rules.md. trader-memory-core, it would be a second ledger.
+- Not in use: earnings-trade-analyzer, its grade failed on 6,516 graded reports (desk/results/after_report.md). drawdown-circuit-breaker and pre-trade-discipline-gate, tools/risk_gate.py does both with the limits in paper_trading/real_rules.md. trader-memory-core, it would be a second ledger. What was tried of the repo's 93 and why it is in or out: desk/notes/2026-12-27_github_skills.md.
 - The same seven are installed as plugins in the user's account, in the old November version. Load one of the five above instead: the plugins count in shares, or need a paid data key.

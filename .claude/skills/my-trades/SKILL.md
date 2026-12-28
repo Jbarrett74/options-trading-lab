@@ -21,16 +21,16 @@ disallowed-tools:
 
 The user wants dollars and a straight answer: am I up or down, and do I do anything. Everything comes from a live pull, because the pages in this repo are always behind.
 
-No orders here. The order tools are off until the turn ends, so a question can never turn into a trade. If the user says yes to an order while this is running, stop, finish with the exact order in one line, and ask them to say yes to it once more. Only that second yes sends it.
+No orders here. The order tools are off until the turn ends, so a question can never turn into a trade. If the user says yes to an order while this is running, stop, finish with the exact order in one line, and ask them to say yes to it once more. Only that second yes sends it. If it is not clear which trade they mean, or the market is shut, answer as in playbook section 4.
 
 ## Steps
 
 1. **Pull.** `python3 tools/check_in.py --pulls` prints the exact calls with the contract ids filled in. Make them in one turn.
-2. **Numbers.** `python3 tools/archive_pulls.py && python3 tools/check_in.py`. Add `--odds` when the question is sell, hold or close. Do not work these out by hand: a sell price is the bid for what we own and the ask for what we sold, and that has gone wrong before. `python3 tools/what_if.py` shows each open trade in dollars by stock price and date, starting from where the stock is now, and the day half of the money is gone if it sits still. Use it for "what happens if", "how long can I wait" and every sell or hold question.
+2. **Numbers.** `python3 tools/archive_pulls.py && python3 tools/check_in.py`. Add `--odds` when the question is sell, hold or close. Do not work these out by hand: a sell price is the bid for what we own and the ask for what we sold, and that has gone wrong before. `python3 tools/what_if.py` shows each open trade in dollars by stock price and date, starting from where the stock is now (a move under 0.3% since the option quote does not count), and the day half of the money is gone if it sits still. Use it for "what happens if", "how long can I wait" and every sell or hold question.
 3. **What was already said.** STATUS.md section 2 has the advice given on each trade and the dated questions. Compare facts, not moods: what is different since then? If nothing is, the advice is the same, and say that it is.
 4. **Why it moved.** `python3 tools/move_check.py TICKER` and one news search, when the stock moved more than a normal day since the last check or the user asks why.
 5. **Swarm.** One checker with the question and the pull file in data/archive/robinhood, without your view. After a fill it checks the records against Robinhood's order list instead.
-6. **Records.** If anything opened, filled or was cancelled since the last row, or the user said "update the ledger": also pull get_pnl_trade_history (span all, a shorter one hides old trades and brings false warnings), bring the files named in the playbook, section 4, step 6 up to date, and run `python3 tools/reconcile.py` until it says CLEAN with no ledger warning. Then the save-work skill.
+6. **Records.** If anything opened, filled or was cancelled since the last row, or the user said "update the ledger": also pull get_pnl_trade_history (span all, a shorter one hides old trades and brings false warnings), bring the files named in the playbook, section 4, step 6 up to date, and run `python3 tools/reconcile.py` until it says CLEAN with no ledger warning. An option that ran past its expiry gets an "expired" row, format at the top of tools/reconcile.py. Then the save-work skill.
 7. **"How good are your calls".** `python3 tools/score_calls.py` counts every up or down call given to the user and how it turned out.
 
 ## Sell or hold
@@ -48,7 +48,7 @@ Under 120 words. One line per trade, then the total, then the call:
 
 "XYZ call: paid $110, sells for $140, up $30. Sell order at $165 is waiting, +$55 if it fills. Last sell day Tue 1/12."
 
-The numbers in that line are made up, take yours from the tools. When the market is shut say how old the option price is, and if the stock has moved since, give the "at the next open" line too. End with a question only if there is something to decide today.
+The numbers in that line are made up, take yours from the tools. They need no label, but the call and the reason for it do: [Certain], [Likely] or [Uncertain]. When the market is shut say how old the option price is, and if the stock has moved since, give the "at the next open" line too. End with a question only if there is something to decide today.
 
 ## Traps
 

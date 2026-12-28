@@ -29,8 +29,10 @@ def judge(call, against, price):
     return round(100 * move, 2), WORDS[classify_outcome({"up": "LONG", "down": "SHORT"}[call], move, "UNKNOWN", "UNKNOWN")]
 
 
-def market_day(d):
-    return len(mcal.get_calendar("NYSE").schedule(start_date=d, end_date=d)) == 1
+def moment(day, when):
+    """The open or the close of that day as a time, or None when the market is closed that day or it is neither."""
+    s = mcal.get_calendar("NYSE").schedule(start_date=day, end_date=day)
+    return s[f"market_{when}"].iloc[0].to_pydatetime() if len(s) and when in ("open", "close") else None
 
 
 def read(path=CALLS):
@@ -65,17 +67,17 @@ def main(argv=None, path=CALLS, now=None):
     now, rows = (now or datetime.now(timezone.utc)).astimezone(ET), read(path)
     if a.add:
         t, call, then, against, what, day, when, why = a.add
-        d = datetime.fromisoformat(day).date()
-        if call not in ("up", "down") or float(then) <= 0 or float(against) <= 0 or d < now.date() or not market_day(d):
-            ap.error("the call is up or down, prices are above zero, and the day it is judged is a market day that is not in the past")
+        due = moment(day, when)
+        if call not in ("up", "down") or float(then) <= 0 or float(against) <= 0 or not due or due <= now:
+            ap.error("the call is up or down, prices are above zero, and it is judged at the open or the close of a market day, still to come")
         rows.append(dict(zip(COLS, [str(now.date()), f"{now:%H:%M}", t.upper(), call, then, against, what, day, when, why, "", "", ""])))
         write(rows, path)
     if a.exit:
         t, day, price = a.exit
-        if float(price) <= 0 or day > str(now.date()):
-            print("The price must be above zero and the day must have come, nothing written.", file=sys.stderr)
-            return 2
         open_ = [r for r in rows if r["ticker"] == t.upper() and r["judge_date"] == day and not r["result"]]
+        if float(price) <= 0 or any(moment(day, r["judge_at"]) > now for r in open_):
+            print("The price must be above zero and that open or close must have come, nothing written.", file=sys.stderr)
+            return 2
         if len(open_) != 1:
             print(f"{len(open_)} open calls on {t.upper()} for {day}, nothing written.", file=sys.stderr)
             return 2
