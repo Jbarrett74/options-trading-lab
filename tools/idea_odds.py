@@ -191,7 +191,8 @@ def saved_cands(now, minutes=20, close=None):
         if at - t > timedelta(minutes=minutes) or not c or c["symbol"] in R["allowed_tickers"]:
             continue
         s, bid, ask = stocks.get(c["symbol"]), float(q["bid_price"]), float(q["ask_price"])
-        seen = s and (s.get("venue_last_trade_time") if close else s["venue_bid_time"])
+        sb, sa = (float(s.get(x) or 0) for x in ("bid_price", "ask_price")) if s else (0, 0)
+        seen = s and (s.get("venue_last_trade_time") if close else s["venue_bid_time"] if sb > 0 and sa > 0 else None)   # an empty bid is no price
         name, cost, gap = f"{c['symbol']} {float(c['strike']):g} {c['type']}", 100 * ask + 2 * FEE, 200 * (ask - bid) / (ask + bid) if ask else 200
         why = (f"costs ${cost:.2f}" if cost > R["sleeves"]["small"]["max_loss"] else f"gap {gap:.1f}%" if bid <= 0 or gap > R["other_tickers"]["max_option_gap_pct"] + 1e-9
                else f"open interest {q['open_interest']}" if q["open_interest"] < R["other_tickers"]["min_open_interest"]
@@ -200,7 +201,7 @@ def saved_cands(now, minutes=20, close=None):
             left.append(f"{name} ({why})")
             continue
         out.append({"symbol": c["symbol"], "kind": c["type"], "strike": float(c["strike"]), "expiry": c["expiration_date"], "bid": bid, "ask": ask,
-                    "sell_by": str(sell_day(c["expiration_date"])), "spot": float(s["last_trade_price"]) if close else (float(s["bid_price"]) + float(s["ask_price"])) / 2, "id": k, "earnings": "none" if c["symbol"] in FUNDS else None})
+                    "sell_by": str(sell_day(c["expiration_date"])), "spot": float(s["last_trade_price"]) if close else (sb + sa) / 2, "id": k, "earnings": "none" if c["symbol"] in FUNDS else None})
     return out, left
 
 

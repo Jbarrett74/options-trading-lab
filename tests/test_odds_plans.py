@@ -1,5 +1,5 @@
 """More tests for tools/idea_odds.py: open trades, fair odds, bet size and plans from closing prices. Its own file so that it runs beside the others."""
-import os, sys, unittest
+import io, os, sys, unittest
 from datetime import datetime, timezone
 from unittest import mock
 
@@ -29,6 +29,17 @@ class Plans(unittest.TestCase):
         self.assertAlmostEqual(size(0.70, -25.0), 100 * (0.70 - 0.30 * 25 / 18.92) / 2, places=6)  # half of p - q x loss / win
         self.assertIsNone(size(1.0, -25.0))
         self.assertIn("0% of the account", I.text(I.judge(CALL, bars(np.linspace(13, 13.2, 1300)), NOW)))
+
+    def test_an_empty_bid_is_no_price(self):
+        """12/27: a stock bid of 0 next to an ask of 13.30 gave a stock price of 6.65."""
+        q = dict(instrument_id="x", updated_at=NOW.isoformat(), bid_price="0.35", ask_price="0.38", open_interest=900)
+        s = dict(symbol="NU", bid_price="0.000000", ask_price="13.300000", venue_bid_time=NOW.isoformat(), last_trade_price="13.29")
+        saved = lambda tool, now: [(None, None, {"results": [{"quote": s if tool == "get_equity_quotes" else q}]})]  # noqa: E731
+        facts = "id,symbol,expiration_date,type,strike,state\nx,NU,2027-01-15,call,14.0,active\n"
+        with mock.patch.object(I, "saved", saved), mock.patch.object(I.gzip, "open", lambda *a, **k: io.StringIO(facts)):
+            self.assertEqual(I.saved_cands(NOW), ([], ["NU 14 call (no stock price from that time)"]))
+            s["bid_price"] = "13.280000"
+            self.assertEqual(I.saved_cands(NOW)[0][0]["spot"], 13.29)
 
     def test_closing_plan_cannot_be_logged_or_used_in_market_hours(self):
         late = "2026-12-24T23:00:00-05:00"

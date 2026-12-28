@@ -1,5 +1,6 @@
 """The skills in .claude/skills: they load, they name real files, and the ones that only look cannot place an order."""
 import glob, os, re, unittest
+from datetime import date
 
 import yaml
 
@@ -33,7 +34,7 @@ class Skills(unittest.TestCase):
             head, body = load(n)
             self.assertEqual(set(head["disallowed-tools"]), ORDER, n)
             self.assertNotIn("allowed-tools", head, n)
-            self.assertIn("This skill only looks", body, n)
+            self.assertIn("No orders here", body, n)
             self.assertFalse(re.findall(r"\b(?:place|replace|cancel|review)_\w*order\b", body), n)
         for n in ("save-work", "fable-playbook"):
             self.assertNotIn("allowed-tools", load(n)[0], n)            # nothing is approved ahead of time
@@ -48,6 +49,14 @@ class Skills(unittest.TestCase):
                     src = f.read()
                 for flag in re.findall(r"--[a-z]+", rest):
                     self.assertIn(f'"{flag}"', src, f"{n} uses {script} {flag}, which does not exist")
+
+    def test_weekdays_next_to_dates_are_right(self):
+        names, pages = ("Mon", "Tue", "Wed", "Thu", "Fri", "Sat", "Sun"), ["STATUS.md", "desk/RULEBOOK.md", "desk/README.md", "automation/scheduled_tasks.md", "paper_trading/real_rules.md"]
+        for page in pages + [f".claude/skills/{n}/SKILL.md" for n in OURS]:
+            with open(os.path.join(ROOT, page), encoding="utf-8") as f:
+                for day, mo, d in re.findall(r"\b(Mon|Tue|Wed|Thu|Fri|Sat|Sun)[a-z]*,? (\d{1,2})/(\d{1,2})\b", f.read()):
+                    year = 2026 if int(mo) >= 9 else 2027                # the desk opened in November 2026; needs a year in the text after August 2027
+                    self.assertEqual(names[date(year, int(mo), int(d)).weekday()], day, f"{page}: {day} {mo}/{d}")
 
     def test_money_limits_live_in_one_place(self):
         for n in OURS[:-1]:                                             # the playbook's own line is checked in test_rules_drift.py

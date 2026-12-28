@@ -63,14 +63,18 @@ def report(symbol, since=None, others=("QQQ",), now=None, arch=C.ARCH):
         x = q[s]
         mins = (now - x["time"]).total_seconds() / 60
         line = f"{s} {x['price']:.2f} at {C.when(x['time'])}" + ("" if x["regular"] else " (outside regular hours, thin)")
-        if x["close"]:
-            line += f", {100 * (x['price'] / x['close'] - 1):+.2f}% from the last close {x['close']:.2f} ({x['close_date']})"
+        last, on = C.close_before(x, now)
+        if last:
+            line += f", {100 * (x['price'] / last - 1):+.2f}% from the last close {last:.2f} ({on})"
         if x["bid"] and x["ask"]:
             line += f". Bid {x['bid']:.2f}, ask {x['ask']:.2f}"
         out.append(line + (f". {mins / 60:.1f} HOURS OLD, pull it again." if mins > 60 and (C.sessions(now)[0] or not x["regular"]) else "."))
     p = C.pulls(symbol, arch)
     day, x = p.get("day") or [], q[symbol]
-    move = x["price"] / x["close"] - 1 if x["close"] else 0.0
+    last = C.close_before(x, now)[0]
+    if not last:
+        return "\n".join(out + ["Last close: not found, so the move cannot be compared. Pull get_equity_quotes again."])
+    move = x["price"] / last - 1
     if len(day) < 60:
         out.append("Daily prices: not found, pull get_equity_historicals (day, regular, from 2019-01-01).")
         return "\n".join(out)

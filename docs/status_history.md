@@ -222,3 +222,8 @@ Moved from STATUS.md on 2026-12-27, afternoon:
 - User wish 11: a look at a Kalshi or Polymarket bot for 15-minute Bitcoin (12/25). Tested, answer no (desk/results/kalshi_btc15m.md).
 - Options before an earnings report (12/27, 240 reports, 12 versions, real prices): none passes. Closest: a call bought two weeks before and sold before the report, +$10 per $55, t 2.4 of 3.0, mostly a rising market. desk/results/earnings_run.md
 - Counts before the closest-kinds tests: 550 rows, 526 variants, 338 of them priced as option trades.
+
+Moved from STATUS.md on 2026-12-27, night:
+- One-day trades (56 rules): none holds up. Kalshi 15-minute Bitcoin (56 rules): none makes money. desk/results/one_day_jump.md, desk/results/kalshi_btc15m.md
+- Options before an earnings report (12/27, 12 versions): none passes. Never hold through a report stays. desk/results/earnings_run.md
+- Picking stocks by 12 chart rules, or after a report with the GitHub skill's grade (12/27): none helps. desk/results/stock_pick.md, desk/results/after_report.md

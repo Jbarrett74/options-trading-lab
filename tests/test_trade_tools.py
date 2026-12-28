@@ -1,5 +1,5 @@
 """Tests for tools/check_in.py, what_if.py, move_check.py and score_calls.py on made-up prices. No broker calls."""
-import gzip, json, os, sys, tempfile, unittest, unittest.mock
+import gzip, json, os, re, sys, tempfile, unittest, unittest.mock
 from datetime import datetime, timedelta, timezone
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
@@ -28,9 +28,82 @@ class Archive(unittest.TestCase):
             f.write("".join(json.dumps(dict(id=str(i), ts_utc="2026-12-21T14:59:00+00:00", tool=t, input=inp, output=json.dumps({"data": out}))) + "\n" for i, (t, inp, out) in enumerate(recs)))
         gz_csv(os.path.join(d, "option_quotes.csv.gz"), ["instrument_id", "updated_at", "bid_price", "ask_price"], [["L253", "2026-12-21T15:00:00Z", "4.00", "4.10"], ["S251", "2026-12-21T15:00:00Z", "3.30", "3.40"]])
         gz_csv(os.path.join(d, "option_instruments.csv.gz"), ["id", "symbol", "expiration_date", "type", "strike", "state"], [["L253", "IWM", "2027-01-15", "put", "253.0000", "active"], ["S251", "IWM", "2027-01-15", "put", "251.0000", "active"]])
+        self.stock([("258.00", "2026-12-21T15:00:00Z")])
         self.ledger = os.path.join(d, "ledger.csv")
         with open(self.ledger, "w", newline="") as f:
             w = C.R.csv.writer(f); w.writerow(HDR); w.writerows([OPEN_ROW, TP_ROW])
+
+    def stock(self, rows):
+        gz_csv(os.path.join(self.tmp.name, "equity_quotes.csv.gz"), ["symbol", "last_trade_price", "venue_last_trade_time"], [["IWM", *r] for r in rows])
+
+    def pull(self, *recs, at="2026-12-21T14:59:30+00:00"):
+        """More saved calls, newer than those of setUp."""
+        with gzip.open(os.path.join(self.tmp.name, "robinhood", "2026-12-21.jsonl.gz"), "at") as f:
+            f.write("".join(json.dumps(dict(id="n%d" % i, ts_utc=at, tool=t, input=inp, output=json.dumps({"data": out}))) + "\n" for i, (t, inp, out) in enumerate(recs)))
+
+    def orders(self, *orders):
+        self.pull(("get_option_orders", {"account_number": "ending-8530"}, {"orders": [OPEN, *orders]}))
+
+    def test_only_its_own_sell_order_counts(self):
+        march = json.loads(json.dumps(TP)); march["id"] = "cccccccc-0"
+        for l in march["legs"]:
+            l["expiration_date"], l["option_id"] = "2027-03-19", "other" + l["option_id"]
+        self.orders(march)
+        self.assertIn("No sell order working.", C.report(AT, self.tmp.name, self.ledger))
+
+    def test_a_sell_order_without_a_limit_does_not_crash(self):
+        self.orders(dict(TP, price=None))
+        self.assertIn("without a limit price", C.report(AT, self.tmp.name, self.ledger))
+
+    def test_a_position_without_its_opening_order(self):
+        self.pull(("get_option_orders", {"account_number": "ending-8530"}, {"orders": [TP]}))
+        out = C.report(AT, self.tmp.name, self.ledger)
+        self.assertIn("its opening order is not in the saved list", out); self.assertIn("Open risk not found, so no new trade.", out)
+        self.assertNotIn("nan", out)
+
+    def test_a_quote_from_before_the_last_session_is_too_old(self):
+        self.assertNotIn("TOO OLD", C.report(datetime(2026, 12, 21, 9, 50, tzinfo=ET), self.tmp.name, self.ledger))
+        evening = C.report(datetime(2026, 12, 21, 18, 0, tzinfo=ET), self.tmp.name, self.ledger)       # the quote is from 10am, the close came after it
+        self.assertIn("TOO OLD", evening); self.assertNotIn("Sells for 0.60 now", evening)
+
+    def test_a_trade_that_ran_past_expiry_is_named(self):
+        self.pull(("get_option_positions", {"account_number": "ending-8530", "nonzero": True}, {"positions": []}), ("get_option_orders", {"account_number": "ending-8530"}, {"orders": [OPEN]}), at="2027-01-19T15:00:00+00:00")
+        with unittest.mock.patch.object(C.R, "datetime", wraps=datetime) as d:
+            d.now = lambda tz=None: datetime(2027, 1, 19, 10, 0, tzinfo=ET)
+            d.fromisoformat = datetime.fromisoformat
+            out = C.report(datetime(2027, 1, 19, 10, 0, tzinfo=ET), self.tmp.name, self.ledger)
+        self.assertIn("NOT COUNTED ABOVE: IWM ran past its expiry on 2027-01-15 without a sale. It cost $55.00", out)
+        self.assertIn("DOES NOT MATCH", out)
+
+    def test_a_losing_streak_pauses_only_its_own_week(self):
+        rules = {"kill_switch": {"loss_streak": 3, "weekly_realized_loss": 120.0}}
+        lost = [dict(closed_at=f"2026-12-0{d}T15:00:00Z", pnl=-10.0) for d in (1, 2, 3)]
+        self.assertTrue(C.pause(lost, rules, datetime(2026, 12, 4, 12, tzinfo=ET))[0])
+        self.assertEqual(C.pause(lost, rules, datetime(2026, 12, 28, 12, tzinfo=ET)), (False, 0, 3))
+        self.assertTrue(C.pause([dict(closed_at="2026-12-28T15:00:00Z", pnl=-130.0)], rules, datetime(2026, 12, 28, 12, tzinfo=ET))[0])
+
+    def test_the_last_close_on_a_weekday_evening(self):
+        x = dict(day_time=datetime(2026, 12, 23, 20, 59, tzinfo=timezone.utc), day_price=734.46, close=728.70, close_date="2026-12-22")
+        self.assertEqual(C.close_before(x, datetime(2026, 12, 23, 17, 39, tzinfo=ET)), (734.46, "2026-12-23"))      # Robinhood still says 728.70
+        self.assertEqual(C.close_before(x, datetime(2026, 12, 23, 15, 0, tzinfo=ET)), (728.70, "2026-12-22"))
+        self.assertEqual(C.close_before(dict(x, close=734.4, close_date="2026-12-23"), datetime(2026, 12, 24, 8, 0, tzinfo=ET)), (734.4, "2026-12-23"))
+
+    def test_the_dated_questions_name_their_trade(self):
+        p = os.path.join(self.tmp.name, "S.md")
+        with open(p, "w") as f:
+            f.write("## 2\n**A. IWM 253/251 put spread, exp Fri. Needs a fall.**\n- ACTION: ask on Thu.\n## 5\n- ACTION: something else.\n")
+        self.assertEqual(C.actions(p), ["A. IWM 253/251 put spread: ACTION: ask on Thu.", "ACTION: something else."])
+
+    def test_the_stock_moved_after_the_option_quote(self):
+        """A 12/21 quote and a stock price from 12/22: the old quote must be read with the old stock price."""
+        later = dict(symbol="IWM", last_trade_price="245.00", venue_last_trade_time="2026-12-22T16:00:00Z", adjusted_previous_close="258.00", previous_close_date="2026-12-21", bid_price="244.99", ask_price="245.01")
+        self.pull(("get_equity_quotes", {"symbols": ["IWM"]}, {"results": [{"symbol": "IWM", "quote": later}]}), at="2026-12-22T16:00:30+00:00")
+        self.stock([("258.00", "2026-12-21T15:00:00Z"), ("245.00", "2026-12-22T16:00:00Z")])
+        lines = C.what_if(self.tmp.name, self.ledger)[0][1]
+        self.assertIn("with the stock at 258.00. With the stock at 245.00 it sells for about", lines[0])
+        self.assertIn("+$", lines[0])                                            # IWM fell 5%, so the put spread is up
+        self.stock([("245.00", "2026-12-22T16:00:00Z")])
+        self.assertIn("no stock price from the time of the option quote", C.what_if(self.tmp.name, self.ledger)[0][1][0])
 
     def test_check_in_says_what_it_sells_for(self):
         out = C.report(AT, self.tmp.name, self.ledger)
@@ -56,12 +129,13 @@ class Archive(unittest.TestCase):
     def test_what_if_for_an_open_spread(self):
         name, lines = C.what_if(self.tmp.name, self.ledger)[0]
         self.assertEqual(name, "IWM 253/251 put spread, expires 2027-01-15")
-        rows = [l for l in lines if "%)" in l and l.startswith("    ") or "no change" in l]
+        rows = [l for l in lines if l.startswith("     ") and ("%)" in l or "no change" in l)]
         self.assertEqual(len(rows), 5)
-        money = [[int(x.replace(",", "")) for x in l[24:].split()] for l in rows]
+        money = [[int(x.replace(",", "").strip("*")) for x in l[24:].split()] for l in rows]
         self.assertTrue(all(a[-1] <= b[-1] for a, b in zip(money, money[1:])), rows)      # a put spread gains when the stock falls
         self.assertGreaterEqual(min(min(m) for m in money), -55)                # never loses more than it cost
-        self.assertLessEqual(max(max(m) for m in money), 145)
+        self.assertLessEqual(max(max(m) for m in money), 55)                    # the sell order at 1.10 fills first
+        self.assertTrue(any("sold at 1.10 before it gets there" in l for l in lines))
         self.assertTrue(any("to sell at 1.10" in l for l in lines))
 
 
@@ -92,6 +166,32 @@ class WhatIf(unittest.TestCase):
         self.assertLess(t.bid(need - 0.3, t.at + timedelta(days=20)), 4.45)
         self.assertIsNone(t.stock_for(1000, t.at))
 
+    def test_a_trade_in_profit_can_lose_some_first(self):
+        """12/27: with the stock at 80 the break-even of a 70 call that cost 2.97 was given as 80."""
+        t, day = self.trade(), datetime(2027, 1, 13, 16, 0, tzinfo=ET)
+        need = t.stock_for(3.01, day, 80.0)
+        self.assertTrue(58 < need < 68, need)
+        self.assertLess(t.bid(need * 0.99, day), 3.01)
+        p = W.Trade([dict(side="long", right="P", strike=253.0, bid=0.59, ask=0.61)], 268.09, "2027-01-15", datetime(2026, 12, 24, 13, 0, tzinfo=ET))
+        need = p.stock_for(1.0, datetime(2026, 12, 31, 16, tzinfo=ET), 240.0)
+        self.assertTrue(240 < need < 268, need)
+
+    def test_a_deep_one_is_worth_what_using_it_brings(self):
+        at = datetime(2026, 12, 24, 13, 0, tzinfo=ET)
+        t = W.Trade([dict(side="long", right="C", strike=12.5, bid=4.40, ask=4.60)], 17.0, "2027-01-15", at)
+        self.assertAlmostEqual(t.bid(18.0, datetime(2027, 1, 4, 16, tzinfo=ET)), 5.5 - 0.1, delta=0.03)
+        with self.assertRaises(ValueError):                                     # worth 4.50 at once, offered at 3.10: the stock price is wrong
+            W.Trade([dict(side="long", right="C", strike=12.5, bid=2.90, ask=3.10)], 17.0, "2027-01-15", at)
+
+    def test_the_table_from_a_new_stock_price(self):
+        t, at = self.trade(), datetime(2026, 12, 28, 9, 30, tzinfo=ET)
+        lines = W.table(t, 2.97, 1, datetime(2027, 2, 16).date(), 4.45, 56.02, at)
+        self.assertIn("stock 56.02", lines[0])
+        self.assertTrue(any(l.strip().startswith("56.02 (no change)") for l in lines))
+        self.assertTrue(any("+148*" in l for l in lines))
+        self.assertFalse(any(re.search(r"\+(?:149|[2-9]\d\d)", l) for l in lines[2:7]), lines)      # never more than the sell order brings
+        self.assertRegex(next(l for l in lines if "half of the" in l), r"is gone by \w{3} 1/\d+\.")
+
     def test_a_dividend_comes_out_once(self):
         leg, at = dict(side="long", right="C", strike=8.0, bid=0.26, ask=0.28), datetime(2026, 12, 24, 13, 0, tzinfo=ET)
         t = W.Trade([leg], 8.225, "2027-01-15", at, ("2026-12-31", 0.12))
@@ -111,6 +211,30 @@ class WhatIf(unittest.TestCase):
         self.assertEqual(W.closes(at, datetime(2026, 12, 23).date()), [])
 
 
+class HoldOrSell(unittest.TestCase):
+    P = dict(ticker="CRWV", expiry="2027-02-19", qty=2, legs=[dict(right="C", strike=70.0, side="long")])
+    NOW = datetime(2026, 12, 24, 13, 0, tzinfo=ET)
+
+    def line(self, bid, ask, sell_at, stock=57.11, then=None):
+        quote = dict(bid=bid, ask=ask, updated_at="2026-12-24T18:00:00+00:00")
+        t0 = datetime(2026, 9, 1, 4, tzinfo=timezone.utc)
+        bars = [dict(t=t0 + timedelta(days=i), open=57, close=57 + i % 3, high=60, low=56, volume=1) for i in range(115)]
+        tr = W.Trade([dict(self.P["legs"][0], bid=bid, ask=ask)], 57.11, "2027-02-19", self.NOW)
+        with unittest.mock.patch.object(C, "pulls", lambda *a: {"day": bars}), unittest.mock.patch.object(W, "start", lambda *a: (tr, stock, self.NOW, then)), \
+                unittest.mock.patch.object(I, "load_reports", lambda *a: {"CRWV": ["2026-08-11", "2026-11-10", "2027-02-25"]}), unittest.mock.patch.object(I, "load_dividends", lambda *a: {}):
+            return C.hold_or_sell(self.P, quote, sell_at, self.NOW, "/nowhere")
+
+    def test_the_target_is_already_reached(self):
+        out = self.line(4.60, 4.80, 4.45)
+        self.assertIn("already sells for 4.60", out); self.assertNotIn("nan", out)
+
+    def test_the_odds_follow_the_stock(self):
+        chance = lambda s: int(re.search(r"about (\d+)% of the time", s)[1])  # noqa: E731
+        a, b = self.line(2.93, 3.10, 4.45), self.line(2.93, 3.10, 4.45, 56.02, 2.40)
+        self.assertIn("for one of 2", a)
+        self.assertTrue(60 < chance(a) < 72 and 48 < chance(b) < 60, (a, b))      # a fair option gets to a price about as often as its own price over that one
+
+
 class Moves(unittest.TestCase):
     def test_counts_the_same_direction_only(self):
         d0 = datetime(2026, 1, 5, tzinfo=timezone.utc)
@@ -126,6 +250,12 @@ class Moves(unittest.TestCase):
         self.assertEqual((p, hi, lo, last, left), (100, 102, 100, 100.5, 25))
         self.assertIsNone(M.since_news(bars, t, 100.5, t))                      # no price from before the news
 
+    def test_no_last_close_means_not_found(self):
+        q = {"NVDA": dict(price=141.0, time=datetime(2026, 12, 28, 1, tzinfo=timezone.utc), regular=False, close=None, close_date=None, bid=None, ask=None, day_price=None, day_time=None)}
+        with unittest.mock.patch.object(M.C, "last_equity", lambda *a: q):
+            out = M.report("NVDA", others=(), now=datetime(2026, 12, 28, 1, 5, tzinfo=timezone.utc))
+        self.assertIn("Last close: not found", out); self.assertNotIn("0.0 of a normal day", out)
+
 
 class Calls(unittest.TestCase):
     def test_right_wrong_and_flat(self):
@@ -140,6 +270,11 @@ class Calls(unittest.TestCase):
                 self.assertEqual(S.main(args, p, now), 0)
                 with self.assertRaises(SystemExit):
                     S.main(args, p, now + timedelta(days=2))                    # the day is over, so it is not a call any more
+                with self.assertRaises(SystemExit):
+                    S.main(args[:6] + ["2027-01-01", "open", "closed that day"], p, now)
+                self.assertEqual(S.main(["--exit", "NVDA", "2026-12-28", "140.40"], p, now), 2)   # it is still Sunday in New York
+                now += timedelta(hours=14)
+                self.assertEqual(S.main(["--exit", "NVDA", "2026-12-28", "0"], p, now), 2)
                 self.assertEqual(S.main(["--exit", "NVDA", "2026-12-29", "140"], p, now), 2)
                 self.assertEqual(S.main(["--exit", "NVDA", "2026-12-28", "140.40"], p, now), 0)
                 self.assertEqual(S.main(["--exit", "NVDA", "2026-12-28", "150"], p, now), 2)      # judged once, not until it fits

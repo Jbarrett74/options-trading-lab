@@ -68,8 +68,9 @@ def main(argv=None):
     if r.returncode:
         print(f"STOPPED, nothing was committed: {r.stderr.strip()}")
         return 1
-    if run("git", "diff", "--cached", "--quiet").returncode:
-        r = run("git", "commit", "-q", "-m", a.message + ("\n\n" + "\n".join(a.trailer) if a.trailer else ""))
+    only = [] if a.all else ["--", "data/archive", *a.files]          # a file staged earlier and not named here stays out of the commit
+    if run("git", "diff", "--cached", "--quiet", *only).returncode:
+        r = run("git", "commit", "-q", "-m", a.message + ("\n\n" + "\n".join(a.trailer) if a.trailer else ""), *only)
         if r.returncode:
             print(f"STOPPED at the commit: {(r.stderr or r.stdout).strip()}")
             return 1

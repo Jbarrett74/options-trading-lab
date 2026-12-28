@@ -57,7 +57,7 @@ class SaveWork(unittest.TestCase):
         code, seen = self.go(["-m", "x", "--trailer", "A: b", "f.md"])
         self.assertEqual(code, 0)
         self.assertIn("git add -- data/archive f.md", seen); self.assertIn("git push -u origin main", seen)
-        self.assertIn("git commit -q -m x\n\nA: b", seen)
+        self.assertIn("git commit -q -m x\n\nA: b -- data/archive f.md", seen)          # only what was named, whatever else was staged before
         self.assertFalse([s for s in seen if "--force" in s or " -f" in s])
 
     def test_nothing_is_committed_after_a_failure(self):

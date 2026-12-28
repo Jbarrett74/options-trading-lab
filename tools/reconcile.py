@@ -241,11 +241,13 @@ def read_ledger(path=LEDGER):
             e = re.search(r"exp (\d{4}-\d{2}-\d{2})", r.get("structure") or "")
             q = re.search(r"\bx(\d+)\b", r.get("structure") or "")
             oid = re.search(r"\border ([0-9a-f]{8})\b", text)
+            lim = re.search(r"\blimit ([0-9]*\.?[0-9]+)", r.get("legs") or "")
             rows.append(dict(line=i, date=r.get("date"), ticker=r.get("ticker"), action=r.get("action"),
                              price=float(m.group(1)) if m else None, kind=m.group(2) if m else None,
                              expiry=e.group(1) if e else None, qty=int(q.group(1)) if q else None,
                              order=oid.group(1) if oid else None, pnl=num(r.get("pnl"), None),
-                             structure=r.get("structure"), cancelled=bool(re.search(r"\bcancelled\b", r.get("legs") or ""))))
+                             structure=r.get("structure"), limit=float(lim.group(1)) if lim else None,
+                             cancelled=bool(oid and re.search(rf"\border {oid.group(1)}\b[^;()]*?(?<!not )\bcancelled\b", text))))
     return rows
 
 
@@ -290,6 +292,8 @@ def reconcile(orders, positions, ledger_rows, equity=None, history=None, today=N
                     f"{r['price']}) matches {len(hit)} broker fills", "")
                 continue
         f = hit[0]
+        if f["id"] in used:
+            add("block", "ledger_duplicate_row", f"ledger line {r['line']} counts order {f['id'][:8]} a second time", describe_fill(f))
         used.add(f["id"])
         if r["price"] is None or abs(abs(f["net"]) - r["price"]) > PRICE_TOL:
             add("block", "price_mismatch", f"ledger line {r['line']} price {r['price']} vs executions {abs(f['net']):.2f}",
@@ -315,6 +319,8 @@ def reconcile(orders, positions, ledger_rows, equity=None, history=None, today=N
         elif o[0]["state"] in DONE:
             add("warn", "ledger_working_order_done", f"ledger line {r['line']} lists order {oid} as working; "
                 f"broker state is {o[0]['state']} (filled {o[0]['filled']:g}): update the ledger")
+        elif r.get("limit") is not None and o[0]["limit"] is not None and abs(r["limit"] - o[0]["limit"]) > PRICE_TOL:
+            add("block", "working_order_price_mismatch", f"ledger line {r['line']} has order {oid} at {r['limit']:g}, the broker at {o[0]['limit']:g}")
     pos_ids = {p.get("option_id") for p in positions if num(p.get("quantity")) > 0}
     for w in working:
         if not any(w["id"].startswith(k) for k in tp_rows):
@@ -442,12 +448,24 @@ def reconcile(orders, positions, ledger_rows, equity=None, history=None, today=N
         elif ok and outside:
             item["sleeve"] = "small"   # every open trade not on the outside list counts against the small-trade limit
         frag_pos.append(item)
-    frag_orders = [dict(id=w["id"][:8], ticker=w["ticker"], effect=w["effect"], sleeve="small", qty=int(w["qty"]),
-                        direction=w["direction"], limit=w["limit"],
+    frag_orders = [dict(id=w["id"][:8], ticker=w["ticker"], effect=w["effect"], sleeve="small", qty=int(w["qty"]), left=int(w["qty"] - w["filled"]),
+                        direction=w["direction"], limit=w["limit"], expiry=w["legs"][0]["expiry"] if w["legs"] else None,
                         legs=[dict(right=l["right"], strike=l["strike"], side="long" if l["side"] == "buy" else "short")
                               for l in w["legs"]]) for w in working]
+    for key in broker_keys:                                       # how many the ledger has open against how many the broker holds
+        have = [p.get("qty") for p in frag_pos if (p["ticker"], p["expiry"]) == key]
+        if led_open.get(key, 0) > 0 and None not in have and sum(have) != led_open[key]:
+            add("block", "position_qty_mismatch", f"ledger has {led_open[key]} of {key[0]} exp {key[1]} open, the broker holds {sum(have)}")
     blocking = [x for x in findings if x["severity"] == "block"]
-    return dict(status="clean" if not blocking else "mismatch", findings=findings,
+    # trades that ran past expiry with no closing order: not in closed_trades, because the result is not known from the fills
+    past = {}
+    for oid, xs in lots.items():
+        l = leg_info[oid]
+        if l["expiry"] and date.fromisoformat(l["expiry"]) < today and not held.get(oid):
+            for q, price, side, order in xs:
+                t = past.setdefault(order, dict(expiry=l["expiry"], cost=0.0, ticker=next(f["ticker"] for f in fills if f["id"] == order)))
+                t["cost"] = round(t["cost"] + (price if side == "long" else -price) * q * 100, 2)
+    return dict(status="clean" if not blocking else "mismatch", findings=findings, expired=list(past.values()),
                 closed_trades=[dict(closed_at=c["closed_at"], ticker=c["ticker"], pnl=c["pnl_after_prereg_fees"],
                                     pnl_gross=c["pnl_gross"], order=c["order"]) for c in closed],
                 numbers=dict(filled_orders=len(fills), working_orders=len(working), ledger_rows=len(ledger_rows),

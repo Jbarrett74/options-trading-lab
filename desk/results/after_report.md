@@ -4,7 +4,7 @@ The user, 2026-12-27: "Use the skills from the git hub repo that I sent you orig
 
 **Answer: no. All seven rules fail. The grade does not tell good reports from bad ones, so it is not used to pick a trade or to argue for one.** [Certain about the test, Likely about the future]
 
-Plan: desk/specs/after_report_2026-12-27.md, committed in 49e7832 before any result. Code: desk/lab/strategies/after_report/after_report.py, with the skill's own scoring code. 7,646 reports, 414 stocks, May 2013 to February 2018. Bought at the open after the report day, sold at the close 10 or 15 sessions after it, against the average stock in the same days. Unit: normal daily moves of that stock. Needed: 0.25 with t 3.0 and at least 100 reports.
+Plan: desk/specs/after_report_2026-12-27.md, committed in 49e7832 before any result. Code: desk/lab/strategies/after_report/after_report.py, with the skill's own scoring code. 7,646 reports, 6,516 of them with a grade, 414 stocks, May 2013 to February 2018. Bought at the open after the report day, sold at the close 10 or 15 sessions after it, against the average stock in the same days. Unit: normal daily moves of that stock. Needed: 0.25 with t 3.0 and at least 100 reports.
 
 | | Which reports | Side | Sessions | Reports | Excess | t | Without the late-looking ones |
 |---|---|---|---|---|---|---|---|
@@ -22,4 +22,4 @@ Plan: desk/specs/after_report_2026-12-27.md, committed in 49e7832 before any res
 
 Checks: grades, moves and late marks were the same when the data was cut at the end of 2014, 2015 and 2016. A cheating version reached +2.2, t 30. A second agent rebuilt it from the plan alone: same reports, same verdicts, every average within 0.002 (it counts one more report in A1, a gap that rounds to zero here).
 
-Next: A5 as it is on the reports of January and February 2027, together with queue line 3. The years 2018 to 2026 were not opened and stay closed for these rules.
+Next: A5 as it is on the reports of January and February 2027, together with queue line 2. The years 2018 to 2026 were not opened and stay closed for these rules.

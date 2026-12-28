@@ -15,7 +15,6 @@
 8. A swarm on every task, Claude's own work included (12/22).
 9. "you have to be profitable for me" (12/18).
 10. One idea every market day, any big, heavily traded stock or fund, two small trades at once. "Make the three changes", "yes" (12/23). Since 12/25 also one line a day on the best one-day trade: "updates every single fucking day for short-term jumps".
-
 11. Skills for what gets asked most, with "the skills from the git hub repo" behind them (12/27). Playbook, section 8.
 
 Who set each rule, Claude's own ones included: paper_trading/real_rules.md.
@@ -35,7 +34,7 @@ Last checked live 2026-12-27 8:18pm ET, no fills. Open risk $352.06 at cost with
 - Last sell day Tue 2/16, ask by 3pm ET. The report is Thu 2/25 on Robinhood, not confirmed, but one calendar says Tue 2/9. ACTION: recheck the date at each daily run from 1/11. If it lands on or before 2/16, ask about selling the day before it.
 - It left the Nasdaq-100 on 12/21, before the buy. From Fri 2/5 the company and insiders may sell shares again.
 
-**Together:** A needs a fall, B needs a rise. Both can lose, $352.06 in all. A is worth only about $9 now.
+**Together:** A needs a fall, B needs a rise. Both can lose, $352.06 in all. At Thursday's close A sells for $8 and B for $293. Claude's advice 12/27: leave both.
 
 ## 3. The record
 From Robinhood executions, checked trade by trade on 2026-12-22, the IWM call added 12/24. [Certain]
@@ -49,10 +48,8 @@ From Robinhood executions, checked trade by trade on 2026-12-22, the IWM call ad
 - So every real trade is a bet with no proven edge. Say so in every pitch.
 - Sell rule (12/23, 196 calls at real prices): keep +50%. desk/results/exit_rule.md
 - Daily ideas, odds and results: desk/ideas.csv. All skip so far. The tool is not proven. desk/results/idea_odds_check.md
-- One-day trades (56 rules) and Kalshi 15-minute Bitcoin (56 rules), 12/25: none makes money. desk/results/one_day_jump.md, desk/results/kalshi_btc15m.md
+- Tested 12/25 to 12/27, none holds up: one-day trades, 15-minute Bitcoin on Kalshi, options before a report, stocks picked by 12 chart rules, stocks after a report with the GitHub skill's grade. Pages in desk/results. Never hold through a report stays.
 - Kinds that came closest, on new data (12/27, 18 versions): all fail. desk/results/closest_kinds.md, next tests: top of desk/notes/idea_backlog.md
-- Options before an earnings report (12/27, 12 versions): none passes. Never hold through a report stays. desk/results/earnings_run.md
-- Picking stocks by 12 chart rules, or after a report with the GitHub skill's grade (12/27): none helps. desk/results/stock_pick.md, desk/results/after_report.md
 - Monday 12/28: pass at Thursday's prices. desk/notes/2026-12-27_scan.md, run notes desk/notes/2026-12-25_monday_and_bitcoin.md
 - NVDA Monday: called slightly up at 6:26pm Sunday, down 0.9% by 8:18pm. Check at 9am, score in desk/calls.csv. desk/notes/2026-12-27_nvda.md
 - Gamma: 8 SPY mornings logged of 100 needed.
@@ -61,7 +58,7 @@ From Robinhood executions, checked trade by trade on 2026-12-22, the IWM call ad
 Ask again only on a date above, when a fact changes, or when the user brings it up.
 - Make the GitHub repo private. Claude holds the 12/19 audit branch until then, Claude's call. The user said to push it (12/20).
 - Two things Claude changed without asking: the weekly stop ($60 to $120) and the exception that let a second trade open next to the IWM spread. Told 12/22. Keep or change.
-- Private items: the user's desk artifact, collection "notes", document "private-open-items".
+- Private items: the user's desk artifact (list_artifacts), collection "notes", document "private-open-items".
 
 ## 6. Dates
 - Closed Fri 1/1 and Mon 1/18. The China chip bill becomes law 1/1 or 1/2 unsigned, which can move CoreWeave.

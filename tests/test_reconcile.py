@@ -181,6 +181,17 @@ class Reconcile(unittest.TestCase):
         self.assertNotIn("ledger_working_order_done", codes(R.reconcile([OPEN, gone], POSITIONS, ledger([OPEN_ROW, row]), today=TODAY, rules=RULES)))
         self.assertIn("ledger_working_order_done", codes(R.reconcile([OPEN, gone], POSITIONS, ledger([OPEN_ROW, TP_ROW]), today=TODAY, rules=RULES)))
         self.assertIn("ledger_says_cancelled", codes(R.reconcile([OPEN, TP], POSITIONS, ledger([OPEN_ROW, row]), today=TODAY, rules=RULES), "block"))
+        for text in ("limit 1.10 credit GTC (order bbbbbbbb, not cancelled)", "limit 1.10 credit GTC (replaces the 1.00 order, which was cancelled; order bbbbbbbb, working)"):
+            row[4] = text
+            self.assertEqual(codes(R.reconcile([OPEN, TP], POSITIONS, ledger([OPEN_ROW, row]), today=TODAY, rules=RULES), "block"), [], text)
+
+    def test_the_ledger_must_have_the_same_count_and_sale_price(self):
+        go = lambda *rows, orders=(OPEN, TP): codes(R.reconcile(list(orders), POSITIONS, ledger(list(rows)), today=TODAY, rules=RULES), "block")  # noqa: E731
+        self.assertEqual(go(OPEN_ROW, TP_ROW), [])
+        self.assertIn("ledger_duplicate_row", go(OPEN_ROW, OPEN_ROW, TP_ROW))
+        self.assertIn("position_qty_mismatch", go(OPEN_ROW, OPEN_ROW, TP_ROW))
+        row = list(TP_ROW); row[4] = "limit 1.20 credit GTC (order bbbbbbbb, state confirmed)"
+        self.assertIn("working_order_price_mismatch", go(OPEN_ROW, row))
 
     def test_later_changes_are_laid_over_the_full_order_list(self):
         """2026-12-27: a "changed since" pull is far smaller than the full list, but it must never hide a change."""

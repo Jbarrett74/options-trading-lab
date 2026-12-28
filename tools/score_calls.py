@@ -12,6 +12,8 @@ import argparse, csv, os, sys
 from datetime import datetime, timezone
 from zoneinfo import ZoneInfo
 
+import pandas_market_calendars as mcal
+
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 sys.path.insert(0, os.path.join(ROOT, "skills", "signal-postmortem", "scripts"))
 from postmortem_recorder import calculate_return, classify_outcome  # noqa: E402
@@ -25,6 +27,10 @@ def judge(call, against, price):
     """(move in percent, right, wrong, badly wrong or flat)."""
     move = calculate_return(float(against), float(price))
     return round(100 * move, 2), WORDS[classify_outcome({"up": "LONG", "down": "SHORT"}[call], move, "UNKNOWN", "UNKNOWN")]
+
+
+def market_day(d):
+    return len(mcal.get_calendar("NYSE").schedule(start_date=d, end_date=d)) == 1
 
 
 def read(path=CALLS):
@@ -59,12 +65,16 @@ def main(argv=None, path=CALLS, now=None):
     now, rows = (now or datetime.now(timezone.utc)).astimezone(ET), read(path)
     if a.add:
         t, call, then, against, what, day, when, why = a.add
-        if call not in ("up", "down") or float(then) <= 0 or float(against) <= 0 or datetime.fromisoformat(day).date() < now.date():
-            ap.error("the call is up or down, prices are above zero, and the day it is judged is not in the past")
+        d = datetime.fromisoformat(day).date()
+        if call not in ("up", "down") or float(then) <= 0 or float(against) <= 0 or d < now.date() or not market_day(d):
+            ap.error("the call is up or down, prices are above zero, and the day it is judged is a market day that is not in the past")
         rows.append(dict(zip(COLS, [str(now.date()), f"{now:%H:%M}", t.upper(), call, then, against, what, day, when, why, "", "", ""])))
         write(rows, path)
     if a.exit:
         t, day, price = a.exit
+        if float(price) <= 0 or day > str(now.date()):
+            print("The price must be above zero and the day must have come, nothing written.", file=sys.stderr)
+            return 2
         open_ = [r for r in rows if r["ticker"] == t.upper() and r["judge_date"] == day and not r["result"]]
         if len(open_) != 1:
             print(f"{len(open_)} open calls on {t.upper()} for {day}, nothing written.", file=sys.stderr)

@@ -21,17 +21,17 @@ disallowed-tools:
 
 The user wants a direction and gets one, with how sure you are. Most of the time the honest size of the lean is small: news is in the price within minutes, and a stock that opens up a little goes on up about half the time.
 
-This skill only looks. The order tools are off until the turn ends, so a question can never turn into a trade. If the user says yes to an order while this is running, stop, finish with the exact order in one line, and say that one more message from them sends it.
+No orders here. The order tools are off until the turn ends, so a question can never turn into a trade. If the user says yes to an order while this is running, stop, finish with the exact order in one line, and ask them to say yes to it once more. Only that second yes sends it.
 
 ## Steps
 
-1. **Does it touch an open trade?** STATUS.md section 2. If it does, that is the first line of the answer.
+1. **Does it touch an open trade, or a private note?** STATUS.md section 2, and the notes on the desk page (section 5 says where). If it touches a trade, that is the first line of the answer.
 2. **Read the source.** A screenshot or a headline is a claim. Find the story, then the original: the company's release, the SEC filing, the agency's page. Note when it came out in New York time, and check the key fact in two places. If a site refuses, use another source.
 3. **Pull**, in one turn: get_equity_quotes (the stock, QQQ, one rival), get_equity_historicals (interval day, start 2019-01-01), the same with interval 5minute and bounds all_day_trading from the last close, get_equity_fundamentals and get_earnings_results. Before an open add interval hour with bounds all_day_trading for six months.
 4. **Measure.** `python3 tools/archive_pulls.py`, then `python3 tools/move_check.py NVDA --since "2026-12-27 16:25" --with QQQ,AMD`. It compares the move with a normal day, says how much of the first move is left, and counts what similar opens did next.
 5. **Swarm.** One checker who gets the question and the saved pull file, not your lean, and answers alone. If it disagrees, say so in the answer.
-6. **If they want an option on it:** playbook section 3 from the top. Quotes as in tools/idea_candidates.py steps 3 and 4, odds with `python3 tools/idea_odds.py --saved`, and `--closing` when the market is shut. Then `python3 tools/what_if.py VRT 330 call 2027-01-15` for what the stock has to do, in dollars by price and date.
-7. **Write it down.** A note in desk/notes. If you gave a direction, write it down before you send it: `python3 tools/score_calls.py --add NVDA up 142.65 141.83 "last close" 2026-12-28 open "chip bill news"` (price now, the price it is judged against, the day and time). "No lean" is not written down. When the user asks how good your calls are, run it without anything and give the count. Then the save-work skill.
+6. **If they want an option on it:** playbook section 3 from the top. Quotes as in tools/idea_candidates.py steps 3 and 4, odds with `python3 tools/idea_odds.py --saved`, and `--closing` when the market is shut. Then what_if.py with its ticker, strike, kind and expiry, like `python3 tools/what_if.py VRT 330 call 2027-01-15`, for what the stock has to do, in dollars by price and date.
+7. **Write it down.** A note in desk/notes. If you gave a direction, write it down before you send it: `python3 tools/score_calls.py --add NVDA up 142.65 141.83 "last close" 2026-12-28 open "chip bill news"` (price now, the price it is judged against, the day and time). "No lean" is not written down. Then the save-work skill.
 
 ## What else can hit the price before the option is sold
 

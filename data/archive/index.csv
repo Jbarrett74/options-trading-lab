@@ -235,4 +235,4 @@ date,group,tool,calls
 2026-12-27,robinhood,get_pnl_trade_history,2
 2026-12-27,robinhood,preview_scan,2
 2026-12-27,web,WebFetch,19
-2026-12-27,web,WebSearch,23
+2026-12-27,web,WebSearch,25
