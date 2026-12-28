@@ -19,7 +19,7 @@
 Who set each rule, Claude's own ones included: paper_trading/real_rules.md.
 
 ## 2. Open real trades (account ending 8530)
-Last checked live 2026-12-27 8:46pm ET, no fills. Open risk $352.06 at cost with real fees. Over $200 on purpose (trade B), so nothing new fits until B is closed.
+Last checked live 2026-12-27 8:55pm ET, no fills. Open risk $352.06. Over $200 on purpose (trade B), so nothing new fits until B is closed.
 
 **A. IWM 253/251 put spread, exp Fri 1/15/2027, x1. Needs IWM to fall.**
 - Paid 0.55 on 12/15, most it can lose $55.04. Makes money at expiry only with IWM under 252.45. Sell order working at 1.10 GTC (6b217f14), about +$55 if it fills.
@@ -33,24 +33,24 @@ Last checked live 2026-12-27 8:46pm ET, no fills. Open risk $352.06 at cost with
 - Last sell day Tue 2/16, ask by 3pm ET. The report is Thu 2/25 on Robinhood, unconfirmed. One calendar says Tue 2/9. ACTION: recheck the date at each daily run from 1/11. If it lands on or before 2/16, ask about selling the day before it.
 - From Fri 2/5 the company and insiders may sell shares again.
 
-**Together:** A needs a fall, B needs a rise. Both can lose. At Thursday's close A sells for $8, B for $293. With CoreWeave at 55.24 on Sunday night B opens near $219, down $79. If it sits there, down about $164 by 1/13. Claude's advice 12/27: leave both.
+**Together:** A needs a fall, B needs a rise. At Thursday's close A sells for $8, B for $293. With CoreWeave at 55.18 on Sunday night B opens near $217, down $80. If it sits there, down about $165 by 1/13. Claude's advice 12/27: leave both.
 
 ## 3. The record
-From Robinhood executions, checked trade by trade on 2026-12-22, the IWM call added 12/24. [Certain]
+From Robinhood executions, checked trade by trade 12/22, the IWM call added 12/24. [Certain]
 - Seven closed trades, four wins and three losses: KKR +65, RGTI +35, NU -14, SPY put spread +44, SPY call -28, NVDA -76, IWM call +17. Total +$43 before fees.
-- With both open trades at Thursday's closing quotes (12/24), about +$3 to -$8 all time. At Sunday night's stock prices about -$83.
+- With both open trades at Thursday's closing quotes, about +$3 to -$8 all time. At Sunday night's stock prices about -$84.
 - Every fill: paper_trading/real_trades.csv, paper_trading/scorecard.md. Deposits: not found.
 
 ## 4. What the testing says
 - Nothing has passed every gate in desk/PREREG.md. The registries (desk/registry.csv, desk/results) hold 575 rows, 551 variants, 347 of them priced as option trades. [Certain]
 - So every real trade is a bet with no proven edge. Say so in every pitch.
 - Sell rule (12/23, 196 calls at real prices): keep +50%. desk/results/exit_rule.md
-- Daily ideas, odds and results: desk/ideas.csv. All skip so far. The tool is not proven. desk/results/idea_odds_check.md
+- Daily ideas: desk/ideas.csv, all skip so far. The odds tool is not proven. desk/results/idea_odds_check.md
 - Tested 12/25 to 12/27, none holds up: one-day trades, 15-minute Bitcoin on Kalshi, options before a report, stocks picked by 12 chart rules, stocks after a report with the GitHub skill's grade. Pages in desk/results. Never hold through a report stays.
-- Kinds that came closest, on new data (12/27, 18 versions): all fail. desk/results/closest_kinds.md, next tests: top of desk/notes/idea_backlog.md
-- Monday 12/28: pass at Thursday's prices. desk/notes/2026-12-27_scan.md, run notes desk/notes/2026-12-25_monday_and_bitcoin.md
-- NVDA Monday: called slightly up at 6:26pm Sunday, down 1.6% by 8:46pm. Check at 9am, score in desk/calls.csv. desk/notes/2026-12-27_nvda.md
-- Gamma: 8 SPY mornings logged of 100 needed.
+- Closest kinds, on new data (12/27, 18 versions): all fail. desk/results/closest_kinds.md. Next tests: top of desk/notes/idea_backlog.md
+- Monday 12/28: pass, but only RIVN, PFE and F of the top ten had an option price. Price all ten at the run. desk/notes/2026-12-27_scan.md, desk/notes/2026-12-25_monday_and_bitcoin.md
+- NVDA Monday: called slightly up at 6:26pm Sunday, down 1.9% by 8:55pm. Check at 9am, score in desk/calls.csv. desk/notes/2026-12-27_nvda.md
+- Gamma: 8 of 100 SPY mornings logged.
 
 ## 5. Waiting on the user
 Ask again only on a date above, when a fact changes, or when the user brings it up.
