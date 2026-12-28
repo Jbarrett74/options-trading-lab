@@ -12,7 +12,7 @@ While 2 and 3 wait for January, take the next idea from the top of the list belo
 Closed, do not rerun: calls after a drop in SPY or IWM up to 2026-12-11, stocks ahead of and after their own reports 2013 to 2018, the earnings grade of the GitHub skill, the market in reporting season, options that look cheap against the stock's own swings, the last half hour with dealer gamma, weekends, F1 to F4 of Cboe's other fear indexes, 30 calm sessions in a row (Z2 is a hint, its years from 2018 on are unopened, and it needs a cheaper trade first).
 
 Untested ideas (seed list, add more as they come up)
-- Night against day: does an option lose its value overnight or during the session? Needs the option bars saved every evening since 12/15 (desk/lab/data/intraday_options), because the opening prices of expired options are too rough. Look again in March.
+- Night against day: does an option lose its value overnight or during the session? Needs the option bars saved every evening since 12/15 (desk/lab/data/intraday_options), because the opening prices of expired options are too rough. The 9:30am bar in those files is one price from an unknown moment (data_quality.md), so this also needs the 5-minute bars of 9:35 to 10:00am, which are not saved yet. Look again in March.
 - VIX term structure: VIX above its 20-day mean by X points -> SPY bull put spread 7-14 days out.
 - Post-gap fade: SPY gaps down over 1% and closes green -> 1-wide call spread to the next Friday.
 - Month-end flows: last 3 sessions of the quarter, SPY put spread sold vs random 3-session windows.

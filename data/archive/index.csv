@@ -238,11 +238,11 @@ date,group,tool,calls
 2026-12-27,web,WebSearch,27
 2026-12-28,robinhood,get_earnings_results,11
 2026-12-28,robinhood,get_equity_fundamentals,2
-2026-12-28,robinhood,get_equity_historicals,7
+2026-12-28,robinhood,get_equity_historicals,8
 2026-12-28,robinhood,get_equity_quotes,12
 2026-12-28,robinhood,get_option_chains,1
-2026-12-28,robinhood,get_option_historicals,1
-2026-12-28,robinhood,get_option_instruments,48
+2026-12-28,robinhood,get_option_historicals,3
+2026-12-28,robinhood,get_option_instruments,52
 2026-12-28,robinhood,get_option_orders,13
 2026-12-28,robinhood,get_option_positions,7
 2026-12-28,robinhood,get_option_quotes,12

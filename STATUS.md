@@ -49,8 +49,8 @@ From Robinhood executions, checked trade by trade 12/22, the IWM call added 12/2
 - Daily ideas: desk/ideas.csv, all skip so far. The odds tool is not proven. desk/results/idea_odds_check.md
 - What broke each kind: the dashboard, tab Tests. Never hold through a report stays.
 - Closest kinds, on new data (12/27, 12/28): all fail. desk/results/closest_kinds.md. Closest miss: F5, a call when 9-day options are dear. desk/results/fear_indexes.md. Next tests: top of desk/notes/idea_backlog.md
-- Weekends cost an option little more than a weeknight. desk/results/weekend.md
-- Daily idea 12/28: SKIP, best of 17 options on 9 stocks was the SOFI 14 call.
+- Weekends cost options little. desk/results/weekend.md
+- Daily idea 12/28: SKIP, SOFI 14 call.
 - NVDA call of 12/27 (up at the open): wrong, -2.2%. Direction calls: 0 of 1 right. desk/calls.csv
 - Gamma: 9 of 100 SPY mornings logged.
 
@@ -58,6 +58,7 @@ From Robinhood executions, checked trade by trade 12/22, the IWM call added 12/2
 Ask again only on a date above, on a new fact, or when the user brings it up.
 - Make the GitHub repo private. Claude holds the 12/19 audit branch until then, Claude's call. The user said to push it (12/20).
 - Two things Claude changed without asking: the weekly stop ($60 to $120) and the exception that let a second trade open next to the IWM spread. Told 12/22. Keep or change.
+- Save option bars of 9:30 to 10:00am too, one more small pull a day? Asked 12/28.
 - Private items: the user's artifact with a title ending in "desk" (list_artifacts), collection "notes", document "private-open-items".
 
 ## 6. Dates
@@ -71,4 +72,4 @@ Ask again only on a date above, on a new fact, or when the user brings it up.
 ## 7. Known problems
 - Some price files have bad dates or a wrong sort order: desk/notes/data_quality.md before any test.
 - managed_agents/ holds older, lower limits. Never switched on, as far as recorded.
-- The bar-saving task needs new UTC times when daylight time starts on 3/14/2027, with the user's yes.
+- The bar-saving task needs new UTC times on 3/14/2027 (daylight time), with the user's yes.

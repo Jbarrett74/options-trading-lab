@@ -5,6 +5,7 @@ Steps: (1) SPY close = close of the 20:55Z 5-minute bar. (2) Expiry = the first 
 (3) Strikes = the whole dollars just below and above the close, call and put at each, ids from
 get_option_instruments. (4) One get_option_historicals call for the 4 ids, 30minute, 14:30Z to 21:00Z.
 (5) Run this script, then append the printed manifest line.
+The 14:30Z bar is one price and not the range of its half hour: desk/notes/data_quality.md.
 
 python3 tools/save_option_bars.py SESSION EXPIRY CLOSE ID:call:STRIKE ID:put:STRIKE ... [--out FILE]
 """
@@ -90,7 +91,13 @@ def main(argv):
         w.writerows(rows)
     real = sum(str(x[-1]).lower() != "true" for x in rows)
     print(f"wrote {out}: {len(rows)} rows, {flat} flat bars, not_found {data['data'].get('not_found')}")
-    print(f'manifest: {session},SPY,4,{len(rows)},{real},"close {close} (20:55Z bar); {lo}/{hi} C+P exp {expiry}; {flat} flat bars"')
+    note = f"close {close} (20:55Z bar); {lo}/{hi} C+P exp {expiry}"
+    if all(x[-1] == "not_returned" and x[-2] == "" for x in rows):
+        note += "; no interpolated flag or volume returned"
+    if flat:
+        at = " ".join(sorted({x[5][11:16] for x in rows if x[6] == x[7] == x[8] == x[9]}))
+        note += f"; {flat} flat bars at {at}Z: one price from that half hour and not its range (data_quality.md)"
+    print(f'manifest: {session},SPY,4,{len(rows)},{real},"{note}"')
 
 
 if __name__ == "__main__":

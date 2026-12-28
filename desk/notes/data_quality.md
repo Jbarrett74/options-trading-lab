@@ -47,6 +47,10 @@ desk/lab/strategies/cheap_options/implied.csv.gz, as Cboe publishes them: VXHYG 
 
 7,304 daily steps on SPY, QQQ and IWM options, 2017 to 2026. From one close to the next the option follows delta times the fund's move with a correlation of 0.83. From the close to the next open it is 0.43. So a test that buys or sells at the open of an old daily bar measures bad quotes. Closes are fine.
 
+## The first half hour is missing from the saved SPY option bars (found 2026-12-28)
+
+In every file of desk/lab/data/intraday_options the bar that starts at 14:30Z (9:30am ET) holds one price: open, high, low and close are the same. The manifest called it an old price carried over until today, and that was wrong. Strike plus call minus put from those bars lands inside SPY's own range for that half hour in 21 of 22 pairs (15 cents allowed). Which moment it comes from is not known. It hides the move: on 12/28 the 738 call of 12/29 shows 2.05 for the half hour, while its 5-minute bars ran from 1.10 to 1.60 between 9:35 and 10:00am. Leave that bar out of any test. No test so far used these files. The 5-minute bars hold the half hour, but Robinhood keeps them for only about 7 to 9 sessions.
+
 ## Finding ex-dividend days (found 2026-12-28)
 
 Robinhood's dividend-adjusted closes subtract dividends in dollars, so comparing daily returns flags most days. The gap in dollars between the plain and the adjusted close jumps on ex-dividend days: desk/lab/strategies/weekend/pull.py, dates in exdiv.csv. Four of SPY's 41 dates there are not dividends: our own closes on 2022-09-22 and 2024-02-13 differ from Robinhood's by 1.1% and 0.6% and come back the next day. Which side is wrong was not checked. The weekend test left those days out for nothing.
