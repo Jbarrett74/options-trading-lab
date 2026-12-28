@@ -38,3 +38,15 @@ Why each might work (from memory, no paper looked up). F1: forced sellers are do
 Data: closes from https://cdn.cboe.com/api/global/us_indices/daily_prices/ (file name, then _History.csv), pulled 2026-12-28, to 2026-12-24, saved in desk/lab/strategies/fear_indexes/indexes.csv.gz.
 
 Checks: cutting the data off at 60 random dates changed none of 300 signal values.
+
+## Amendment 1, 2026-12-28, after the design run and before any later year is opened
+Design run: F1 to F4 fail, F5 clears every design gate (73 trades, 79% won, +14.32 on average, t 4.10, against random days t 2.87).
+
+Fault found in the test, not in the rule: the price model takes VIX for every expiry. F5 picks exactly the days when the next 9 days are priced high against the next 30. The options it buys have about 21 days left, so in reality they cost more than the model says and lose that extra during the hold. This can make the pass.
+
+Correction, fixed here before it is computed:
+1. Sample: every saved real close (exit_rule/bars.csv.gz and drop_call/bars.csv.gz, 2018 to 2026) of an out-of-the-money SPY call with 8 to 20 sessions left and a price of at least $0.10. Prices only, no trade result of any rule is looked at.
+2. Fit log(real implied vol / model implied vol) = a + b x log(VIX9D / VIX) of the same day, errors by expiry date.
+3. In the test, multiply the model's vol by exp(b x (log(VIX9D / VIX) - its mean in that sample)). Closing prices use that day's value, opens and highs the value of the evening before. Days before 2011 have no VIX9D and stay as they are.
+4. Run all five again. A rule goes on only if it clears every design gate with both prices, so the correction can take a pass away and never give one.
+If F5 fails here, the verdict is that the pass came from the price model, and the later years stay closed.
