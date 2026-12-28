@@ -1,0 +1,19 @@
+level,name,period,days,touched_pct,mirror_pct,diff_points,t,avg_move_pct,avg_move_t
+E1,Today's open,design,2744,67.2012,66.035,1.1662,0.829,-0.0065,-0.5716
+E1,Today's open,validation,1084,64.6679,67.0664,-2.3985,-1.0815,-0.0198,-1.1338
+E1,Today's open,holdout,696,65.5172,68.5345,-3.0172,-1.0817,0.0061,0.39
+E2,Yesterday's close,design,2931,53.3947,48.4476,4.9471,3.8529,0.0083,0.695
+E2,Yesterday's close,validation,1143,46.4567,43.3946,3.0621,1.5313,-0.0015,-0.0714
+E2,Yesterday's close,holdout,742,52.0216,44.4744,7.5472,2.8946,0.0398,2.1071
+E3,Middle of yesterday's range,design,3000,44.9333,41.5333,3.4,2.6814,0.0011,0.0912
+E3,Middle of yesterday's range,validation,1165,41.5451,39.3133,2.2318,1.1447,0.0077,0.3545
+E3,Middle of yesterday's range,holdout,767,43.0248,37.94,5.0847,2.0744,0.0419,2.1455
+E4,Average price paid today,design,2335,79.4433,76.6595,2.7837,2.0497,0.0031,0.2983
+E4,Average price paid today,validation,928,77.3707,77.9095,-0.5388,-0.2483,-0.0159,-0.9596
+E4,Average price paid today,holdout,605,75.3719,79.0083,-3.6364,-1.3549,-0.0005,-0.034
+E5,Middle of today's range,design,2395,77.9958,76.8267,1.1691,0.8657,0.0029,0.2915
+E5,Middle of today's range,validation,973,77.184,77.5951,-0.4111,-0.1946,-0.0086,-0.5346
+E5,Middle of today's range,holdout,618,75.89,78.6408,-2.7508,-1.0366,-0.0004,-0.0288
+E6,Middle of the pre-market range,design,2765,66.2929,64.4485,1.8445,1.3308,-0.0045,-0.4138
+E6,Middle of the pre-market range,validation,1097,62.0784,63.6281,-1.5497,-0.6956,-0.017,-0.9956
+E6,Middle of the pre-market range,holdout,689,60.2322,63.2801,-3.0479,-1.0567,-0.0168,-0.7589

@@ -226,9 +226,9 @@ date,group,tool,calls
 2026-12-27,robinhood,get_equity_historicals,13
 2026-12-27,robinhood,get_equity_quotes,14
 2026-12-27,robinhood,get_indexes,1
-2026-12-27,robinhood,get_option_chains,1
+2026-12-27,robinhood,get_option_chains,2
 2026-12-27,robinhood,get_option_historicals,72
-2026-12-27,robinhood,get_option_instruments,401
+2026-12-27,robinhood,get_option_instruments,402
 2026-12-27,robinhood,get_option_orders,8
 2026-12-27,robinhood,get_option_positions,6
 2026-12-27,robinhood,get_option_quotes,6

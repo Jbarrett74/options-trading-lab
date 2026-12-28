@@ -42,11 +42,11 @@ From Robinhood executions, checked trade by trade 12/22, the IWM call added 12/2
 - Every fill: paper_trading/real_trades.csv, paper_trading/scorecard.md. Deposits: not found.
 
 ## 4. What the testing says
-- Nothing has passed every gate in desk/PREREG.md. The registries (desk/registry.csv, desk/results) hold 575 rows, 551 variants, 347 of them priced as option trades. [Certain]
+- Nothing has passed every gate in desk/PREREG.md. The registries (desk/registry.csv, desk/results) hold 581 rows, 557 variants, 347 of them priced as option trades. [Certain]
 - So every real trade is a bet with no proven edge. Say so in every pitch.
 - Sell rule (12/23, 196 calls at real prices): keep +50%. desk/results/exit_rule.md
 - Daily ideas: desk/ideas.csv, all skip so far. The odds tool is not proven. desk/results/idea_odds_check.md
-- Tested 12/25 to 12/27, none holds up: one-day trades, 15-minute Bitcoin on Kalshi, options before a report, stocks picked by 12 chart rules, stocks after a report with the GitHub skill's grade. Pages in desk/results. Never hold through a report stays.
+- Tested 12/25 to 12/27, none holds up: one-day trades, 15-minute Bitcoin on Kalshi, options before a report, 12 chart rules, the GitHub skill's report grade, SPY's morning balance prices. Pages in desk/results. Never hold through a report stays.
 - Closest kinds, on new data (12/27, 18 versions): all fail. desk/results/closest_kinds.md. Next tests: top of desk/notes/idea_backlog.md
 - Monday 12/28: pass, but only RIVN, PFE and F of the top ten had an option price. Price all ten at the run. desk/notes/2026-12-27_scan.md, desk/notes/2026-12-25_monday_and_bitcoin.md
 - NVDA Monday: called slightly up at 6:26pm Sunday, down 1.9% by 8:55pm. Check at 9am, score in desk/calls.csv. desk/notes/2026-12-27_nvda.md
