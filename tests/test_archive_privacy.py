@@ -107,7 +107,7 @@ class CommittedArchive(unittest.TestCase):
                 text = f.read()
             self.assertIsNone(A.ACCT_FIELD.search(text), path)
             self.assertIsNone(A.SETTING.search(text), path)
-            hits = [t for t in A.TOKEN.findall(text) if len(t) >= min(A.PRIVATE_LENS) and A._private_spans(t)]
+            hits = [t for t in set(A.TOKEN.findall(text)) if len(t) >= min(A.PRIVATE_LENS) and A._private_spans(t)]
             self.assertEqual(hits, [], path)
 
     def test_saved_pulls_parse_and_withheld_calls_are_gone(self):

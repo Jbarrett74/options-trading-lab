@@ -1,5 +1,7 @@
 # Pulling a chain snapshot from Robinhood for gamma_check.py
 
+**Since 2026-12-16 the daily map is SPY only (FORWARD_TEST.md, change of 12/15). Skip every QQQ and IWM step and row below. That leaves about 7 Robinhood calls.**
+
 Read-only. Every call below only reads data. Never call an order, cancel, alert or watchlist tool from this procedure.
 
 Budget for a normal weekday run: 1 ToolSearch + 13 Robinhood calls (SPY 6, QQQ 4, IWM 2, spot 1). Writing files and running the two scripts are extra Bash calls (about 4).

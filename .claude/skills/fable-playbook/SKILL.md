@@ -77,3 +77,18 @@ Tools: get_option_positions, get_option_orders, get_option_quotes, cancel_option
 
 ## 7. When unsure
 Do the read-only part, write down what you found, and ask one clear question with a recommendation.
+
+## 8. Skills and the scripts behind them (user, 2026-12-27: "Make some skills that you think are useful")
+
+| The user wants | Skill | Scripts |
+|---|---|---|
+| something to trade next | tomorrow | tools/idea_candidates.py, tools/idea_odds.py, tools/what_if.py |
+| to know how open trades are doing, sell or hold, the ledger | my-trades | tools/check_in.py, tools/what_if.py, tools/reconcile.py |
+| one stock or one news story | stock-check | tools/move_check.py, tools/score_calls.py |
+| a rule tested | test-idea | tools/tested.py |
+| finished work saved | save-work | tools/save_work.py |
+
+- The first four cannot place, change or cancel an order while they run. A clear order from the user needs no skill: section 4.
+- From the user's GitHub repo, tradermonty/claude-trading-skills ("Use the skills from the git hub repo that I sent you originally too", 12/27), in skills/. In use: options-strategy-advisor prices the what-if table, position-sizer gives the bet size, signal-postmortem judges direction calls.
+- Not in use: earnings-trade-analyzer, its grade failed on 7,646 reports (desk/results/after_report.md). drawdown-circuit-breaker and pre-trade-discipline-gate, tools/risk_gate.py does both with the user's own limits. trader-memory-core, it would be a second ledger.
+- The same seven are installed as plugins in the user's account, in the old November version. Load one of the five above instead: the plugins count in shares, or need a paid data key.

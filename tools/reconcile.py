@@ -100,18 +100,59 @@ def latest_archived(tool, arch=ARCH):
     return None, None
 
 
+def archived_orders(arch=ARCH):
+    """(orders, ts_utc): the newest whole order list with every later "changed since" pull laid over it. The full list was
+    31,000 characters in December 2026, a pull with only updated_at_gte far less. Such a pull counts only if it starts at least
+    five minutes before the time the list was last right, so no change can fall in between. Otherwise the older time stays, and
+    everything that checks for stale data still refuses."""
+    later = []
+    for path in sorted(glob.glob(os.path.join(arch, "*.jsonl.gz")), reverse=True):
+        whole = None
+        with gzip.open(path, "rt") as f:
+            for line in f:
+                r = json.loads(line)
+                if r.get("tool") != "get_option_orders":
+                    continue
+                used = {k for k, v in (r.get("input") or {}).items() if v not in (None, "", [])}
+                if used == {"account_number", "updated_at_gte"}:
+                    later.append(r)
+                elif used <= WHOLE["get_option_orders"] and (whole is None or r["ts_utc"] > whole["ts_utc"]):
+                    whole = r
+        if whole is not None:
+            break
+    else:
+        return None, None
+    try:
+        orders = {o["id"]: o for o in unwrap(whole["output"], "orders")}
+    except ValueError:
+        return None, whole["ts_utc"]                      # cut off or an error message: no list to work from
+    as_of = whole["ts_utc"]
+    for r in sorted(later, key=lambda r: r["ts_utc"]):
+        start = str(r["input"]["updated_at_gte"])
+        start = utc(start + "T00:00:00+00:00" if len(start) == 10 else start)
+        if r["ts_utc"] <= as_of or r["input"]["account_number"] != whole["input"].get("account_number"):
+            continue
+        if start is None or (utc(as_of) - start).total_seconds() < 300:
+            continue
+        try:
+            orders.update({o["id"]: o for o in unwrap(r["output"], "orders")})
+        except ValueError:
+            continue
+        as_of = r["ts_utc"]
+    return sorted(orders.values(), key=lambda o: o.get("created_at") or "", reverse=True), as_of
+
+
 def load_archive_inputs(arch=ARCH):
     """(orders, positions, equity, history, as_of) from the newest archived pulls. as_of is the older
     of the orders and positions pull times. Raises ValueError when orders or positions are missing."""
-    got = {t: latest_archived(t, arch) for t in ("get_option_orders", "get_option_positions",
-                                                 "get_equity_positions", "get_pnl_trade_history")}
-    if got["get_option_orders"][0] is None or got["get_option_positions"][0] is None:
+    got = {t: latest_archived(t, arch) for t in ("get_option_positions", "get_equity_positions", "get_pnl_trade_history")}
+    orders, orders_at = archived_orders(arch)
+    if orders is None or got["get_option_positions"][0] is None:
         raise ValueError("no archived get_option_orders / get_option_positions output found")
-    orders = unwrap(got["get_option_orders"][0], "orders")
     positions = unwrap(got["get_option_positions"][0], "positions")
     equity = unwrap(got["get_equity_positions"][0], "positions") if got["get_equity_positions"][0] else None
     history = unwrap(got["get_pnl_trade_history"][0], "trades") if got["get_pnl_trade_history"][0] else None
-    return orders, positions, equity, history, min(got["get_option_orders"][1], got["get_option_positions"][1])
+    return orders, positions, equity, history, min(orders_at, got["get_option_positions"][1])
 
 
 # ------------------------------------------------------------------------------------- broker side
@@ -204,7 +245,7 @@ def read_ledger(path=LEDGER):
                              price=float(m.group(1)) if m else None, kind=m.group(2) if m else None,
                              expiry=e.group(1) if e else None, qty=int(q.group(1)) if q else None,
                              order=oid.group(1) if oid else None, pnl=num(r.get("pnl"), None),
-                             structure=r.get("structure")))
+                             structure=r.get("structure"), cancelled=bool(re.search(r"\bcancelled\b", r.get("legs") or ""))))
     return rows
 
 
@@ -268,6 +309,9 @@ def reconcile(orders, positions, ledger_rows, equity=None, history=None, today=N
         o = [f for f in fills_all if f["id"].startswith(oid)]
         if not o:
             add("block", "ledger_working_order_missing", f"ledger line {r['line']} lists order {oid}, not found at the broker")
+        elif r.get("cancelled"):
+            if o[0]["state"] not in DONE:
+                add("block", "ledger_says_cancelled", f"ledger line {r['line']} says order {oid} was cancelled, the broker shows it {o[0]['state']}")
         elif o[0]["state"] in DONE:
             add("warn", "ledger_working_order_done", f"ledger line {r['line']} lists order {oid} as working; "
                 f"broker state is {o[0]['state']} (filled {o[0]['filled']:g}): update the ledger")

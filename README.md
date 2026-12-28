@@ -24,7 +24,7 @@ Both backtests price options with Black-Scholes on trailing realized volatility 
 - `backtests/credit_spreads/` - credit spread backtest. `prep_data.py` builds `prices_daily.csv` and `events.csv`, `credit_backtest.py` simulates, `credit_analyze.py` writes the summaries and states the pass rule. Files tagged `_harshcost` use the older cost convention.
 - `paper_trading/log.csv` - every paper entry, exit and no-trade day, with the reason.
 - `paper_trading/gex/` - daily gamma-exposure snapshots built from Robinhood option quotes.
-- `skills/` - seven Claude skills from [tradermonty/claude-trading-skills](https://github.com/tradermonty/claude-trading-skills), MIT licensed (see `skills/LICENSE-tradermonty`). Tests removed.
+- `skills/` - seven Claude skills from [tradermonty/claude-trading-skills](https://github.com/tradermonty/claude-trading-skills), MIT licensed (see `skills/LICENSE-tradermonty`), copied from commit 9d63d60 of 2026-12-27 without their tests. They run behind the skills in `.claude/skills/` and the scripts in `tools/`. Which ones are used, and why the others are not, is in section 8 of `.claude/skills/fable-playbook/SKILL.md`.
 - `.claude/agents/` - the research subagents as reusable Claude Code agents: `ticker-researcher`, `source-cross-checker`, `options-backtester`, `gamma-mapper`, and `paper-trader` (retired). All are read-only toward the broker.
 - `quant/formulas.py` - Black-Scholes, Greeks, implied vol, expected move, four realized-vol estimators, spread math and probabilities, GEX and zero-gamma flip, Kelly and losing-streak odds. `quant/test_formulas.py` checks them (`python3 quant/test_formulas.py` or pytest).
 - `docs/equations.md` - the math behind each function, with sources.

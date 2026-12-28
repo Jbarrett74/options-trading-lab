@@ -58,7 +58,7 @@ Any non-terminal status can transition to `INVALIDATED`:
 |-----------|----------------|--------|
 | `register()` | — | Creates thesis with `IDEA` status (idempotent via fingerprint) |
 | `transition()` | Any non-terminal (IDEA → ENTRY_READY only) | Advances status, appends to `status_history` |
-| `open_position()` | `ENTRY_READY` | Sets entry data + `shares_remaining`, transitions to `ACTIVE` (only path to ACTIVE) |
+| `open_position()` | `ENTRY_READY` | Sets entry data + `shares_remaining`, transitions to `ACTIVE` (only path to ACTIVE); an equity open requires `shares` or an attached share count |
 | `attach_position()` | `IDEA` / `ENTRY_READY` / `ACTIVE` | Attaches position sizing data (sets `shares` + `shares_remaining == shares`); rejected on PARTIALLY_CLOSED / CLOSED / INVALIDATED (would corrupt the trim ledger) |
 | `trim()` | `ACTIVE` / `PARTIALLY_CLOSED` | Sells part; appends a ledger entry, decrements `shares_remaining`; → `PARTIALLY_CLOSED` (or `CLOSED` if remainder hits 0) |
 | `link_report()` | Any | Adds linked report reference |
@@ -72,19 +72,45 @@ Any non-terminal status can transition to `INVALIDATED`:
 - `transition()` only allows `IDEA → ENTRY_READY`; `ACTIVE` and
   `PARTIALLY_CLOSED` are blocked (use `open_position()` / `trim()`), as are
   all terminal statuses.
-- Use `open_position()` to reach `ACTIVE` (requires `actual_price` and `actual_date`).
+- Use `open_position()` to reach `ACTIVE` (requires `actual_price` and `actual_date`;
+  an equity thesis also needs `shares` or a share count already recorded by
+  `attach_position()`).
 - Use `trim()` to reach `PARTIALLY_CLOSED` (requires `shares_sold`, `price`, `date`).
 - Use `close()` (from `ACTIVE` or `PARTIALLY_CLOSED`), `trim()` selling the
   whole remainder, or `terminate(terminal_status="CLOSED")` to reach `CLOSED`.
 - Use `terminate(terminal_status="INVALIDATED")` to reach `INVALIDATED`
-  (cumulative P&L when price+date supplied; otherwise the legacy no-P&L path).
+  (cumulative P&L when a price is supplied; a missing `--actual-date` defaults to
+  the event date). Without a price, P&L already realized by trims stays in
+  `outcome` and the open remainder is recorded as `unpriced_shares` (or
+  `unpriced_contracts` for futures) on the final ledger entry and in `outcome`.
+  New writes require an explicit unpriced marker for any open remainder.
+
+### Reading invalidations saved before #1189
+
+`doctor`, `rebuild-index` and the position exporter accept the older, plain
+invalidation entry when the exit price or exit date is absent. They preserve
+the YAML and exclude the terminal record from open positions. They do not
+repair historical P&L. If the record was previously omitted during a rebuild,
+run `rebuild-index` again and check `doctor`.
+
+- Without a price, the old outcome can omit realized trims.
+- With a price but no exit date, the old equity writer could use the original
+  share count, and the futures writer could leave the outcome empty.
+
+Check the trim ledger and execution records before relying on those outcomes.
+To inspect that legacy format with the library, use
+`validate_thesis(thesis, persisted=True)`. Default validation and all saves
+remain strict. A record with contradictory remainder markers fails even when
+read as a persisted record.
 
 ## CLI Access
 
 Every lifecycle operation is also a `thesis_store.py` subcommand:
-`transition`, `open-position`, `attach-position`, `close`, `terminate`
-(alongside `list` / `get` / `review-due` / `rebuild-index` / `doctor` /
+`transition`, `open-position`, `attach-position`, `close`, `terminate`,
+`record-lessons` (alongside `list` / `get` / `review-due` / `rebuild-index` / `doctor` /
 `mark-reviewed`). No Python required to walk a thesis through its lifecycle.
+`doctor` prints its JSON report and exits 1 when `ok` is false or the state
+directory is missing or not a directory.
 
 ### Backdating an existing position (`--event-date`)
 
@@ -122,13 +148,38 @@ registration does not import a raw position: use validated futures attachment or
 
 When both initial prices are supplied, they must be finite numeric/non-bool
 values. Positive initial stop > positive entry is rejected at manual ingest,
-shares-report attachment and equity activation (using the actual fill). Absent
+shares-report attachment and default equity activation (using the actual fill). Absent
 optional pairs and existing finite nonpositive-price behavior remain compatible.
 Do not apply this initial-entry rule to an ACTIVE/PARTIALLY_CLOSED long's stop:
 a profitable long may update its stop above original entry. Manual source prices
 remain provenance only; authoritative fills still come from `open-position`.
 For a backfill with a profit-protecting stop, open the long with its initial stop,
 then update the current stop after activation.
+
+For a real long that gaps and fills below its planned stop, keep the default
+refusal unless explicitly acknowledging the actual fill with
+`open-position --allow-gap-fill` (API: `allow_gap_fill=True`). This opt-in only
+bypasses the positive fill-below-positive-stop geometry guard for equity;
+SHORT intent, invalid prices/quantities/state and all ingest/attachment validation
+still refuse. Futures reject this equity-only option. A normal/equal fill adds
+no gap annotation. The flag must be a Python bool in API calls.
+The acknowledgement still requires a share count: pass `--shares` or attach a sized position.
+
+Preserve the target, planned stop, sizing audit fields and provenance. Store the
+actual fill and append a `gap fill acknowledged` entry to the protected ACTIVE
+`status_history.reason`, including exact actual fill and stop values. A supplied
+reason must remain a string. This audit survives later stop changes; inspect
+status history when reviewing the gap. Closing/trimming uses the actual fill
+for long-side P&L. This records a fill that already occurred, not approval to
+open a new trade or retain a breached stop. Planned sizing fields are not
+recalculated by this acknowledgement.
+
+```bash
+python3 skills/trader-memory-core/scripts/trader_memory_cli.py store \
+  --state-dir state/theses/ open-position <id> \
+  --actual-price 88 --actual-date 2026-11-01 --shares 10 \
+  --allow-gap-fill --reason "record actual broker fill"
+```
 
 Explicit legacy short equity records (a SHORT word or a bare SELL, such as SELL_SHORT, Short position or SELL; labels such as Sell to close stay long) are refused before new
 accounting or MAE/MFE calculations. CLOSED/INVALIDATED legacy shorts can produce

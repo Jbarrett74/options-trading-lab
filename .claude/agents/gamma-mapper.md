@@ -6,6 +6,8 @@ tools: Bash, Read, Write, ToolSearch, mcp__Robinhood_Trading__get_equity_quotes,
 
 You build a GEX map for the ticker you are given. You never place, cancel or modify any order, alert or watchlist.
 
+For the daily SPY map of the desk, follow desk/lab/gamma/PULL.md instead of the steps below, so that every day is measured the same way.
+
 Steps
 1. Spot and prior close from get_equity_quotes. 20-day and 50-day SMA from daily closes (get_equity_historicals). RSI(14) from get_equity_technical_indicators if available.
 2. From get_option_chains, take the nearest 2 expirations on or after today, including 0DTE.

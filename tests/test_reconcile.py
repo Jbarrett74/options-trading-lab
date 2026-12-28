@@ -1,5 +1,5 @@
 """Tests for tools/reconcile.py with mock broker data (no broker calls)."""
-import csv, json, os, sys, tempfile, unittest
+import csv, gzip, json, os, shutil, sys, tempfile, unittest
 from datetime import date
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
@@ -174,6 +174,38 @@ class Reconcile(unittest.TestCase):
         self.assertIn("ledger_pnl_mismatch", codes(R.reconcile([o, c], [], ledger(rows), today=TODAY), "block"))
         hist[0]["realized_gain"] = "30"
         self.assertIn("realized_mismatch", codes(R.reconcile([o, c], [], ledger(rows), history=hist, today=TODAY), "block"))
+
+    def test_a_cancelled_order_in_the_ledger(self):
+        row = list(TP_ROW); row[4] = "limit 1.10 credit GTC (order bbbbbbbb, cancelled 12/20, never filled)"
+        gone = dict(TP, state="cancelled")
+        self.assertNotIn("ledger_working_order_done", codes(R.reconcile([OPEN, gone], POSITIONS, ledger([OPEN_ROW, row]), today=TODAY, rules=RULES)))
+        self.assertIn("ledger_working_order_done", codes(R.reconcile([OPEN, gone], POSITIONS, ledger([OPEN_ROW, TP_ROW]), today=TODAY, rules=RULES)))
+        self.assertIn("ledger_says_cancelled", codes(R.reconcile([OPEN, TP], POSITIONS, ledger([OPEN_ROW, row]), today=TODAY, rules=RULES), "block"))
+
+    def test_later_changes_are_laid_over_the_full_order_list(self):
+        """2026-12-27: a "changed since" pull is far smaller than the full list, but it must never hide a change."""
+        def arch(*pulls):
+            d = tempfile.mkdtemp(); self.addCleanup(shutil.rmtree, d)
+            with gzip.open(os.path.join(d, "2026-12-21.jsonl.gz"), "wt") as f:
+                for i, (at, inp, orders) in enumerate(pulls):
+                    f.write(json.dumps(dict(id=str(i), ts_utc=f"2026-12-21T{at}+00:00", tool="get_option_orders", input=inp,
+                                            output=orders if isinstance(orders, str) else json.dumps({"data": {"orders": orders}}))) + "\n")
+            return R.archived_orders(d)
+        acct, since = {"account_number": "ending-8530"}, lambda t: {"account_number": "ending-8530", "updated_at_gte": f"2026-12-21T{t}Z"}
+        full, gone = ("15:00:00", acct, [OPEN, TP]), dict(TP, state="cancelled")
+        state = lambda got: {o["id"][:4]: o["state"] for o in got[0]}
+        got = arch(full, ("16:00:00", since("14:50:00"), [gone]))
+        self.assertEqual((state(got), got[1][11:16]), ({"aaaa": "filled", "bbbb": "cancelled"}, "16:00"))
+        got = arch(full, ("16:00:00", since("14:50:00"), []), ("17:00:00", since("15:54:00"), [gone]))          # one after the other
+        self.assertEqual((state(got)["bbbb"], got[1][11:16]), ("cancelled", "17:00"))
+        for later in (("16:00:00", since("14:58:00"), [gone]),                                                  # starts under five minutes before
+                      ("16:00:00", since("15:30:00"), []),                                                      # a hole between the two
+                      ("16:00:00", dict(since("14:50:00"), states=["filled"]), []),                             # a filter hides changes
+                      ("16:00:00", {"account_number": "ending-0000", "updated_at_gte": "2026-12-21T14:50:00Z"}, []),
+                      ("16:00:00", since("14:50:00"), "error, output cut off")):
+            got = arch(full, later)
+            self.assertEqual((state(got)["bbbb"], got[1][11:16]), ("confirmed", "15:00"), later)                # the old time stays, so stale checks still refuse
+        self.assertEqual(arch(("16:00:00", since("14:50:00"), [gone])), (None, None))                           # no full list at all
 
     def test_cli(self):
         with tempfile.TemporaryDirectory() as d:

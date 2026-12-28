@@ -97,19 +97,27 @@ def mask(s):
         s = ACCT_FIELD.sub(lambda m: m.group(1) + "ending-" + m.group(2)[-4:], s)
     if "customer_approval_required" in s:
         s = SETTING.sub(lambda m: m.group(1) + "null", s)
-    return TOKEN.sub(lambda m: _redact(m.group(0)), s)
+    return TOKEN.sub(lambda m: _redact(m.group(0)), s) if private_word(s) else s
 
 
-def leaks(s):
-    """Reasons a masked string must not be written (empty list when clean)."""
+def private_word(s):
+    """True when a private token is anywhere in s. Each different word is looked at once."""
+    return any(_private_spans(t) for t in set(TOKEN.findall(s)))
+
+
+def fields(s):
+    """Account numbers and the approval setting left in s."""
     out = [f"account number ending {n[-4:]}" for n in KNOWN_ACCTS if n in s and whole(n).search(s)]
     if "account_number" in s and ACCT_FIELD.search(s):
         out.append("unmasked account_number field")
     if "customer_approval_required" in s and SETTING.search(s):
         out.append("broker approval setting")
-    if any(_private_spans(t) for t in TOKEN.findall(s)):
-        out.append("private name token")
     return out
+
+
+def leaks(s):
+    """Reasons a masked string must not be written (empty list when clean)."""
+    return fields(s) + (["private name token"] if private_word(s) else [])
 
 
 def result_text(c):
@@ -170,15 +178,15 @@ def load_day(path):
 
 
 def write_gz_text(path, text):
-    """Write gzip with mtime 0 and no stored name, and skip the write when the bytes
-    are unchanged, so re-runs do not rewrite every old day in git."""
-    data = gzip.compress(text.encode("utf-8"), mtime=0)
+    """Write gzip with mtime 0 and no stored name, and only when the text changed, so re-runs
+    do not pack every old day again."""
+    raw = text.encode("utf-8")
     if os.path.exists(path):
         with open(path, "rb") as f:
-            if f.read() == data:
+            if gzip.decompress(f.read()) == raw:
                 return
     with open(path, "wb") as f:
-        f.write(data)
+        f.write(gzip.compress(raw, mtime=0))
 
 
 def append_rows(path, header, rows, key):
@@ -275,32 +283,33 @@ def main():
                 q = r.get("quote") or {}
                 if q.get("symbol"):
                     eq.append({c: q.get(c, "") for c in EQ})
-    for recs in days.values():
-        for r in recs:
-            bad = leaks(json.dumps(r))
-            if bad:
-                sys.exit(f"refusing to write: {', '.join(bad)} in {r['tool']} {r['id']}")
-    counts = []
-    for (group, day), recs in sorted(days.items()):
-        os.makedirs(os.path.join(ARCH, group), exist_ok=True)
+    counts, text = [], {}
+    for (group, day), recs in sorted(days.items()):           # check every row of every day first, then write
         path = os.path.join(ARCH, group, f"{day}.jsonl.gz")
         allr = {i: r for i, r in load_day(path).items()
                 if r.get("tool") not in SKIP and i not in out_ids and not shows_holdings(r.get("input"))}
         for r in recs:
             allr[r["id"]] = r
-        for r in allr.values():
-            if isinstance(r.get("output"), str) and leaks(r["output"]):   # days saved before a mask existed
-                r["output"] = mask(r["output"])
-            bad = leaks(json.dumps(r))
+        lines = {}
+        for i, r in allr.items():
+            line, out = json.dumps(r), r.get("output")
+            bad = leaks(line)
+            if isinstance(out, str) and (bad or fields(out)):  # days saved before a mask existed
+                r["output"] = mask(out)
+                line = json.dumps(r)
+                bad = leaks(line)
+            lines[i] = line
             if bad:
                 sys.exit(f"refusing to write: {', '.join(bad)} in {path} {r['tool']} {r['id']}")
-        write_gz_text(path, "".join(json.dumps(r) + "\n"
-                                    for r in sorted(allr.values(), key=lambda r: r["ts_utc"])))
+        text[path] = "".join(lines[r["id"]] + "\n" for r in sorted(allr.values(), key=lambda r: r["ts_utc"]))
         by = {}
         for r in allr.values():
             by[r["tool"]] = by.get(r["tool"], 0) + 1
         for tool, n in sorted(by.items()):
             counts.append({"date": day, "group": group, "tool": tool, "calls": n})
+    for path, t in text.items():
+        os.makedirs(os.path.dirname(path), exist_ok=True)
+        write_gz_text(path, t)
     os.makedirs(ARCH, exist_ok=True)
     n_oq = append_rows(os.path.join(ARCH, "option_quotes.csv.gz"), OQ, oq, ["instrument_id", "updated_at"])
     n_oi = append_rows(os.path.join(ARCH, "option_instruments.csv.gz"), ["id", "symbol", "expiration_date", "type", "strike", "state"], oi, ["id"])

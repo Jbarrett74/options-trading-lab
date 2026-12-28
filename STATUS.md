@@ -10,16 +10,18 @@
 3. $60 max loss per trade and $200 total open, "bigger budget 60 and 200" (12/13). Claude picks the size inside that (12/22).
 4. A yes before every real order (12/13, again 12/19). The 12/15 exception for a strategy that passes is unused, and Claude asks again before using it.
 5. Every pitch is checked against the open trades first (12/19).
-6. Daily map and daily tests on SPY only, ten new ideas a day (12/15). Gamma checks stay in (12/13). Since 12/27 the kinds closest to an edge go first: "start testing those more frequently".
+6. Gamma checks stay in (12/13), map on SPY only, ten new ideas a day (12/15). Since 12/27 the kinds closest to an edge go first: "start testing those more frequently". Claude's reading: on other names too.
 7. Save every data pull and keep the trade ledger current (12/18, 12/7).
 8. A swarm on every task, Claude's own work included (12/22).
 9. "you have to be profitable for me" (12/18).
 10. One idea every market day, any big, heavily traded stock or fund, two small trades at once. "Make the three changes", "yes" (12/23). Since 12/25 also one line a day on the best one-day trade: "updates every single fucking day for short-term jumps".
 
+11. Skills for what gets asked most, with "the skills from the git hub repo" behind them (12/27). Playbook, section 8.
+
 Who set each rule, Claude's own ones included: paper_trading/real_rules.md.
 
 ## 2. Open real trades (account ending 8530)
-Last checked live 2026-12-27 6:22pm ET, no fills. Open risk $352.06 at cost with real fees. Over the $200 on purpose (trade B), so no new trade fits until B is closed.
+Last checked live 2026-12-27 8:18pm ET, no fills. Open risk $352.06 at cost with real fees. Over the $200 on purpose (trade B), so no new trade fits until B is closed.
 
 **A. IWM 253/251 put spread, exp Fri 1/15/2027, x1. Needs IWM to fall.**
 - Paid 0.55 on 12/15, most it can lose $55.04. Makes money at expiry only with IWM under 252.45. Sell order working at 1.10 GTC (6b217f14), about +$55 if it fills.
@@ -39,28 +41,27 @@ Last checked live 2026-12-27 6:22pm ET, no fills. Open risk $352.06 at cost with
 From Robinhood executions, checked trade by trade on 2026-12-22, the IWM call added 12/24. [Certain]
 - Seven closed trades, four wins and three losses: KKR +65, RGTI +35, NU -14, SPY put spread +44, SPY call -28, NVDA -76, IWM call +17. Total +$43 before fees.
 - With both open trades at Thursday's closing quotes (12/24), about +$3 to -$8 all time.
-- The last close was a win (12/24), so no losing streak now.
-- Every fill: paper_trading/real_trades.csv, readable in paper_trading/scorecard.md. Deposits: not found.
+- The last close was a win (12/24), no losing streak.
+- Every fill: paper_trading/real_trades.csv, paper_trading/scorecard.md. Deposits: not found.
 
 ## 4. What the testing says
-- Nothing has passed every gate in desk/PREREG.md. The registries (desk/registry.csv and desk/results) hold 568 rows, 544 variants, 347 of them priced as option trades. [Certain]
+- Nothing has passed every gate in desk/PREREG.md. The registries (desk/registry.csv, desk/results) hold 575 rows, 551 variants, 347 of them priced as option trades. [Certain]
 - So every real trade is a bet with no proven edge. Say so in every pitch.
 - Sell rule (12/23, 196 calls at real prices): keep +50%. desk/results/exit_rule.md
-- Daily ideas, odds and results: desk/ideas.csv. All skip so far. The tool has not shown it can pick winners. desk/results/idea_odds_check.md
-- One-day trades (12/25, 56 rules, modeled): none holds up. desk/results/one_day_jump.md
-- Kalshi 15-minute Bitcoin (12/25, 56 rules): none makes money. desk/results/kalshi_btc15m.md
-- Kinds that came closest, on new data (12/27, 18 versions): all fail. The daily idea no longer looks for cheap-looking options, they paid no better. desk/results/closest_kinds.md, next tests: top of desk/notes/idea_backlog.md
-- Options before an earnings report (12/27, real prices): none of 12 versions passes. Never hold through a report stays. desk/results/earnings_run.md
-- Picking stocks by 12 chart rules (12/27): none helps. desk/results/stock_pick.md
+- Daily ideas, odds and results: desk/ideas.csv. All skip so far. The tool is not proven. desk/results/idea_odds_check.md
+- One-day trades (56 rules) and Kalshi 15-minute Bitcoin (56 rules), 12/25: none makes money. desk/results/one_day_jump.md, desk/results/kalshi_btc15m.md
+- Kinds that came closest, on new data (12/27, 18 versions): all fail. desk/results/closest_kinds.md, next tests: top of desk/notes/idea_backlog.md
+- Options before an earnings report (12/27, 12 versions): none passes. Never hold through a report stays. desk/results/earnings_run.md
+- Picking stocks by 12 chart rules, or after a report with the GitHub skill's grade (12/27): none helps. desk/results/stock_pick.md, desk/results/after_report.md
 - Monday 12/28: pass at Thursday's prices. desk/notes/2026-12-27_scan.md, run notes desk/notes/2026-12-25_monday_and_bitcoin.md
-- NVDA Monday: weak lean up, gone by 7:42pm Sunday. No trade, check at 9am. desk/notes/2026-12-27_nvda.md
+- NVDA Monday: called slightly up at 6:26pm Sunday, down 0.9% by 8:18pm. Check at 9am, score in desk/calls.csv. desk/notes/2026-12-27_nvda.md
 - Gamma: 8 SPY mornings logged of 100 needed.
 
 ## 5. Waiting on the user
-Ask again only on a date set above, when a fact changes, or when the user brings it up.
-- Make the GitHub repo private. Claude is holding the 12/19 audit branch until then, which is Claude's call. The user said to push it (12/20).
+Ask again only on a date above, when a fact changes, or when the user brings it up.
+- Make the GitHub repo private. Claude holds the 12/19 audit branch until then, Claude's call. The user said to push it (12/20).
 - Two things Claude changed without asking: the weekly stop ($60 to $120) and the exception that let a second trade open next to the IWM spread. Told 12/22. Keep or change.
-- Private items: the user's desk artifact (find it with list_artifacts), collection "notes", document "private-open-items".
+- Private items: the user's desk artifact, collection "notes", document "private-open-items".
 
 ## 6. Dates
 - Closed Fri 1/1 and Mon 1/18. The China chip bill becomes law 1/1 or 1/2 unsigned, which can move CoreWeave.

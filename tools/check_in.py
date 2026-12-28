@@ -1,0 +1,301 @@
+"""Every open real trade in plain numbers, from the newest saved pulls. Reads only, never calls the broker.
+
+    python3 tools/check_in.py --pulls                                 the calls to make first, with the ids filled in
+    python3 tools/archive_pulls.py && python3 tools/check_in.py       the numbers
+    python3 tools/check_in.py --odds                                  also holding against selling now, single calls and puts
+
+It prints the time and the next sessions, then for each trade what it sells for now, the result if sold now, the working sell
+order and the last sell day, then the open risk against the limit, the loss pause and the all-time result.
+Sell price: the bid for what we own, the ask for what we sold. Fees: $0.02 per contract per leg each way, what Robinhood
+charges. --odds uses tools/idea_odds.py and $0.04. Exit codes: 0 printed, 2 positions or orders missing.
+"""
+import argparse, glob, gzip, json, os, sys
+from datetime import datetime, timedelta, timezone
+
+import pandas as pd
+
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+import build_snapshot as B
+import idea_odds as I
+import reconcile as R
+
+ET, FEE = R.ET, 0.02
+ARCH = os.path.join(R.ROOT, "data", "archive")
+
+
+def when(t):
+    t = R.utc(t).astimezone(ET)
+    return f"{t:%a} {t.month}/{t.day} {t.hour % 12 or 12}:{t:%M}{'am' if t.hour < 12 else 'pm'} ET"
+
+
+def last_equity(symbols, arch=ARCH, files=6):
+    """{symbol: dict(price, time, regular, close, close_date, bid, ask)}. The newest trade wins, in or outside regular hours."""
+    out = {}
+    for path in sorted(glob.glob(os.path.join(arch, "robinhood", "*.jsonl.gz")), reverse=True)[:files]:
+        for line in gzip.open(path, "rt"):
+            if '"get_equity_quotes"' not in line[:300]:
+                continue
+            try:
+                rows = I.payload(json.loads(line)["output"])["results"]
+            except (KeyError, TypeError, ValueError):
+                continue
+            for x in rows:
+                q = (x or {}).get("quote") or {}
+                got = [(R.utc(q[t]), float(q[p]), reg) for p, t, reg in (("last_trade_price", "venue_last_trade_time", True),
+                       ("last_non_reg_trade_price", "venue_last_non_reg_trade_time", False)) if q.get(p) and q.get(t)]
+                s = q.get("symbol")
+                if s in symbols and got:
+                    t, p, reg = max(got)
+                    if s not in out or t >= out[s]["time"]:
+                        num = lambda k: float(q[k]) if q.get(k) else None  # noqa: E731
+                        out[s] = dict(price=p, time=t, regular=reg, close=num("adjusted_previous_close"), close_date=q.get("previous_close_date"),
+                                      bid=num("bid_price"), ask=num("ask_price"), day_price=num("last_trade_price"))
+        if set(symbols) <= set(out):
+            break
+    return out
+
+
+def pulls(symbol, arch=ARCH, files=6):
+    """{interval: [bar]} for one stock from the last saved files, gap fill left out, times as aware datetimes. Daily bars are
+    regular hours, 5minute and hour bars all day."""
+    out = {}
+    for path in sorted(glob.glob(os.path.join(arch, "robinhood", "*.jsonl.gz")))[-files:]:
+        for line in gzip.open(path, "rt"):
+            if '"get_equity_historicals"' not in line[:300] or f'"{symbol}"' not in line[:2000]:
+                continue
+            r = json.loads(line)
+            i = r.get("input") or {}
+            key, bounds = i.get("interval"), i.get("bounds") or "regular"
+            if i.get("adjustment_type", "split") != "split" or bounds != ("regular" if key == "day" else "all_day_trading"):
+                continue
+            try:
+                res = I.payload(r["output"])["results"]
+            except (KeyError, TypeError, ValueError):
+                continue
+            for x in res:
+                if x.get("symbol") == symbol:
+                    out.setdefault(key, {}).update((b["begins_at"], b) for b in x["bars"] if not b.get("interpolated"))
+    f = float
+    return {k: [dict(t=R.utc(t), open=f(b["open_price"]), close=f(b["close_price"]), high=f(b["high_price"]), low=f(b["low_price"]),
+                     volume=f(b.get("volume") or 0)) for t, b in sorted(v.items())] for k, v in out.items()}
+
+
+def sessions(now, days=16):
+    """(open now?, first session still to finish, closed weekdays, early closes) for the next days."""
+    d = now.astimezone(ET).date()
+    s = I.mcal.get_calendar("NYSE").schedule(start_date=d, end_date=d + timedelta(days=days))
+    rows = [(i.date(), a.to_pydatetime(), b.to_pydatetime()) for i, a, b in zip(s.index, s["market_open"], s["market_close"])]
+    have = {r[0] for r in rows}
+    shut = [x for x in (d + timedelta(days=k) for k in range(days + 1)) if x.weekday() < 5 and x not in have]
+    early = [(r[0], r[2].astimezone(ET)) for r in rows if r[2].astimezone(ET).hour < 16]
+    ahead = [r for r in rows if r[2] > now]
+    return bool(ahead and ahead[0][1] <= now), ahead[0], shut, early
+
+
+def worth(legs, quotes):
+    """(what it sells for now, middle price, oldest quote time) per share, or None when a leg has no quote."""
+    sell = mid = 0.0
+    times = []
+    for l in legs:
+        q = quotes.get(l.get("instrument_id"))
+        if not q:
+            return None
+        k = 1 if l["side"] == "long" else -1
+        sell += q["bid"] if k > 0 else -q["ask"]
+        mid += k * (q["bid"] + q["ask"]) / 2
+        times.append(q["updated_at"])
+    return round(sell, 4), round(mid, 4), min(times)
+
+
+def result(price, paid, qty, legs):
+    """Dollars made or lost after fees both ways."""
+    return round((price - paid) * 100 * qty - 2 * FEE * legs * qty, 2)
+
+
+def pause(closed, rules, now):
+    """(paused?, realized this week, losses in a row now)."""
+    day = lambda c: R.utc(c["closed_at"]).astimezone(ET).date()  # noqa: E731
+    today = now.astimezone(ET).date()
+    monday = today - timedelta(days=today.weekday())
+    week = sum(c["pnl"] for c in closed if monday <= day(c) <= today)
+    streak = 0
+    for c in sorted(closed, key=lambda c: c["closed_at"], reverse=True):
+        if c["pnl"] >= 0:
+            break
+        streak += 1
+    k = rules["kill_switch"]
+    return week <= -k["weekly_realized_loss"] or streak >= k["loss_streak"], round(week, 2), streak
+
+
+def hold_or_sell(p, quote, spot, sell_at, now, arch=ARCH):
+    """How often the sell price is reached by the last sell day. First at the option's own price, which takes no view, then from the
+    stock's past moves when it has 20 separate stretches of that length. CoreWeave had 4 and they said 77 to 87%, where an outside
+    recheck said about 60% (desk/notes/2026-12-24_big_trade_search.md)."""
+    bars = pulls(p["ticker"], arch).get("day")
+    if not bars or not spot:
+        return "  Odds: not found, pull get_equity_historicals (day, five years) for the stock."
+    b = pd.DataFrame(bars)[["high", "low", "close"]].set_index(pd.to_datetime([x["t"].date() for x in bars]))
+    is_open, close = I.last_close(now)
+    at, reports = now if is_open else close, I.load_reports(os.path.join(arch, "robinhood")).get(p["ticker"], [])
+    c = dict(symbol=p["ticker"], kind={"C": "call", "P": "put"}[p["legs"][0]["right"]], strike=p["legs"][0]["strike"], expiry=p["expiry"],
+             sell_by=str(I.sell_day(p["expiry"])), spot=spot, bid=quote["bid"], ask=quote["ask"], sell_at=sell_at, reports=reports,
+             earnings="none" if p["ticker"] in I.FUNDS or p["ticker"] in I.rules()["allowed_tickers"] else
+             next((d for d in reports if d >= str(at.astimezone(ET).date())), None), dividend=I.load_dividends(os.path.join(arch, "robinhood")).get(p["ticker"]))
+    try:
+        j = I.judge(c, b, at)
+    except ValueError as e:
+        return f"  Odds: not found ({e})."
+    fair, rest = I.fair_chance(j, j["days"])
+    diff = 100 * (fair * sell_at + (1 - fair) * rest - quote["bid"])
+    out = (f"  Odds at a fair option price: reaches {sell_at:.2f} by the last sell day about {100 * fair:.0f}% of the time, else ends near {rest:.2f} on average. "
+           f"Holding is then worth {money(diff)} against selling now, so close to even.")
+    ways = [v for v in [x for x, _ in j["odds"].values()] + list(j["now"].values()) if v]
+    n = min((v[3] for v in ways), default=0) // j["sessions"]
+    if n < 20:
+        return out + f"\n  Odds from its own past: not used, only about {n} separate stretches since {bars[0]['t'].date()}."
+    hit, diff = [100 * v[0] for v in ways], [v[1] + 100 * (c["ask"] - c["bid"]) + 2 * I.FEE for v in ways]
+    return out + (f"\n  Odds from its own past: {min(hit):.0f} to {max(hit):.0f}%, holding {money(min(diff))} to {money(max(diff))} against selling now "
+                  f"(about {n} separate stretches since {bars[0]['t'].date()}).")
+
+
+def actions(path=os.path.join(R.ROOT, "STATUS.md")):
+    return [l.strip("- \n") for l in open(path) if "ACTION:" in l] if os.path.exists(path) else []
+
+
+def money(x):
+    return f"{'-' if x < 0 else '+'}${abs(x):,.2f}"
+
+
+def calls(arch=ARCH):
+    """The pulls a check-in needs, with ids and dates filled in from the last saved ones."""
+    try:
+        orders, positions, _, _, as_of = R.load_archive_inputs(os.path.join(arch, "robinhood"))
+    except ValueError:
+        return "get_accounts, then get_option_positions (nonzero true) and get_option_orders (account number only) for the account ending 8530."
+    held = [p for p in positions if float(p.get("quantity") or 0)]
+    start = (R.utc(R.archived_orders(os.path.join(arch, "robinhood"))[1]) - timedelta(minutes=10)).strftime("%Y-%m-%dT%H:%M:%SZ")
+    return "\n".join([
+        "Account number: get_accounts, the one ending 8530. In one turn:",
+        "  get_option_positions   nonzero true",
+        f"  get_option_orders      updated_at_gte {start}, nothing else (every change since the last pull)",
+        f"  get_option_quotes      {', '.join(p['option_id'] for p in held) or 'none open'}",
+        f"  get_equity_quotes      {', '.join(sorted({p['chain_symbol'] for p in held} | {'SPY'}))}",
+        "For --odds also, one call per stock with a single call or put: get_equity_historicals (interval day, start five years back),",
+        "  get_earnings_results, get_equity_fundamentals. The saved ones count for six files.",
+        "Then: python3 tools/archive_pulls.py && python3 tools/check_in.py"])
+
+
+def open_trades(arch=ARCH, ledger=R.LEDGER):
+    """(open trades with the contract id in every leg, newest option quotes, the reconcile result, time of the pull)."""
+    orders, positions, equity, history, as_of = R.load_archive_inputs(os.path.join(arch, "robinhood"))
+    rec = R.reconcile(orders, positions, R.read_ledger(ledger), equity, history, None, json.load(open(R.RULES)))
+    ids = {p["option_id"] for p in positions if float(p.get("quantity") or 0)}
+    facts = B.contract_facts(ids, os.path.join(arch, "option_instruments.csv.gz"))
+    for p in rec["snapshot_fragment"]["positions"]:
+        for l in p["legs"]:
+            l["instrument_id"] = next((i for i, f in facts.items() if (f["symbol"], f["expiry"], f["strike"], f["right"]) ==
+                                       (p["ticker"], p["expiry"], l["strike"], l["right"])), None)
+    return rec["snapshot_fragment"]["positions"], B.latest_quotes(ids, os.path.join(arch, "option_quotes.csv.gz")), rec, as_of
+
+
+def sell_orders(rec, p):
+    """The working sell orders of one open trade."""
+    return [o for o in rec["snapshot_fragment"]["working_orders"] if o["ticker"] == p["ticker"] and o["effect"] == "close" and
+            {l["strike"] for l in o["legs"]} == {l["strike"] for l in p["legs"]}]
+
+
+def named(p):
+    return f"{p['ticker']} {'/'.join(format(l['strike'], 'g') for l in p['legs'])} " + {"C": "call", "P": "put"}[p["legs"][0]["right"]] + (" spread" if len(p["legs"]) > 1 else "")
+
+
+def what_if(arch=ARCH, ledger=R.LEDGER):
+    """[(trade, lines of the what-if table)] for every open trade, see tools/what_if.py."""
+    import what_if as W
+    trades, quotes, rec, _ = open_trades(arch, ledger)
+    out = []
+    for p in trades:
+        legs = [dict(l, bid=quotes[l["instrument_id"]]["bid"], ask=quotes[l["instrument_id"]]["ask"], time=quotes[l["instrument_id"]]["updated_at"])
+                for l in p["legs"] if l["instrument_id"] in quotes]
+        mine = sell_orders(rec, p)
+        out.append((f"{named(p)}, expires {p['expiry']}", W.one(p["ticker"], legs, p["expiry"], p["net_debit"], p["qty"], I.sell_day(p["expiry"]),
+                                                                    mine[0]["limit"] if mine else None, arch) if len(legs) == len(p["legs"]) else ["  What if: a price is missing, pull get_option_quotes."]))
+    return out
+
+
+def report(now=None, arch=ARCH, ledger=R.LEDGER, odds=False):
+    now = now or datetime.now(timezone.utc)
+    out = []
+    is_open, nxt, shut, early = sessions(now)
+    out.append(f"Now {when(now)}. Market {'OPEN' if is_open else 'closed'}, {'closes' if is_open else 'next opens'} {when(nxt[2] if is_open else nxt[1])}.")
+    out.append("Next 16 days: closed " + (", ".join(f"{d:%a} {d.month}/{d.day}" for d in shut) or "no weekday") +
+               (". Early close " + ", ".join(when(t) for _, t in early) if early else ". No early close") + ".")
+    trades, quotes, rec, as_of = open_trades(arch, ledger)
+    rules, age = json.load(open(R.RULES)), (now - R.utc(as_of)).total_seconds() / 60
+    out.append(f"Positions and orders pulled {when(as_of)}" + (f", {age / 60:.0f} HOURS AGO: pull them again before saying anything." if age > 60 else "."))
+    spots = last_equity({p["ticker"] for p in trades}, arch)
+    low = high = risk = 0.0
+    for p in trades:
+        n, q, paid = len(p["legs"]), p["qty"], p["net_debit"]
+        cost = round(paid * 100 * q + FEE * n * q, 2)
+        risk += cost
+        exp = datetime.fromisoformat(p["expiry"]).date()
+        out.append(f"\n{named(p)}, expires {exp:%a} {exp.month}/{exp.day}/{exp.year}, x{q}. Paid {paid:.2f}, most it can lose ${cost:,.2f}.")
+        s = spots.get(p["ticker"])
+        if s:
+            ch = f", {100 * (s['price'] / s['close'] - 1):+.1f}% from the {s['close_date']} close" if s["close"] else ""
+            out.append(f"  Stock {s['price']:.2f} at {when(s['time'])}{'' if s['regular'] else ' (outside regular hours)'}{ch}.")
+        w = worth(p["legs"], quotes)
+        if w:
+            a, b = result(w[0], paid, q, n), result(w[1], paid, q, n)
+            low, high = low + a, high + b
+            old = is_open and (now - R.utc(w[2])).total_seconds() > 900
+            out.append(f"  Sells for {w[0]:.2f} now, middle {w[1]:.3f}: {money(a)} if sold, {money(b)} at the middle. Quote from {when(w[2])}" +
+                       (", TOO OLD, pull it again." if old else "." if is_open else ", the market is closed."))
+        else:
+            low = high = float("nan")
+            out.append("  Price: not found, pull get_option_quotes for every leg (python3 tools/check_in.py --pulls).")
+        mine = sell_orders(rec, p)
+        for o in mine:
+            up = 100 * (o["limit"] / w[0] - 1) if w and w[0] > 0 else None
+            far = "" if up is None else f", {up:.0f}% above what it sells for now" if up < 300 else ", far above what it sells for now"
+            out.append(f"  Sell order working at {o['limit']:.2f} ({o['id']}){far}. {money(result(o['limit'], paid, q, n))} if it fills.")
+        if not mine:
+            out.append("  No sell order working.")
+        if odds and n == 1 and w:
+            out.append(hold_or_sell(p, quotes[p["legs"][0]["instrument_id"]], (s or {}).get("day_price"), mine[0]["limit"] if mine else
+                                    round(paid * 1.5 + 0.0049, 2), now, arch))
+        elif odds:
+            out.append("  Odds: not found, the tool prices single calls and puts only.")
+        d = I.sell_day(p["expiry"])
+        out.append(f"  Last sell day by the three-session rule: {d:%a} {d.month}/{d.day}. A date in STATUS.md wins.")
+    cap = rules["total_open_risk"]
+    out.append(f"\nOpen risk ${risk:,.2f} against a ${cap:.0f} limit. " + (f"Room for ${cap - risk:,.2f} more." if risk < cap else "No room for a new trade."))
+    stop, week, streak = pause(rec["closed_trades"], rules, now)
+    out.append(f"Loss pause: {'ON, no new trades this week' if stop else 'off'} (this week {money(week)} realized, {streak} losses in a row).")
+    got = rec["numbers"]["realized_gross"]
+    wins = sum(c["pnl"] > 0 for c in rec["closed_trades"])
+    out.append(f"Closed trades: {len(rec['closed_trades'])}, {wins} won, {money(got)} before fees. With the open ones: " +
+               (f"{money(got + low)} if sold now, {money(got + high)} at the middle." if low == low else "not found, a price is missing."))
+    bad = [f["message"] for f in rec["findings"] if f["severity"] == "block"]
+    out.append("Ledger against Robinhood: " + ("matches." if rec["status"] == "clean" else "DOES NOT MATCH: " + " | ".join(bad)))
+    out += [f"  To fix: {f['message']}" for f in rec["findings"] if f["severity"] == "warn"][:3]
+    out += ["\nDated questions in STATUS.md:"] + [f"- {a}" for a in actions()]
+    return "\n".join(out)
+
+
+def main(argv=None):
+    ap = argparse.ArgumentParser(description=__doc__.split("\n")[0])
+    ap.add_argument("--pulls", action="store_true", help="print the calls to make first")
+    ap.add_argument("--odds", action="store_true", help="also holding against selling now")
+    ap.add_argument("--now", help="ISO time, for tests")
+    a = ap.parse_args(argv)
+    try:
+        print(calls() if a.pulls else report(R.utc(a.now) if a.now else None, odds=a.odds))
+    except ValueError as e:
+        print(f"inputs missing: {e}. Pull positions and orders, then run tools/archive_pulls.py.", file=sys.stderr)
+        return 2
+    return 0
+
+
+if __name__ == "__main__":
+    sys.exit(main())

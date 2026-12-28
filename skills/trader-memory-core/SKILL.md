@@ -28,7 +28,7 @@ Phase 1 supports single-ticker theses: dividend_income, growth_momentum, mean_re
 
 ### How to invoke the CLI
 
-Use the stdlib-only launcher `trader_memory_cli.py` for all CLI work. It transparently routes through `uv run --project <repo>` when `uv` is available, so the repo's pinned `jsonschema` is reachable even from a foreign cwd or from `python3` with no global `jsonschema` (e.g. cron / Hermes profile runs):
+Use the stdlib-only launcher `trader_memory_cli.py` for store, ingest and review commands. In a repository checkout with `pyproject.toml`, it routes through `uv run --project <repo>` when `uv` is available, so project dependencies are reachable even from a foreign cwd (e.g. cron / Hermes profile runs). A plugin or extracted `.skill` uses its adjacent scripts with the current Python interpreter; having `uv` on PATH does not switch it into an unrelated project:
 
 ```bash
 # From inside the repo
@@ -42,15 +42,13 @@ python3 "$CLAUDE_TRADING_SKILLS_REPO/skills/trader-memory-core/scripts/trader_me
 
 Subcommands: `store` → `thesis_store.py`, `ingest` → `thesis_ingest.py`, `review` → `thesis_review.py`. Everything after the subcommand is forwarded verbatim, so existing argument flags (`--state-dir`, `transition`, `open-position`, etc.) work unchanged.
 
-If the launcher reports that `jsonschema` is not importable AND `uv` is not on `PATH`, the actionable fixes (in priority order) are:
+For a plugin or extracted `.skill`, install its `requirements.txt` into the Python interpreter used to invoke the launcher. The direct-interpreter path checks both `jsonschema` and `PyYAML`; missing dependencies return exit 3 with installation guidance. For example:
 
-1. Install `uv` (https://docs.astral.sh/uv/) and re-run the launcher.
-2. Install the project's dependencies into the current interpreter:
-   ```bash
-   uv pip install -e /path/to/claude-trading-skills
-   # or, as a last resort:
-   python3 -m pip install jsonschema
-   ```
+```bash
+python3 -m pip install -r /path/to/trader-memory-core/requirements.txt
+```
+
+To use a repository environment instead, install `uv` (https://docs.astral.sh/uv/) and set `CLAUDE_TRADING_SKILLS_REPO` to a checkout containing `pyproject.toml`. This explicit override selects that repository's target scripts. Without uv, the launcher checks dependencies and uses the current interpreter.
 
 Do **not** treat the thesis store as unavailable and do **not** mutate `state/theses/*.yaml` by hand to work around a missing dependency — schema validation is part of thesis state integrity.
 
@@ -63,13 +61,41 @@ registration does not import a raw position: use validated futures attachment or
 
 When both initial prices are supplied, they must be finite numeric/non-bool
 values. Positive initial stop > positive entry is rejected at manual ingest,
-shares-report attachment and equity activation (using the actual fill). Absent
+shares-report attachment and default equity activation (using the actual fill). Absent
 optional pairs and existing finite nonpositive-price behavior remain compatible.
 Do not apply this initial-entry rule to an ACTIVE/PARTIALLY_CLOSED long's stop:
 a profitable long may update its stop above original entry. Manual source prices
 remain provenance only; authoritative fills still come from `open-position`.
+Registration, ingest and `update()` reject NaN and ±Infinity in the planned
+target, stop and take-profit fields. JSON ingest logs the record and skips it;
+bulk CSV registers nothing.
 For a backfill with a profit-protecting stop, open the long with its initial stop,
 then update the current stop after activation.
+
+For a real long that gaps and fills below its planned stop, keep the default
+refusal unless explicitly acknowledging the actual fill with
+`open-position --allow-gap-fill` (API: `allow_gap_fill=True`). This opt-in only
+bypasses the positive fill-below-positive-stop geometry guard for equity;
+SHORT intent, invalid prices/quantities/state and all ingest/attachment validation
+still refuse. Futures reject this equity-only option. A normal/equal fill adds
+no gap annotation. The flag must be a Python bool in API calls.
+The acknowledgement still requires a share count: pass `--shares` or attach a sized position.
+
+Preserve the target, planned stop, sizing audit fields and provenance. Store the
+actual fill and append a `gap fill acknowledged` entry to the protected ACTIVE
+`status_history.reason`, including exact actual fill and stop values. A supplied
+reason must remain a string. This audit survives later stop changes; inspect
+status history when reviewing the gap. Closing/trimming uses the actual fill
+for long-side P&L. This records a fill that already occurred, not approval to
+open a new trade or retain a breached stop. Planned sizing fields are not
+recalculated by this acknowledgement.
+
+```bash
+python3 skills/trader-memory-core/scripts/trader_memory_cli.py store \
+  --state-dir state/theses/ open-position <id> \
+  --actual-price 88 --actual-date 2026-11-01 --shares 10 \
+  --allow-gap-fill --reason "record actual broker fill"
+```
 
 Explicit legacy short equity records (a SHORT word or a bare SELL, such as SELL_SHORT, Short position or SELL; labels such as Sell to close stay long) are refused before new
 accounting or MAE/MFE calculations. CLOSED/INVALIDATED legacy shorts can produce
@@ -167,6 +193,14 @@ python3 skills/trader-memory-core/scripts/trader_memory_cli.py store \
 
 Filter by `--ticker`, `--status`, or `--type`.
 
+For `core-portfolio-weekly`, run the standalone
+`scripts/export_memory_positions.py` on a frozen store. Follow the
+[reconciliation export guide](references/reconciliation-export.md) to map every
+ACTIVE and PARTIALLY_CLOSED thesis to one verified account alias. The export
+uses remaining equity shares, including fractional balances after trims.
+Check the result against the broker snapshot from the same instant before
+allocation review. Stop on any discrepancy. The export leaves memory unchanged.
+
 ### 3. Update — Transition, attach position, link reports
 
 Each lifecycle operation is available **both** as a Python function and as a
@@ -188,10 +222,14 @@ Python: `thesis_store.transition(state_dir, thesis_id, "ENTRY_READY", reason, ev
 
 ```bash
 python3 .../trader_memory_cli.py store --state-dir state/theses/ open-position <id> \
-  --actual-price 142.10 --actual-date 2026-05-02 [--shares 7.86] [--event-date 2026-05-02]
+  --actual-price 142.10 --actual-date 2026-05-02 --shares 7.86 [--event-date 2026-05-02]
 ```
 
-`--shares` accepts **fractional** quantities. Python:
+`--shares` is **required for an equity thesis** unless `attach-position` already
+recorded a share count; otherwise `open-position` exits 1 with
+`ERROR: open_position() requires a share count ...` and nothing is saved.
+ACTIVE theses recorded before this check without shares still close on the
+legacy per-share path. `--shares` accepts **fractional** quantities. Python:
 `thesis_store.open_position(state_dir, thesis_id, actual_price, actual_date, shares=..., event_date=...)`.
 `shares` (and `shares_remaining`, when present) must be a **finite, positive
 number no greater than 10<sup>12</sup>** (a sanity bound, not an economic
@@ -203,6 +241,9 @@ report) are rejected with a clean error at save time, on `open-position`,
 For a **futures** thesis, use `--contracts` instead of `--shares` (see
 "Futures positions" below) — if `attach-futures-position` already populated
 the position, omit `--contracts` and only pass `--actual-price`/`--actual-date`.
+
+`store doctor` validates file/index consistency, prints a JSON report, and exits 1
+when `ok` is false or the state directory is missing or not a directory.
 
 **Trim — partial close** (ACTIVE/PARTIALLY_CLOSED → PARTIALLY_CLOSED, or →
 CLOSED when the whole remainder is sold):
@@ -256,7 +297,7 @@ python3 .../trader_memory_cli.py store --state-dir state/theses/ attach-position
   --report reports/position_report.json
 ```
 
-Python: `thesis_store.attach_position(state_dir, thesis_id, report_path)` to link position sizing data. Validates that the report mode is "shares" (not budget).
+Python: `thesis_store.attach_position(state_dir, thesis_id, report_path)` to link position sizing data. Validates that the report mode is "shares" (not budget) and that the report contains no NaN or ±Infinity.
 
 #### Futures positions (contracts / multiplier / direction)
 
@@ -335,7 +376,21 @@ python3 skills/trader-memory-core/scripts/trader_memory_cli.py review \
   --state-dir state/theses/ postmortem th_aapl_div_20260314_a3f1
 ```
 
-Generate a structured postmortem in `state/journal/`. If FMP API key is available, includes MAE/MFE (Maximum Adverse/Favorable Excursion) metrics.
+Generate a structured postmortem in `state/journal/`. MAE/MFE means Maximum Adverse/Favorable Excursion.
+
+The CLI postmortem command stays offline and does not calculate MAE/MFE. Values already stored are kept and shown; otherwise they stay null. For optional price-backed metrics, Python callers explicitly pass `FMPPriceAdapter()` as `price_adapter` to `thesis_review.generate_postmortem(...)` (or `compute_mae_mfe`). The adapter reads `FMP_API_KEY`, or accepts an explicit `api_key`, and uses this skill's generated client for the exact inclusive date range on FMP's stable full-history endpoint; there is no v3 fallback. Install `requirements.txt` first, including `requests`. Shared transport rules apply: 30-second request timeout, 0.3-second minimum interval within a client, one 60-second retry on HTTP 429, and redacted failure diagnostics. Each adapter call closes its owned session.
+
+Prices are sorted oldest first and clipped to the requested dates. The adapter prefers a supplied `adjClose`, otherwise uses `close`; it does not assert that a provider `close` is adjusted. Invalid dates, duplicate in-range dates, mismatched symbols, and nonnumeric/nonfinite/nonpositive prices are rejected. Empty history or failed/invalid evidence calculates no MAE/MFE and leaves the stored values unchanged (null if none); it is not a zero-excursion result.
+
+Record the lessons learned on a CLOSED or INVALIDATED thesis with `record-lessons`. This produces the `lessons_log_entry` of the `trade-memory-loop` lessons step; the text lands in `outcome.lessons_learned`.
+
+```bash
+python3 skills/trader-memory-core/scripts/trader_memory_cli.py store \
+  --state-dir state/theses/ record-lessons th_aapl_div_20260314_a3f1 \
+  --text "Sized too large into earnings; cut the position before the print."
+```
+
+Use `--file PATH` (UTF-8) instead of `--text` for multi-line text, and `--text="..."` when the text starts with `-`. If a lesson already exists the command refuses; pass `--append` to add a line or `--replace` to overwrite. Keep one plain paragraph per lesson, because lists and blank lines render as separate Markdown blocks in the monthly report. Re-run `review postmortem` afterwards to refresh the journal report; `review monthly-report --month YYYY-MM` lists the lessons under "Top Lessons".
 
 **Summary statistics:**
 
@@ -344,7 +399,7 @@ python3 skills/trader-memory-core/scripts/trader_memory_cli.py review \
   --state-dir state/theses/ summary
 ```
 
-Shows win rate, average P&L%, and per-type breakdown across all closed theses.
+Shows win rate, average P&L%, and per-type breakdown across all closed theses. A win has `outcome.pnl_dollars` above zero (`pnl_pct` when dollars are missing). Breakeven trades count in the total but not as wins. For an older record without a position, a zero `pnl_dollars` can be a rounded per-share gain, so the entry and exit prices decide (`pnl_pct` when a price is missing). Trades with `pnl_dollars` but no `pnl_pct`, such as an entry at price 0, are left out of all these figures and counted in `excluded_missing_pnl_pct` when nonzero. The monthly report uses the same rules.
 
 ## Output Format
 
@@ -405,3 +460,11 @@ thesis_store.validate_thesis(thesis)
 - `references/field_mapping.md` — Source skill → canonical field mapping
 - `schemas/thesis.schema.json` — JSON Schema for thesis validation
 - `../../examples/workflows/trade-memory-loop/sample-run-full-path/` — Worked end-to-end Plan → Trade → Record → Postmortem → Backtest → Journal example
+
+## Concurrent writers, index validation, and recovery
+
+All public thesis mutations and explicit `rebuild-index` use one advisory state-directory lock across read, fingerprint deduplication, validation and YAML/index writes. Threads and nested calls share the same lock; independent cooperating processes use POSIX flock or Windows byte-range locking. Directory aliases resolve to the same state path. Contention is bounded at 30 seconds and fails with an actionable error; wait for the other writer and retry. Leave the persistent `.lock` file in place: deleting or replacing it while writers run defeats coordination. The lock may create the directory/coordination file, but it does not repair business state implicitly.
+
+Existing corrupt JSON, unsupported index structure or non-mapping index entries are rejected before ordinary mutation writes a thesis YAML. Preserve the state directory, stop writers and use the explicit `store ... rebuild-index` recovery command after examining `doctor` output. Missing indexes retain the historical YAML fingerprint fallback; rebuild explicitly to restore lookup completeness. Doctor and rebuild accept already-stored legacy equity shorts for historical review/recovery, preserving their index visibility; new equity-short registration and unsupported accounting mutations remain prohibited.
+
+`doctor` takes the lock for existing writable directories to avoid observing a cooperating writer between its YAML and index replacements. It never creates a missing state directory; the CLI rejects a missing path. Read-only snapshots, including locations that reject coordination-file access, are inspected without taking a file lock or creating coordination metadata. Keep those snapshots stable during inspection. A busy writable lock and unrelated I/O failures still surface as errors. Individual files remain atomically replaced. This is local coordination among callers using this API, not a multi-file transaction or a crash/disk-failure rollback guarantee. Manual editors and other writers bypassing the API must not run concurrently; network/distributed filesystem lock behavior is outside this contract. After an interrupted save, inspect doctor and rebuild explicitly. No live account/API action is introduced.

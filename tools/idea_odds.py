@@ -1,11 +1,13 @@
 """Odds for one bought call or put with a +50% sale, from the stock's own past moves. No broker calls.
 
     python3 tools/idea_odds.py --saved [--log desk/ideas.csv --pick 1]                  daily run, see tools/idea_candidates.py
+    python3 tools/idea_odds.py --saved --closing                                        market shut: a plan from the closing quotes
     python3 tools/idea_odds.py --cands cands.json [--bars pull1.json ...] [--now TIME]
 
 --saved judges every stock or fund option quoted in the last 20 minutes, from the pulls saved by tools/archive_pulls.py, after
 leaving out those over the $60 limit, with a wide bid/ask gap or little open interest (paper_trading/real_rules.json).
 SPY, QQQ, IWM and any fund not in FUNDS below need --cands.
+--closing does the same with the option and stock prices of the last close, as if bought then. Nothing from it is logged or ordered.
 cands.json: [{"symbol": "NU", "kind": "call", "strike": 13.5, "expiry": "2027-01-15", "sell_by": "2027-01-12",
               "spot": 13.255, "bid": 0.35, "ask": 0.38, "id": "contract id"}]
 For a fund add "earnings": "none". For a stock the past and next report dates come from the saved get_earnings_results
@@ -47,7 +49,8 @@ import pandas_market_calendars as mcal
 from scipy.stats import norm
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
-sys.path.insert(0, ROOT)
+sys.path[:0] = [ROOT, os.path.join(ROOT, "skills", "position-sizer", "scripts")]
+from position_sizer import SizingParameters, calculate_kelly  # noqa: E402
 from quant.formulas import implied_vol  # noqa: E402
 
 ET, RATE, FEE = ZoneInfo("America/New_York"), 0.037, 0.04
@@ -163,32 +166,41 @@ def sell_day(expiry):
     return mcal.get_calendar("NYSE").schedule(start_date=e - timedelta(days=15), end_date=e).index[-4].date()
 
 
+def last_close(now):
+    """(is the market open?, the time of the last session close)."""
+    d = now.astimezone(ET).date()
+    s = mcal.get_calendar("NYSE").schedule(start_date=d - timedelta(days=12), end_date=d)
+    return any(a <= now < b for a, b in zip(s["market_open"], s["market_close"])), max(t.to_pydatetime() for t in s["market_close"] if t <= now)
+
+
 def rules():
     with open(os.path.join(ROOT, "paper_trading", "real_rules.json")) as f:
         return json.load(f)
 
 
-def saved_cands(now, minutes=20):
-    """(candidates, reasons for those left out) from the option and stock quotes saved in the last 20 minutes."""
-    R = rules()
+def saved_cands(now, minutes=20, close=None):
+    """(candidates, reasons for those left out) from the option and stock quotes saved in the last 20 minutes,
+    or with close, from today's saved quotes that carry the prices of that session close."""
+    R, at = rules(), close or now
     with gzip.open(os.path.join(ARCHIVE, "option_instruments.csv.gz"), "rt", newline="") as f:
         facts = {r["id"]: r for r in csv.DictReader(f)}
     newest = lambda tool, key: {r["quote"][key]: r["quote"] for _, _, d in saved(tool, now) for r in d["results"] if r.get("quote")}
     stocks, out, left = newest("get_equity_quotes", "symbol"), [], []
     for k, q in newest("get_option_quotes", "instrument_id").items():
         t, c = datetime.fromisoformat(q["updated_at"]), facts.get(k)
-        if now - t > timedelta(minutes=minutes) or not c or c["symbol"] in R["allowed_tickers"]:
+        if at - t > timedelta(minutes=minutes) or not c or c["symbol"] in R["allowed_tickers"]:
             continue
         s, bid, ask = stocks.get(c["symbol"]), float(q["bid_price"]), float(q["ask_price"])
+        seen = s and (s.get("venue_last_trade_time") if close else s["venue_bid_time"])
         name, cost, gap = f"{c['symbol']} {float(c['strike']):g} {c['type']}", 100 * ask + 2 * FEE, 200 * (ask - bid) / (ask + bid) if ask else 200
         why = (f"costs ${cost:.2f}" if cost > R["sleeves"]["small"]["max_loss"] else f"gap {gap:.1f}%" if bid <= 0 or gap > R["other_tickers"]["max_option_gap_pct"] + 1e-9
                else f"open interest {q['open_interest']}" if q["open_interest"] < R["other_tickers"]["min_open_interest"]
-               else "no stock price within 5 minutes" if not s or abs(t - datetime.fromisoformat(s["venue_bid_time"])) > timedelta(minutes=5) else "")
+               else "no stock price from that time" if not seen or abs((close or t) - datetime.fromisoformat(seen)) > timedelta(minutes=20 if close else 5) else "")
         if why:
             left.append(f"{name} ({why})")
             continue
         out.append({"symbol": c["symbol"], "kind": c["type"], "strike": float(c["strike"]), "expiry": c["expiration_date"], "bid": bid, "ask": ask,
-                    "sell_by": str(sell_day(c["expiration_date"])), "spot": (float(s["bid_price"]) + float(s["ask_price"])) / 2, "id": k, "earnings": "none" if c["symbol"] in FUNDS else None})
+                    "sell_by": str(sell_day(c["expiration_date"])), "spot": float(s["last_trade_price"]) if close else (float(s["bid_price"]) + float(s["ask_price"])) / 2, "id": k, "earnings": "none" if c["symbol"] in FUNDS else None})
     return out, left
 
 
@@ -232,6 +244,28 @@ def windows(c, bars, days, years, drift, closes, scale=False):
     return hit.mean(), res.mean(), res[~hit].mean() if (~hit).any() else float("nan"), len(st)
 
 
+def fair_chance(c, days, paths=40000, seed=1):
+    """(chance the bid reaches c["sale"] by the last day, average price when it does not) if the option is fairly priced: random
+    moves at its own implied volatility and no view on direction. days: years from now to each session close. Crossings between
+    two closes are counted with the Brownian bridge formula."""
+    call, v, half, rng = c["kind"] == "call", c["iv"], (c["ask"] - c["bid"]) / 2, np.random.default_rng(seed)
+    grid = np.exp(np.linspace(math.log(c["spot"] / 6), math.log(c["spot"] * 6), 4001))
+
+    def line(t):                                              # log of the stock price at which the bid is the sale price
+        p = price(c["kind"], grid, c["strike"], c["T"] - t, v) - half
+        return math.log(float(np.interp(c["sale"], p, grid) if call else np.interp(-c["sale"], -p, grid)))
+
+    x, still, t0, b0 = np.full(paths, math.log(c["spot"] - c.get("paid", 0))), np.ones(paths), 0.0, line(0.0)
+    for t in days:
+        dt, b1 = t - t0, line(t)
+        y = x + (RATE - v * v / 2) * dt + v * math.sqrt(dt) * rng.standard_normal(paths)
+        g0, g1 = ((b0 - x), (b1 - y)) if call else ((x - b0), (y - b1))
+        still *= np.where((g0 > 0) & (g1 > 0), 1 - np.exp(np.minimum(-2 * g0 * g1 / (v * v * dt), 0)), 0.0)
+        x, t0, b0 = y, t, b1
+    end = np.maximum(price(c["kind"], np.exp(x), c["strike"], c["T"] - days[-1], v) - half, 0)
+    return float(1 - still.mean()), float((still * end).sum() / still.sum()) if still.sum() else float("nan")
+
+
 def judge(c, bars, now):
     c = dict(c)
     if not c.get("earnings"):
@@ -269,7 +303,7 @@ def judge(c, bars, now):
     c["iv"] = implied_vol((c["bid"] + c["ask"]) / 2, c["spot"] - c["paid"], c["strike"], c["T"], RATE, c["kind"])
     if not c["iv"] or not math.isfinite(c["iv"]):
         raise ValueError("no implied volatility fits this quote")
-    c["sale"] = math.ceil(c["ask"] * 150 - 1e-9) / 100
+    c["sale"] = c.get("sell_at") or math.ceil(c["ask"] * 150 - 1e-9) / 100     # sell_at: the working order of an open trade
     c["cost"], c["sessions"], c["same_day"] = round(100 * c["ask"] + FEE, 2), len(days), same_day
     c["reported"] = report_days(bars, [pd.Timestamp(d) for d in known]) if known else np.zeros(len(bars), bool)
     c["moves"] = np.where(c["reported"], np.nan, np.log(bars["close"]).diff().values)
@@ -279,12 +313,25 @@ def judge(c, bars, now):
     c["month"] = float(c["spot"] / bars["close"].iloc[-21] - 1)
     c["last_bar"], c["first_bar"] = str(bars.index[-1].date()), str(bars.index[0].date())
     ways = {f"{'all' if y is None else '3y'}{'' if d else ' no drift'}": (y, d) for y in (None, 3) for d in (True, False)}
+    c["days"] = days
     c["odds"] = {k: (windows(c, bars, days, y, d, False), windows(c, bars, days, y, d, True)) for k, (y, d) in ways.items()}
     c["now"] = {k: windows(c, bars, days, y, d, False, True) for k, (y, d) in ways.items()}
     ok = [v[0] for v in c["odds"].values()] + list(c["now"].values())
     c["worst"] = min(ok, key=lambda v: v[1]) if all(ok) else None
     c["verdict"] = "TAKE" if c["worst"] and c["worst"][1] > 0 and min(c["rv20"], c["rv60"]) >= c["iv"] else "SKIP"
     return c
+
+
+def bet_size(c):
+    """Percent of an account the Kelly formula of the GitHub skill position-sizer puts on this at most, halved as it recommends, from
+    the worst of the eight averages. 0 when that average is not above zero. The real limit is the risk gate."""
+    hit, _, loss, _ = c["worst"]
+    win = 100 * (c["sale"] - c["ask"]) - 2 * FEE
+    if hit <= 0 or win <= 0:
+        return 0.0
+    if hit >= 1 or loss >= 0:                                 # never lost in the past: the formula has no answer, and it is not a sure thing
+        return None
+    return calculate_kelly(SizingParameters(account_size=100, win_rate=hit, avg_win=win, avg_loss=-loss))["half_kelly_pct"]
 
 
 def text(c):
@@ -301,6 +348,8 @@ def text(c):
     L.append("  at today's volatility: " + ", ".join(f"{k} {100 * v[0]:.0f}% ${v[1]:+.2f}" if v else f"{k} not enough history" for k, v in c["now"].items()))
     if c["worst"]:
         L.append(f"  tell the user: hits the sale price about {100 * c['worst'][0]:.0f}% of the time, average ${c['worst'][1]:+.2f} a trade")
+        k = bet_size(c)
+        L.append("  bet size by the standard formula (half Kelly): " + ("not found" if k is None else f"{k:.0f}% of the account" if k >= 0.5 else "0% of the account, the odds do not pay for the risk"))
     if c["verdict"] == "TAKE":
         L.append("  not an edge: options that looked this cheap paid no better than others in the past, so expect less than that average (desk/results/closest_kinds.md, test 5)")
     return "\n".join(L)
@@ -324,6 +373,7 @@ def main(argv=None):
     src = ap.add_mutually_exclusive_group(required=True)
     src.add_argument("--cands")
     src.add_argument("--saved", action="store_true", help="judge the option quotes saved in the last 20 minutes")
+    ap.add_argument("--closing", action="store_true", help="market shut: judge the closing quotes, as a plan only")
     ap.add_argument("--bars", nargs="+")
     ap.add_argument("--now")
     ap.add_argument("--log")
@@ -331,12 +381,17 @@ def main(argv=None):
     ap.add_argument("--said", choices=["SKIP"], help="the user is told SKIP although the tool says TAKE")
     a = ap.parse_args(argv)
     now = datetime.fromisoformat(a.now.replace("Z", "+00:00")) if a.now else datetime.now(timezone.utc)
-    bars, done, reports, pays = load_bars(a.bars) if a.bars else saved_bars(now), [], load_reports(), load_dividends()
-    cands, left = saved_cands(now) if a.saved else (json.load(open(a.cands)), [])
+    bars, done, reports, pays, close = load_bars(a.bars) if a.bars else saved_bars(now), [], load_reports(), load_dividends(), None
+    if a.closing:
+        is_open, close = last_close(now)
+        if is_open or a.log or not a.saved:
+            ap.error("--closing goes with --saved, never with --log, and only while the market is shut")
+        print(f"Closing prices of {close.astimezone(ET):%a %m/%d}. A plan for the next open, not an order: every price will be different.")
+    cands, left = saved_cands(now, close=close) if a.saved else (json.load(open(a.cands)), [])
     if left:
         print("left out: " + ", ".join(left))
     if not cands:
-        print("nothing to judge: no option quote saved in the last 20 minutes passes. Pull quotes, then run tools/archive_pulls.py")
+        print(f"nothing to judge: no option quote saved {'today from the last close' if close else 'in the last 20 minutes'} passes. Pull quotes, then run tools/archive_pulls.py")
     for c in cands:
         if c.get("earnings") != "none":
             c["reports"] = c.get("reports") or reports.get(c.get("symbol"), [])
@@ -344,7 +399,7 @@ def main(argv=None):
         if "dividend" not in c and c.get("symbol") in pays:
             c["dividend"] = pays[c["symbol"]]
         try:
-            done.append(judge(c, bars[c["symbol"]], now))
+            done.append(judge(c, bars[c["symbol"]], close or now))
         except (KeyError, ValueError) as e:
             print(f"{c.get('symbol')}: not judged ({type(e).__name__}: {e})")
     done.sort(key=lambda c: c["worst"][1] if c["worst"] else -1e9, reverse=True)
