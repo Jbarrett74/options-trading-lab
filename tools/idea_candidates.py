@@ -103,10 +103,10 @@ def rank(rows, bars, reports, done):
     return out
 
 
-def unpriced(best, now):
-    """The names of the list for which no option quote was saved today. The odds tool says nothing about them."""
+def unpriced(best, now, e):
+    """The names of the list for which no option quote for that expiry was saved today. The odds tool says nothing about them."""
     with gzip.open(os.path.join(I.ARCHIVE, "option_instruments.csv.gz"), "rt", newline="") as f:
-        name = {r["id"]: r["symbol"] for r in csv.DictReader(f)}
+        name = {r["id"]: r["symbol"] for r in csv.DictReader(f) if r["expiration_date"] == str(e)}
     have = {name.get(r["quote"]["instrument_id"]) for _, _, d in I.saved("get_option_quotes", now) for r in d["results"] if r.get("quote")}
     return [r["symbol"] for r in best if r["symbol"] not in have]
 
@@ -135,7 +135,7 @@ def main(argv=None):
     for k, r in enumerate(best, 1):
         print(f"{k}. {r['symbol']} ${r['price']:.2f}, {r['open'] / 1e6:.1f}M open contracts, moves {r['ratio']:.2f} times implied ({100 * r['iv']:.0f}% against {100 * r['v20']:.0f}% and {100 * r['v60']:.0f}%), "
               f"{'a fund, no reports' if r['symbol'] in I.FUNDS else 'next report ' + str(r['report'] or 'not found')}. Calls {strikes('call', r['price'], r['iv'], T)}. Puts {strikes('put', r['price'], r['iv'], T)}")
-    bare = unpriced(best, now)
+    bare = unpriced(best, now, e)
     if bare:
         print(f"No option price saved today for {len(bare)} of these: {', '.join(bare)}. Do steps 3 and 4 for them, or say how many were priced.")
     five = date(today.year - 5, today.month, min(today.day, 28))

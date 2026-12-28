@@ -55,7 +55,7 @@ Tools: get_option_positions, get_option_orders, get_option_quotes, cancel_option
 5. Not filled within a couple of minutes: report it and ask. Do not chase. Say if the old sell order is gone.
 6. Then check Robinhood's order list, and update real_trades.csv, log.csv, scorecard.md, STATUS.md and the desk page. Commit and push.
 
-With the market shut there is no live price, so nothing is sold or bought at the market and no worst price is made up. Say when it opens, give your view on the trade, and ask then with the live price: a yes from the night before is over by then. Not tried yet: a limit order at the user's own price, entered at night.
+With the market shut there is no live price, so nothing is bought, nothing is sold at the market, and no worst price is made up. Say when it opens, give your view on the trade, and ask then with the live price. A yes given at night without a worst price is not complete (step 1), so it does not carry over to the open. One sale can go in at night: closing a trade at a limit price the user named. It needs no fresh quote (step 2). It has not been tried here, so report what Robinhood says about when it goes live.
 
 ## 5. Before anything is sent
 1. Recompute each number from the raw pull. Check the sign, and per share against per contract.

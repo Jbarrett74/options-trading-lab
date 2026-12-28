@@ -29,15 +29,16 @@ def when(t):
 
 
 def last_equity(symbols, arch=ARCH, files=6):
-    """{symbol: dict(price, time, regular, close, close_date, bid, ask, day_price, day_time)}. The newest trade wins, in or outside regular
-    hours. day_price and day_time: the last trade in regular hours."""
+    """{symbol: dict(price, time, pulled, regular, close, close_date, bid, ask, day_price, day_time)}. The newest trade wins, in or outside
+    regular hours. pulled: when we asked. day_price and day_time: the last trade in regular hours."""
     out = {}
     for path in sorted(glob.glob(os.path.join(arch, "robinhood", "*.jsonl.gz")), reverse=True)[:files]:
         for line in gzip.open(path, "rt"):
             if '"get_equity_quotes"' not in line[:300]:
                 continue
             try:
-                rows = I.payload(json.loads(line)["output"])["results"]
+                rec = json.loads(line)
+                rows, asked = I.payload(rec["output"])["results"], R.utc(rec["ts_utc"])
             except (KeyError, TypeError, ValueError):
                 continue
             for x in rows:
@@ -47,9 +48,9 @@ def last_equity(symbols, arch=ARCH, files=6):
                 s = q.get("symbol")
                 if s in symbols and got:
                     t, p, reg = max(got)
-                    if s not in out or t >= out[s]["time"]:
+                    if s not in out or (t, asked) >= (out[s]["time"], out[s]["pulled"]):
                         num = lambda k: float(q[k]) if q.get(k) else None  # noqa: E731
-                        out[s] = dict(price=p, time=t, regular=reg, close=num("adjusted_previous_close"), close_date=q.get("previous_close_date"),
+                        out[s] = dict(price=p, time=t, pulled=asked, regular=reg, close=num("adjusted_previous_close"), close_date=q.get("previous_close_date"),
                                       bid=num("bid_price"), ask=num("ask_price"), day_price=num("last_trade_price"),
                                       day_time=R.utc(q["venue_last_trade_time"]) if q.get("venue_last_trade_time") else None)
         if set(symbols) <= set(out):
@@ -93,11 +94,10 @@ def close_before(x, now):
 
 
 def stale(x, now):
-    """Is this stock price too old to use? Over 15 minutes while the market is open, over an hour outside regular hours, or from before
-    the last close."""
-    is_open, close = I.last_close(now)
-    age = (now - x["time"]).total_seconds()
-    return age > 900 if is_open else x["time"] < close - timedelta(minutes=20) or (not x["regular"] and age > 3600)
+    """Is this stock price too old to use? While the market is open, a trade from over 15 minutes ago. While it is shut, a pull from over
+    an hour ago, because stocks trade at night too."""
+    is_open, _ = I.last_close(now)
+    return (now - x["time"]).total_seconds() > 900 if is_open else (now - x["pulled"]).total_seconds() > 3600
 
 
 def sessions(now, days=16):
@@ -264,7 +264,7 @@ def what_if(arch=ARCH, ledger=R.LEDGER):
             continue
         mine = sell_orders(rec, p)
         out.append((f"{named(p)}, expires {p['expiry']}", W.one(p["ticker"], legs, p["expiry"], p["net_debit"], p["qty"], I.sell_day(p["expiry"]),
-                                                                    mine[0]["limit"] if mine else None, arch, mine[0]["left"] if mine else None) if len(legs) == len(p["legs"]) else ["  What if: a price is missing, pull get_option_quotes."]))
+                                                                    sorted((o["limit"], o["left"]) for o in mine if o["limit"] is not None), arch) if len(legs) == len(p["legs"]) else ["  What if: a price is missing, pull get_option_quotes."]))
     return out
 
 
@@ -330,7 +330,7 @@ def report(now=None, arch=ARCH, ledger=R.LEDGER, odds=False):
             out.append(f"  Sell order working at {o['limit']:.2f}{part} ({o['id']}){far}. {money(result(o['limit'], paid, o['left'], n))} if it fills.")
         if not mine:
             out.append("  No sell order working.")
-        target = next((o["limit"] for o in mine if o["limit"] is not None), round(paid * 1.5 + 0.0049, 2))
+        target = min((o["limit"] for o in mine if o["limit"] is not None), default=round(paid * 1.5 + 0.0049, 2))
         if odds and n == 1 and w:
             out.append(hold_or_sell(p, quotes[p["legs"][0]["instrument_id"]], target, now, arch))
         elif odds:

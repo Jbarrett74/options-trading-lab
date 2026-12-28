@@ -67,6 +67,10 @@ def main(argv=None, path=CALLS, now=None):
     now, rows = (now or datetime.now(timezone.utc)).astimezone(ET), read(path)
     if a.add:
         t, call, then, against, what, day, when, why = a.add
+        try:
+            day = str(datetime.strptime(day, "%Y-%m-%d").date())
+        except ValueError:
+            ap.error("write the day like 2026-12-28")
         due = moment(day, when)
         if call not in ("up", "down") or float(then) <= 0 or float(against) <= 0 or not due or due <= now:
             ap.error("the call is up or down, prices are above zero, and it is judged at the open or the close of a market day, still to come")

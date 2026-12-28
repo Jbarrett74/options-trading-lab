@@ -19,7 +19,7 @@
 Who set each rule, Claude's own ones included: paper_trading/real_rules.md.
 
 ## 2. Open real trades (account ending 8530)
-Last checked live 2026-12-27 8:46pm ET, no fills. Open risk $352.06 at cost with real fees. Over the $200 on purpose (trade B), so no new trade fits until B is closed.
+Last checked live 2026-12-27 8:46pm ET, no fills. Open risk $352.06 at cost with real fees. Over $200 on purpose (trade B), so nothing new fits until B is closed.
 
 **A. IWM 253/251 put spread, exp Fri 1/15/2027, x1. Needs IWM to fall.**
 - Paid 0.55 on 12/15, most it can lose $55.04. Makes money at expiry only with IWM under 252.45. Sell order working at 1.10 GTC (6b217f14), about +$55 if it fills.
@@ -28,7 +28,7 @@ Last checked live 2026-12-27 8:46pm ET, no fills. Open risk $352.06 at cost with
 
 **B. CoreWeave (CRWV) 70 call, exp Fri 2/19/2027, x1. Needs CoreWeave to rise.**
 - Paid 2.97 at 10:36am ET on 12/24 (order 6b2d3bec), most it can lose $297.02. The user: "ececute coreweave forget about the limits". One-time exception OVR-2026-12-24-01, every other trade stays at $60 and $200.
-- No proven edge. About 60% to reach +50%, needs 67%, average about -$30 (outside recheck, 12/24). About 49% at Sunday night's price. A miss loses about $290. How it was picked: desk/notes/2026-12-24_big_trade_search.md.
+- No proven edge. About 60% to reach +50%, needs 67%, average about -$30 (outside recheck, 12/24). check_in.py --odds: 66% at Thursday's price, 49% at Sunday night's. A miss loses about $290. Why this one: desk/notes/2026-12-24_big_trade_search.md.
 - Sell order working at 4.45 GTC since 10:59am ET on 12/24 (6b2d4152), about +$148 if it fills. The user: "Sell CoreWeave at 4.45". Claude's advice (12/24, 12/27): leave it, add no money.
 - Last sell day Tue 2/16, ask by 3pm ET. The report is Thu 2/25 on Robinhood, unconfirmed. One calendar says Tue 2/9. ACTION: recheck the date at each daily run from 1/11. If it lands on or before 2/16, ask about selling the day before it.
 - From Fri 2/5 the company and insiders may sell shares again.

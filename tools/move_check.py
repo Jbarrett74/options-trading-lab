@@ -61,14 +61,13 @@ def report(symbol, since=None, others=("QQQ",), now=None, arch=C.ARCH):
             out.append(f"{s}: not found.")
             continue
         x = q[s]
-        mins = (now - x["time"]).total_seconds() / 60
         line = f"{s} {x['price']:.2f} at {C.when(x['time'])}" + ("" if x["regular"] else " (outside regular hours, thin)")
         last, on = C.close_before(x, now)
         if last:
             line += f", {100 * (x['price'] / last - 1):+.2f}% from the last close {last:.2f} ({on})"
         if x["bid"] and x["ask"]:
             line += f". Bid {x['bid']:.2f}, ask {x['ask']:.2f}"
-        out.append(line + (f". {mins / 60:.1f} HOURS OLD, pull it again." if C.stale(x, now) else "."))
+        out.append(line + (". TOO OLD, pull it again." if C.stale(x, now) else "."))
     p = C.pulls(symbol, arch)
     day, x = p.get("day") or [], q[symbol]
     last = C.close_before(x, now)[0]

@@ -92,12 +92,13 @@ class Archive(unittest.TestCase):
         self.assertEqual(C.close_before(noon, datetime(2026, 12, 23, 20, 0, tzinfo=ET)), (728.70, "2026-12-22"))
 
     def test_when_a_stock_price_is_too_old(self):
-        at = lambda *t, regular=True: dict(time=datetime(2026, 12, *t, tzinfo=ET), regular=regular)  # noqa: E731
-        self.assertTrue(C.stale(at(23, 11, 0), datetime(2026, 12, 23, 20, 0, tzinfo=ET)))
-        self.assertFalse(C.stale(at(23, 15, 59), datetime(2026, 12, 23, 20, 0, tzinfo=ET)))
-        self.assertTrue(C.stale(at(23, 11, 0), datetime(2026, 12, 23, 11, 20, tzinfo=ET)))
-        self.assertFalse(C.stale(at(23, 11, 0), datetime(2026, 12, 23, 11, 10, tzinfo=ET)))
-        self.assertTrue(C.stale(at(27, 20, 18, regular=False), datetime(2026, 12, 27, 21, 30, tzinfo=ET)))
+        """Market open: the time of the trade counts. Market shut: the time of the pull, a stock can go hours without a trade at night."""
+        t = lambda *a: datetime(2026, 12, *a, tzinfo=ET)  # noqa: E731
+        for trade, pull, now, old in ((t(23, 11, 0), t(23, 11, 0), t(23, 11, 20), True), (t(23, 11, 0), t(23, 11, 0), t(23, 11, 10), False),
+                                      (t(23, 11, 0), t(23, 11, 0), t(23, 20, 0), True), (t(23, 15, 59), t(23, 19, 30), t(23, 20, 0), False),
+                                      (t(28, 15, 45), t(28, 15, 45), t(28, 20, 0), True), (t(28, 15, 45), t(28, 15, 45), t(29, 9, 0), True),
+                                      (t(27, 20, 18), t(27, 20, 18), t(27, 21, 30), True)):
+            self.assertEqual(C.stale(dict(time=trade, pulled=pull), now), old, (trade, pull, now))
         self.assertIn("TOO OLD", C.report(datetime(2026, 12, 21, 18, 0, tzinfo=ET), self.tmp.name, self.ledger).split("\n")[5])
 
     def test_a_spread_nobody_wants_costs_no_more_than_was_paid(self):
@@ -216,12 +217,14 @@ class WhatIf(unittest.TestCase):
     def test_a_sell_order_for_one_of_two(self):
         at, last = datetime(2027, 1, 4, 12, 0, tzinfo=ET), datetime(2027, 1, 19).date()
         t = W.Trade([dict(side="long", right="C", strike=100.0, bid=2.90, ask=3.10)], 100.0, "2027-02-19", at)
-        cell = lambda **k: [int(x.strip("*").replace(",", "")) for x in next(l for l in W.table(t, 3.0, 2, last, 3.5, **k) if "(+" in l)[24:].split()]  # noqa: E731
-        both, one = cell(), cell(part=1)
+        cell = lambda sales: [int(x.strip("*").replace(",", "")) for x in next(l for l in W.table(t, 3.0, 2, last, sales) if "(+" in l)[24:].split()]  # noqa: E731
+        both, one = cell(3.5), cell([(3.5, 1)])
         self.assertTrue(all(x == 100 for x in both), both)
         x = 100 * (1 + float(re.search(r"\(\+([\d.]+)%\)", next(l for l in W.table(t, 3.0, 2, last, 3.5) if "(+" in l))[1]) / 100)
         self.assertEqual(one, [round(50 - 0.04 + 100 * (t.bid(x, d) - 3.0) - 0.04) for d in W.closes(at, last)])
-        self.assertTrue(any("1 of 2 sold at 3.50" in l for l in W.table(t, 3.0, 2, last, 3.5, part=1)))
+        self.assertTrue(any("1 of 2 sold at 3.50" in l for l in W.table(t, 3.0, 2, last, [(3.5, 1)])))
+        self.assertEqual(set(cell([(1.5, 1), (3.5, 1)])), {round(-150 - 0.04 + 50 - 0.04)})      # two orders, one of them under what was paid
+        self.assertEqual(sum("to sell at" in l for l in W.table(t, 3.0, 2, last, [(1.5, 1), (3.5, 1)])), 2)
 
     def test_a_deep_one_is_worth_what_using_it_brings(self):
         at = datetime(2026, 12, 24, 13, 0, tzinfo=ET)
@@ -300,7 +303,7 @@ class Moves(unittest.TestCase):
         self.assertIsNone(M.since_news(bars, t, 100.5, t))                      # no price from before the news
 
     def test_no_last_close_means_not_found(self):
-        q = {"NVDA": dict(price=141.0, time=datetime(2026, 12, 28, 1, tzinfo=timezone.utc), regular=False, close=None, close_date=None, bid=None, ask=None, day_price=None, day_time=None)}
+        q = {"NVDA": dict(price=141.0, time=datetime(2026, 12, 28, 1, tzinfo=timezone.utc), pulled=datetime(2026, 12, 28, 1, 4, tzinfo=timezone.utc), regular=False, close=None, close_date=None, bid=None, ask=None, day_price=None, day_time=None)}
         with unittest.mock.patch.object(M.C, "last_equity", lambda *a: q):
             out = M.report("NVDA", others=(), now=datetime(2026, 12, 28, 1, 5, tzinfo=timezone.utc))
         self.assertIn("Last close: not found", out); self.assertNotIn("0.0 of a normal day", out)
@@ -321,6 +324,9 @@ class Calls(unittest.TestCase):
                     S.main(args, p, now + timedelta(days=2))                    # the day is over, so it is not a call any more
                 with self.assertRaises(SystemExit):
                     S.main(args[:6] + ["2027-01-01", "open", "closed that day"], p, now)
+                for day in ("12/29/2026", "Dec 29 2026", "20261229"):                             # a day the file cannot sort or find again
+                    with self.assertRaises(SystemExit):
+                        S.main(args[:6] + [day, "open", "news"], p, now)
                 self.assertEqual(S.main(["--exit", "NVDA", "2026-12-28", "140.40"], p, now), 2)   # it is still Sunday in New York
                 now += timedelta(hours=14)
                 self.assertEqual(S.main(["--exit", "NVDA", "2026-12-28", "0"], p, now), 2)

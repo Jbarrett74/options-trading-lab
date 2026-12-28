@@ -101,10 +101,12 @@ def day(t):
     return f"{t:%a} {t.month}/{t.day}"
 
 
-def table(tr, paid, qty, sell_by, sell_at=None, stock=None, now=None, part=None):
+def table(tr, paid, qty, sell_by, sell_at=None, stock=None, now=None):
     """Lines of text: dollars made or lost by stock price and date, the day half of it is gone, and the stock price the sale needs.
-    stock and now: where to start from when the stock has moved since the option quote. part: how many of qty the sell order covers."""
-    stock, now, part = stock or tr.stock, now or tr.at, min(part or qty, qty)
+    sell_at: the price of the sell order, or [(price, how many)] when it covers only some or there are two, lowest first.
+    stock and now: where to start from when the stock has moved since the option quote."""
+    stock, now = stock or tr.stock, now or tr.at
+    sales = [] if not sell_at else [(sell_at, qty)] if isinstance(sell_at, (int, float)) else list(sell_at)
     days = closes(now, sell_by)
     if not days:
         return ["  What if: the last sell day has passed."]
@@ -115,23 +117,24 @@ def table(tr, paid, qty, sell_by, sell_at=None, stock=None, now=None, part=None)
     for k in (2, 1, 0, -1, -2):
         x, row = stock * (1 + k * step / 100), ""
         for t in days:
-            v = tr.bid(x, t)
-            hit = bool(sell_at) and v >= sell_at                   # on the way there the sell order fills, so it makes no more than that
+            v, rest, total = tr.bid(x, t), qty, 0.0
+            hit = any(v >= p for p, _ in sales)                    # on the way there the sell order fills, so it makes no more than that
             capped |= hit
-            total = C.result(sell_at if hit else v, paid, part, len(tr.legs)) + C.result(v, paid, qty - part, len(tr.legs))
+            for p, n in sales:
+                total, rest = total + C.result(min(v, p), paid, min(n, rest), len(tr.legs)), rest - min(n, rest)
+            total += C.result(v, paid, rest, len(tr.legs))
             row += f"{total:+,.0f}{'*' if hit else ''}".rjust(10)
         out.append(f"    {x:>8.2f} ({f'{k * step:+g}%' if k else 'no change'})".ljust(24) + row)
     if capped:
-        out.append(f"    * {f'{part} of {qty} ' if part < qty else ''}sold at {sell_at:.2f} before it gets there.")
+        out.append("    * " + (f"sold at {sales[0][0]:.2f}" if len(sales) == 1 and sales[0][1] >= qty else ", ".join(f"{n} of {qty} sold at {p:.2f}" for p, n in sales)) + " before it gets there.")
     first = tr.bid(stock, now)
     half = next((t for t in closes(now, sell_by, 999) if tr.bid(stock, t) <= first / 2), None)
     if first >= 0.01:
         out.append(f"  If the stock stays at {stock:.2f}, half of the {first:.2f} it sells for is gone by {day(half)}." if half else
                    f"  If the stock stays at {stock:.2f}, more than half of the {first:.2f} it sells for is left on the last sell day.")
-    for label, p in (("to get back what it cost", paid + 2 * C.FEE * len(tr.legs) / 100), (f"to sell at {sell_at:.2f}" if sell_at else "", sell_at)):
-        if p:
-            need = [tr.stock_for(p, t, stock) for t in days]
-            out.append(f"  Stock price it needs {label}: " + ", ".join(f"{n:.2f} ({100 * (n / stock - 1):+.0f}%) on {day(t)}" if n else f"out of reach on {day(t)}" for n, t in zip(need, days)) + ".")
+    for label, p in [("to get back what it cost", paid + 2 * C.FEE * len(tr.legs) / 100)] + [(f"to sell at {p:.2f}", p) for p in sorted({p for p, _ in sales})]:
+        need = [tr.stock_for(p, t, stock) for t in days]
+        out.append(f"  Stock price it needs {label}: " + ", ".join(f"{n:.2f} ({100 * (n / stock - 1):+.0f}%) on {day(t)}" if n else f"out of reach on {day(t)}" for n, t in zip(need, days)) + ".")
     return out + ["  Holds today's volatility still. A report or a calm market changes it."]
 
 
@@ -184,13 +187,13 @@ def moved(tr, stock, t, price, paid, qty):
             f"at {C.when(t)}, {C.money(C.result(price, paid, qty, len(tr.legs)))}. An estimate.")
 
 
-def one(symbol, legs, expiry, paid, qty, sell_by, sell_at, arch=C.ARCH, part=None):
+def one(symbol, legs, expiry, paid, qty, sell_by, sell_at, arch=C.ARCH):
     """The table for one trade."""
     try:
         tr, stock, t, price = start(symbol, legs, expiry, arch)
     except ValueError as e:
         return [f"  What if: not found ({e})."]
-    return ([] if price is None else [moved(tr, stock, t, price, paid, qty)]) + table(tr, paid, qty, sell_by, sell_at, stock, t, part)
+    return ([] if price is None else [moved(tr, stock, t, price, paid, qty)]) + table(tr, paid, qty, sell_by, sell_at, stock, t)
 
 
 def main(argv=None):

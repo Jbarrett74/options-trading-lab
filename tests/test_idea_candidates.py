@@ -84,7 +84,8 @@ class Candidates(unittest.TestCase):
         """12/27: seven of the ten had no price and the list did not say so."""
         q = {"results": [{"quote": {"instrument_id": "a"}}, {"error": "x"}]}
         with Archive([("20:30:00", "get_option_quotes", {}, q)], [("a", "NU", 14, "call"), ("b", "SOFI", 20, "call")]):
-            self.assertEqual(C.unpriced([{"symbol": "NU"}, {"symbol": "SOFI"}, {"symbol": "NOK"}], NOW), ["SOFI", "NOK"])
+            self.assertEqual(C.unpriced([{"symbol": "NU"}, {"symbol": "SOFI"}, {"symbol": "NOK"}], NOW, date(2027, 1, 15)), ["SOFI", "NOK"])
+            self.assertEqual(C.unpriced([{"symbol": "NU"}], NOW, date(2027, 1, 22)), ["NU"])          # a quote for another expiry, such as one we hold
 
     def test_rank_needs_fresh_prices_and_keeps_the_order(self):
         rows = [{"symbol": s, "iv": 0.40} for s in ("WILD", "WILDER", "CALM", "SHORT", "OLD", "NONE")]

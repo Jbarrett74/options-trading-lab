@@ -180,7 +180,8 @@ class Reconcile(unittest.TestCase):
         gone = dict(TP, state="cancelled")
         self.assertNotIn("ledger_working_order_done", codes(R.reconcile([OPEN, gone], POSITIONS, ledger([OPEN_ROW, row]), today=TODAY, rules=RULES)))
         self.assertIn("ledger_working_order_done", codes(R.reconcile([OPEN, gone], POSITIONS, ledger([OPEN_ROW, TP_ROW]), today=TODAY, rules=RULES)))
-        self.assertIn("ledger_says_cancelled", codes(R.reconcile([OPEN, TP], POSITIONS, ledger([OPEN_ROW, row]), today=TODAY, rules=RULES), "block"))
+        for text in (row[4], "limit 1.10 (order bbbbbbbb) was cancelled", "limit 1.10 (order bbbbbbbb has been cancelled)", "limit 1.10 (order bbbbbbbb, canceled)", "limit 1.10 (order bbbbbbbb, which I cancelled)"):
+            self.assertIn("ledger_says_cancelled", codes(R.reconcile([OPEN, TP], POSITIONS, ledger([OPEN_ROW, [*row[:4], text, *row[5:]]]), today=TODAY, rules=RULES), "block"), text)
         for text in ("limit 1.10 credit GTC (order bbbbbbbb, not cancelled)", "limit 1.10 credit GTC (replaces the 1.00 order, which was cancelled; order bbbbbbbb, working)",
                      "limit 1.10 credit GTC (order bbbbbbbb, not filled or cancelled)", "limit 1.10 credit GTC (order bbbbbbbb has not yet been cancelled)",
                      "limit 1.10 credit GTC (order bbbbbbbb replaces the cancelled 0.89 order)"):
@@ -200,8 +201,19 @@ class Reconcile(unittest.TestCase):
         self.assertEqual([(c["closed_at"], c["pnl_gross"]) for c in out["closed_trades"]], [("2027-01-15T21:00:00Z", -55.0)])
         self.assertEqual(go(row("2.00 credit", "144.96"))["closed_trades"][0]["pnl_gross"], 145.0)          # under 251 at the end it is worth 2.00
         self.assertIn("ledger_pnl_mismatch", codes(go(row("0.00 credit", "-20")), "block"))
-        for bad in (go(row("0.00 credit", "-55.04", "cccccccc")), go(row("", "-55.04")), go(row("0.00 credit", "-55.04"), pos=POSITIONS), go(row("0.00 credit", "-55.04"), pos=POSITIONS, today=TODAY)):
+        early = row("0.00 credit", "-55.04"); early[0] = "2020-01-01"
+        for bad in (go(row("0.00 credit", "-55.04", "cccccccc")), go(row("", "-55.04")), go(row("0.00 credit", "-55.04"), pos=POSITIONS), go(row("0.00 credit", "-55.04"), pos=POSITIONS, today=TODAY),
+                    go(row("0.40 debit", "-15.04")), go(row("9.00 credit", "844.96")), go(row("0.00 credit", "")), go(early)):    # wrong side, wider than the spread, no result, wrong day
             self.assertIn("expired_row_wrong", codes(bad, "block")); self.assertEqual(bad["closed_trades"], [])
+
+    def test_a_sale_in_the_history_beats_an_expired_row(self):
+        row = ["2027-01-15", "IWM", "expired", OPEN_ROW[3], "order aaaaaaaa", "0.00 credit", "", "", "-55.04", ""]
+        go = lambda *gains: codes(R.reconcile([OPEN], [], ledger([OPEN_ROW, row]), today=date(2027, 1, 19), rules=RULES,  # noqa: E731
+                                              history=[{"symbol": "IWM", "timestamp": t, "realized_gain": g} for t, g in gains]), "block")
+        self.assertIn("realized_mismatch", go(("2027-01-05T15:00:00Z", "45")))                       # it was sold, so it did not run out
+        self.assertEqual(go(("2027-01-16T01:00:00Z", "-55")), [])
+        self.assertEqual(go(("2027-01-16T01:00:00Z", "-440"), ("2027-01-16T01:00:00Z", "385")), [])  # both sides listed on their own
+        self.assertEqual(go(("2026-12-01T15:00:00Z", "12")), [])                                     # from before it was bought
 
     def test_two_trades_in_one_expiry_after_selling_half_of_each(self):
         o = lambda oid, strike, eff, at: order(oid, "filled", "debit" if eff == "open" else "credit", 3, 2 if eff == "open" else 1, 2 if eff == "open" else 1,  # noqa: E731

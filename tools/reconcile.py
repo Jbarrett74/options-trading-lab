@@ -22,8 +22,9 @@ What it checks
   ledger's pnl column (the ledger nets fees with mixed conventions, so up to $0.50 is reported, not blocked)
 
 An option that runs past its expiry has no closing order, so it needs its own ledger row: action "expired", the structure as in
-the opening row (exp and x), "order" and the first 8 signs of the OPENING order in legs, and the price it was worth at the end:
-"0.00 credit" when worthless. Look at the account first. Cash or shares there mean it was not worthless.
+the opening row (exp and x), "order" and the first 8 signs of the OPENING order in legs, the date it expired, and the price it was
+worth at the end: "0.00 credit" when worthless, money in is credit, money out is debit. Fill in pnl, it is checked. Look at the
+account first. Cash or shares there mean it was not worthless.
 """
 import argparse, csv, glob, gzip, json, os, re, sys
 from collections import defaultdict, deque
@@ -251,7 +252,7 @@ def read_ledger(path=LEDGER):
                              expiry=e.group(1) if e else None, qty=int(q.group(1)) if q else None,
                              order=oid.group(1) if oid else None, pnl=num(r.get("pnl"), None),
                              structure=r.get("structure"), limit=float(lim.group(1)) if lim else None,
-                             cancelled=bool(oid and re.search(rf"\border {oid.group(1)}\)?,? (?:was |then )?cancelled\b", text))))
+                             cancelled=bool(oid and re.search(rf"\border {oid.group(1)}\)?,? (?:(?:was|has been|is|then|later|which|I|Claude) ){{0,2}}cancell?ed\b", text))))
     return rows
 
 
@@ -263,6 +264,15 @@ def expired_fill(r, fills, holding, today):
     exp, qty = f["legs"][0]["expiry"], r["qty"] or f["filled"]
     if date.fromisoformat(exp) >= today or any(l["option_id"] in holding for l in f["legs"]):
         return None, "has not expired yet, or the account still holds it"
+    if r["date"] != exp:
+        return None, f"needs the date it expired, {exp}"
+    wide = abs(f["legs"][0]["strike"] - f["legs"][1]["strike"]) if len(f["legs"]) == 2 else None
+    if r["price"] and r["kind"] != ("credit" if f["net"] > 0 else "debit"):
+        return None, "needs credit behind the price for a trade that was bought, debit for one that was sold"
+    if wide and r["price"] > wide:
+        return None, f"cannot be worth more than the {wide:g} between its strikes"
+    if r["pnl"] is None:
+        return None, "needs its profit or loss in pnl"
     end = datetime.fromisoformat(f"{exp}T16:00:00").replace(tzinfo=ET).astimezone(timezone.utc)
     worth = next((l["option_id"] for l in f["legs"] if l["side"] == ("buy" if r["kind"] == "credit" else "sell")), None)
     legs = [dict(l, side="sell" if l["side"] == "buy" else "buy", effect="close", qty=qty * l["ratio"], price=r["price"] if l["option_id"] == worth else 0.0) for l in f["legs"]]
@@ -417,7 +427,16 @@ def reconcile(orders, positions, ledger_rows, equity=None, history=None, today=N
         ct = utc(c["closed_at"])
         h = [x for x in hist if x.get("symbol") == c["ticker"] and utc(x.get("timestamp"))
              and abs((utc(x["timestamp"]) - ct).total_seconds()) <= 120]
-        if hist and not h and not c["expired"]:
+        if c["expired"]:                                          # Robinhood may list the expiry itself, or a sale the order list missed
+            start = min(f["first"] for f in fills if f["effect"] == "open" and f["id"].startswith(c["order"]))
+            sold = [f["last"] for f in fills if f["effect"] == "close" and not f.get("expired")]
+            other = [x for x in hist if x.get("symbol") == c["ticker"] and utc(x.get("timestamp")) and start < utc(x["timestamp"])
+                     and not any(abs((utc(x["timestamp"]) - t).total_seconds()) <= 120 for t in sold)]
+            gains = [num(x.get("realized_gain")) for x in other]
+            if gains and not any(abs(g - c["pnl_gross"]) <= 1.0 for g in gains + [sum(gains)]):
+                add("block", "realized_mismatch", f"{c['ticker']} is in the ledger as expired with {c['pnl_gross']:+.2f}, broker history shows "
+                    f"{gains[0]:+.2f} on {et_day(utc(other[0]['timestamp']))}")
+        elif hist and not h:
             add("warn", "realized_not_in_broker_history", f"{c['ticker']} close {c['closed_at']} (order {c['order']}) "
                 f"not found in broker trade history")
         elif h and abs(num(h[0].get("realized_gain")) - c["pnl_gross"]) > 1.0:
