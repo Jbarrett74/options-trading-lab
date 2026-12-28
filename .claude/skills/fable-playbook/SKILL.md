@@ -54,7 +54,7 @@ Tools: get_option_positions, get_option_orders, get_option_quotes, cancel_option
 3. To sell now something that has a working sell order: cancel it, confirm it shows cancelled, then review and place. Limit at the bid, never under the named price, day order, regular hours.
 4. To buy: run the risk gate again first. Closing a trade does not need the gate.
 5. Not filled within a couple of minutes: report it and ask. Do not chase. Say if the old sell order is gone.
-6. Then check Robinhood's order list, and update real_trades.csv, log.csv, scorecard.md, STATUS.md and the user's two pages (save-work skill, step 5). Commit and push.
+6. Then check Robinhood's order list, and update real_trades.csv, log.csv, scorecard.md, STATUS.md and the user's two pages (save-work skill, steps 3 and 6). Commit and push.
 
 With the market shut there is no live price, so nothing is bought, nothing is sold at the market, and no worst price is made up. Say when it opens, give your view on the trade, and ask then with the live price. A yes given at night without a worst price is not complete (step 1), so it does not carry over to the open. One sale can go in at night: closing a trade at a limit price the user named. It needs no fresh quote (step 2). It has not been tried here, so report what Robinhood says about when it goes live.
 

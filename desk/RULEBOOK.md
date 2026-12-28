@@ -31,7 +31,7 @@ Money limits live in paper_trading/real_rules.md, with who set each one. The tes
 5. Research, once steps 1 to 4 are done, under desk/PREREG.md, every variant logged in desk/registry.csv. Each market day starts with one test from the queue at the top of desk/notes/idea_backlog.md, then new ideas from the same file.
    - The queue holds the kinds that came closest to an edge (user, 2026-12-27: "What have been the ways you've been most commonly finding actual edges on this trade? And I want you to just start testing those more frequently."). None has been found, so never call them edges.
    - Each test needs stocks, years or days that kind has not been tried on. The same rule on the same days again is not a test, it only makes a lucky result more likely.
-6. Save, commit, push, update the desk status and the dashboard (dashboard/README.md, "Refresh"), report in under 20 lines.
+6. Refresh the dashboard (dashboard/README.md, "Refresh"), save, commit, push, update the desk status, report in under 20 lines.
 
 ## 4. Exits
 - Set before entry: a take-profit order and a last date to sell.

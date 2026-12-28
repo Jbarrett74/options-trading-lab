@@ -361,6 +361,8 @@ def tests():
         groups.setdefault((path, r["family"], r["variant"]), []).append((line, r))
     out = []
     for (path, fam, var), rows in groups.items():
+        if fam not in OF:
+            raise SystemExit(f"new kind of test, {fam}: describe it in KINDS, dashboard/build.py")
         k, (line, r) = OF[fam], rows[0]
         later = [f"{years(x['period'])}: {average(x) or 'no result'}" + (f", score {num(x['t_stat']):.1f}" if num(x["t_stat"]) is not None else "") + f", {tried(x)}" for _, x in rows[1:]] + noted(r)
         t, n, won = num(r["t_stat"]), num(r["n"]), None if var.startswith(NO_WINS) or fam == "morning_balance" else num(r["win_rate"])

@@ -2,14 +2,16 @@
 
     python3 dashboard/pack.py data spy_mornings=/_blob/ID spy_bars=/_blob/ID ...   the data sources whose files were just uploaded
     python3 dashboard/pack.py page                                                 the page files and the live sources
-Prints one line for each document: its path, the file that holds it, and its size. Everything lands in dashboard/private/out,
-which git ignores. A document that exists needs ifVersion from db_get or db_list. The steps are in dashboard/README.md.
+    python3 dashboard/pack.py stale                                                names the data files that the page does not have yet
+The first two print one line for each document: its path, the file that holds it, and its size. Everything lands in
+dashboard/private/out, which git ignores. "data" also notes in dashboard/uploaded.json which version of each file went up. A document that exists needs ifVersion from db_get or db_list. The steps are in dashboard/README.md.
 """
-import json, os, sys
+import hashlib, json, os, sys
 from datetime import datetime, timezone
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 OUT = os.path.join(HERE, "private", "out")
+UP = os.path.join(HERE, "uploaded.json")
 LIVE = {
     "open_trades": ("Open trades and sell orders", "Positions, waiting orders and option prices of the one account Claude may trade in.", "get_accounts", {}),
     "spy_now": ("SPY options now", "SPY option prices with Robinhood's own delta, gamma and theta, for the next five end dates.", "get_equity_quotes", {"symbols": ["SPY"]}),
@@ -32,6 +34,27 @@ FILES = {
 PAGE = {"day": "now", "exp": 5, "mday": "now", "trade": None, "move": 0, "when": 0, "swing": 0, "kind": "own", "outcome": None}
 
 
+def mark(name):
+    """A short fingerprint of a data file, or None for the helper log, which is not in this repo."""
+    path = os.path.join(HERE, "data", name + ".json")
+    if os.path.exists(path):
+        with open(path, "rb") as f:
+            return hashlib.sha256(f.read()).hexdigest()[:16]
+
+
+def uploaded():
+    try:
+        with open(UP) as f:
+            return json.load(f)
+    except FileNotFoundError:
+        return {}
+
+
+def stale():
+    there = uploaded()
+    return [n for n in FILES if mark(n) and mark(n) != there.get(n)]
+
+
 def put(path, doc):
     os.makedirs(OUT, exist_ok=True)
     text = json.dumps(doc, ensure_ascii=False, separators=(",", ":"))
@@ -46,13 +69,20 @@ def put(path, doc):
 
 def main(argv):
     if argv[:1] == ["data"] and len(argv) > 1:
-        now = datetime.now(timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ")
+        now, there = datetime.now(timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ"), uploaded()
         for pair in argv[1:]:
             name, _, url = pair.partition("=")
             if name not in FILES or not url.startswith("/_blob/"):
                 sys.exit(f"cannot use {pair!r}: known files are {', '.join(FILES)}, and the url starts with /_blob/")
             title, what = FILES[name]
             put(f"datasets/{name}", dict(title=title, description=what, source=dict(kind="file", url=url, name=name + ".json", format="json"), updated=dict(at=now, by="Claude")))
+            if mark(name):
+                there[name] = mark(name)
+        with open(UP, "w") as f:
+            json.dump(there, f, indent=1, sort_keys=True)
+            f.write("\n")
+    elif argv == ["stale"]:
+        print("the page is missing the newest " + ", ".join(stale()) + ": dashboard/README.md, Refresh" if stale() else "the page has every data file")
     elif argv == ["page"]:
         put("dash/meta", dict(title="Trading desk, live", lang="en"))
         put("dash/params", PAGE)

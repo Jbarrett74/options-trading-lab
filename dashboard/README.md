@@ -24,21 +24,30 @@ The user wants to see the work while it happens. Write the row with db_write whe
 
 ## Claude's calls
 
-They say the same as STATUS.md. Change both in the same turn. Round the dollars, because the card beside a call shows the live number. A call on a trade has `trade` as SYMBOL-EXPIRY, like CRWV-2027-02-19. Take it off once the trade is closed.
+They say the same as STATUS.md. Change both in the same turn. Round the dollars, because the card beside a call shows the live number.
+
+- Documents now: crwv, iwm, money, spy, morning and tests. One for each open trade comes and goes with the trade.
+- Fields: `place` (order on the page), `part` (its title), `verdict` (a few words), `why`, `sure` (Certain, Likely or Uncertain), `at` (UTC).
+- A call on a trade also has `trade` as SYMBOL-EXPIRY, like CRWV-2027-02-19, and `until` if the day to decide is not the usual last sale day. The IWM spread has 2027-01-14. Without it the card says 1/12.
+- Change one with op "merge", so the other fields stay.
 
 ## Refresh, at the end of each daily run
 
-1. tools/save_work.py rebuilds dashboard/data and prints the files that changed. By hand: `python3 dashboard/build.py`. A new test code needs a plain name in test_names.py first.
+Do this before the save, so the save holds the note of what went up.
+
+1. `python3 dashboard/build.py`. It stops when a new test is not described yet, and says what to add: a plain name in test_names.py, a new kind in KINDS, or for a score of 3 or more the reason it broke in WHY (both in build.py).
 2. `node dashboard/check_math.js`: the page's own arithmetic has to match the gamma log on every saved morning.
-3. Upload the changed files with upload_asset. Leave the old ones there.
-4. `python3 dashboard/pack.py data NAME=/_blob/ID ...` with the ids that came back. It writes small documents to dashboard/private/out and prints their paths.
-5. db_list on "datasets" for the versions, then db_write_files with op "set" and each `ifVersion`.
+3. `python3 dashboard/pack.py stale` names the files the page does not have yet. Upload those from dashboard/data with upload_asset, all in one call. Leave the old ones there.
+4. `python3 dashboard/pack.py data NAME=/_blob/ID ...` with the ids that came back. NAME is the file name without .json. It writes one small document for each file to dashboard/private/out, prints the paths, and notes in uploaded.json what went up.
+5. db_list on the collection "datasets" for the versions, then db_write_files with op "set" and each `ifVersion`. If that write fails, the page still has the old file: do it again.
 6. Calls and rows with db_write.
 
-A change to the page itself, in dashboard/page: `python3 dashboard/pack.py page`, then step 5 for the "files" collection. tests/test_dashboard.py stops an order tool, an account number or a page id from getting in.
+A change to the page itself, in dashboard/page: `python3 dashboard/pack.py page`, then step 5 with the "files" documents that changed. It also writes the live sources and the settings (datasets/..., dash/...), which only go up when pack.py itself changed.
+
+tools/save_work.py also rebuilds the data and says if the page is missing something. tests/test_dashboard.py stops an order tool, an account number or a page id from getting in, and a tested rule without a plain name.
 
 ## Good to know
 
-- spy_mornings.json grows by about 75 KB a morning. Past 2 MB (early February) it gets slow on a phone. Then keep 20 mornings of single options and let build.py write the older levels only.
+- spy_mornings.json grows by about 77 KB a morning, so it reaches 2 MB in late January. If the page gets slow on a phone, build.py has to keep fewer mornings of single options. It cannot do that yet.
 - The open estimate and the what-if prices are the standard option formula with today's volatility held still. They are estimates and the page says so.
-- old_ledger/ holds the files of an earlier page, "Options Desk Ledger", from 12/4 to 12/11. Out of date and not kept up.
+- old_ledger/ holds an earlier page, "Options Desk Ledger", kept from 11/26 to 12/11. Out of date.

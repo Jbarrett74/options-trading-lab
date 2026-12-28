@@ -54,11 +54,10 @@ def main(argv=None):
         print(f"STOPPED, the pulls were not saved:\n{r.stderr[-1500:]}")
         return 1
     r = run(sys.executable, "dashboard/build.py")
-    if r.returncode:                                                  # an old chart is no reason to lose work
-        print("dashboard data: NOT rebuilt, the rest is still saved. " + ((r.stderr or r.stdout).strip().splitlines() or ["no output"])[-1])
+    if r.returncode:            # bad market data is no reason to lose work. A test without a plain name does stop the save, in tests/test_dashboard.py
+        print("dashboard: data NOT rebuilt. " + ((r.stderr or r.stdout).strip().splitlines() or ["no output"])[-1])
     else:
-        new = [os.path.basename(x) for x in run("git", "status", "--short", "dashboard/data").stdout.splitlines()]
-        print("dashboard data: " + (f"changed, upload to the page (dashboard/README.md): {' '.join(new)}" if new else "nothing new for the page"))
+        print("dashboard: " + (run(sys.executable, "dashboard/pack.py", "stale").stdout.strip() or "no answer from pack.py"))
     ok, lines = tests()
     print("\n".join(lines))
     with open(os.path.join(ROOT, "STATUS.md")) as f:
