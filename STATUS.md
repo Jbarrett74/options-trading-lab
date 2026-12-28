@@ -53,7 +53,7 @@ From Robinhood executions, checked trade by trade on 2026-12-22, the IWM call ad
 - Options before an earnings report (12/27, real prices): none of 12 versions passes. Never hold through a report stays. desk/results/earnings_run.md
 - Picking stocks by 12 chart rules (12/27): none helps. desk/results/stock_pick.md
 - Monday 12/28: pass at Thursday's prices. desk/notes/2026-12-27_scan.md, run notes desk/notes/2026-12-25_monday_and_bitcoin.md
-- NVDA Monday: weak lean up at the open, no trade, score it that day. desk/notes/2026-12-27_nvda.md
+- NVDA Monday: weak lean up, gone by 7:42pm Sunday. No trade, check at 9am. desk/notes/2026-12-27_nvda.md
 - Gamma: 8 SPY mornings logged of 100 needed.
 
 ## 5. Waiting on the user
