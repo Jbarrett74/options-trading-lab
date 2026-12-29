@@ -151,7 +151,7 @@ KINDS = [  # key, families, name, what was tried, how it ended (sources: the pag
     ("calm", ("calm_stretch",), "After a calm stretch", "Buy a call and a put together once a stock or fund has been calm for 30 days.",
      "All four lost money. The best one lost less than the same trade on ordinary days, because prices moved a little more after the calm, but not enough to pay for the options."),
     ("fear", ("fear_indexes",), "Cboe's other fear indexes", "Buy a SPY call or put when one of five measures of fear is unusual, like the next 9 days against the next 30, or the price of crash insurance.",
-     "None holds. One looked great, 79% winners on 73 trades, until I found that my price model made those calls too cheap. Corrected, it just misses. It gets one more try at real option prices."),
+     "None holds. One looked great, 79% winners on 73 trades, until I found that my price model made those calls too cheap. Corrected, it just missed. At real option prices from 2018 to 2026 it won 41% of 44 trades, no better than ordinary days, so it is closed."),
     ("weekend", ("weekend",), "Over the weekend", "Does an option lose more of its price from Friday to Monday than on a weeknight? Real prices of 485 SPY, QQQ and IWM options and 240 pairs on large stocks.",
      "Only a little. No clear difference on the index funds, about 2% of the option's price on large stocks, so about $1 on a $50 option. That is far from three days of decay."),
     ("oneday", ("one_day_jump",), "One-day stock trades", "A call or put for one to three days on 155 big names after a gap, a jump, a drop, a new high or low, heavy volume or a run of days.",

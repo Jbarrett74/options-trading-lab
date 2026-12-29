@@ -22,6 +22,8 @@ The bar is t 3.0, and t 2.0 against ordinary days.
 - A second agent rebuilt F5 blind. Same 73 trades, +14.32, t 4.10. It named the same fault as the biggest one. With its own three fixes together (vol for 21 days from VIX9D and VIX, a cent of bid/ask gap and fees per contract, SPY's price at 9:35am instead of the open) it gets +6.33, t 1.49, and t 1.00 against ordinary days.
 - 29% of F5's signal days have a Fed decision within five sessions, against 16% of all days. So part of it may be the old Fed drift, which failed on its own (fomc.md).
 
+**Update 2026-12-29: F5 had its try at real prices and failed, t 0.45. It is closed. desk/results/f5_real.md**
+
 ## What changes
 - No trade. Nothing here says when to buy.
 - Next test, first line of desk/notes/idea_backlog.md: F5 on real closes from 2018 on, one version, one look.

@@ -58,3 +58,9 @@ Robinhood's dividend-adjusted closes subtract dividends in dollars, so comparing
 ## The option model sells SPY calls too cheaply when near-term fear is high (found 2026-12-28)
 
 The batch tests price every option from VIX, the 30-day measure, and the last 20 days. On 2,107 real closes of out-of-the-money SPY calls with 8 to 20 sessions left, the middle real price was 0.95 times the model's when VIX9D was lowest against VIX, and 1.54 times when it was highest. A call rule whose days come with near-term fear looks better in that engine than it is. Run desk/lab/strategies/fear_indexes/term.py on it before a design pass is believed. It has VIX9D from 2011 on.
+
+## Real closes of cheap options can be wrong too (found 2026-12-29)
+
+Daily closes were called clean on 12/23. Not always. The SPY 287 call of 2018-02-23 closes at 0.20 on 2018-02-02, 2.42 on 2018-02-05 while SPY falls 4%, and 0.52 a day later. One such price turned an average of -6.63 into +6.65 (desk/results/f5_real.md). After any test on real closes, look at the five best trades by hand and give the average without them.
+
+A contract that Robinhood lists for a past date may not have traded yet on the day a test needs. Its bars then read 0.01 and interpolated. That took out 5 of 61 SPY trades. Try the next strike on the buy day before running, not only when the contract is missing.

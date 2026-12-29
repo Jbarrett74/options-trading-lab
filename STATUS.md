@@ -20,7 +20,7 @@
 Who set each rule, Claude's own ones included: paper_trading/real_rules.md.
 
 ## 2. Open real trades (account ending 8530)
-Last checked live 2026-12-28 at the close, no fills. Open risk $352.06. Over $200 on purpose (trade B), so nothing new fits until B is closed.
+Last checked live 2026-12-29 10:09am ET, no fills. Open risk $352.06. Over $200 on purpose (trade B), so nothing new fits until B is closed.
 
 **A. IWM 253/251 put spread, exp Fri 1/15/2027, x1. Needs IWM to fall.**
 - Paid 0.55 on 12/15, most it can lose $55.04. Makes money at expiry only with IWM under 252.45. Sell order working at 1.10 GTC (6b217f14), about +$55 if it fills.
@@ -34,26 +34,26 @@ Last checked live 2026-12-28 at the close, no fills. Open risk $352.06. Over $20
 - Last sell day Tue 2/16, ask by 3pm ET. The report is Thu 2/25 on Robinhood, unconfirmed. One calendar says Tue 2/9. ACTION: recheck the date at each daily run from 1/11. If it lands on or before 2/16, ask about selling the day before it.
 - From Fri 2/5 the company and insiders may sell shares again.
 
-**Together:** A needs a fall, B needs a rise. 12/28 at the close: A sells for $7, down $48. B sells for $325, up $28 (CoreWeave 57.77, it was down $44 at 10:48am). Claude's advice 12/28: leave both.
+**Together:** A needs a fall, B needs a rise. 12/29 at 10:09am: A sells for $9, down $46. B sells for $335, up $38 (CoreWeave 58.54). Claude's advice 12/29: leave both.
 
 ## 3. The record
 From Robinhood executions, checked trade by trade 12/22, the IWM call added 12/24. [Certain]
 - Seven closed trades, four wins and three losses: KKR +65, RGTI +35, NU -14, SPY put spread +44, SPY call -28, NVDA -76, IWM call +17. Total +$43 before fees.
-- With both open trades at the closing quotes of 12/28: about +$23 all time.
+- With both open trades sold at the quotes of 12/29: about +$35 all time.
 - Every fill: paper_trading/real_trades.csv, paper_trading/scorecard.md. Deposits: not found.
 
 ## 4. What the testing says
-- Nothing has passed every gate in desk/PREREG.md. The registries (desk/registry.csv, desk/results) hold 596 rows, 571 variants, 356 of them priced as option trades. [Certain]
+- Nothing has passed every gate in desk/PREREG.md. The registries (desk/registry.csv, desk/results) hold 597 rows, 571 variants, 356 of them priced as option trades. [Certain]
 - So every real trade is a bet with no proven edge. Say so in every pitch.
 - Sell rule (12/23, 196 calls at real prices): keep +50%. desk/results/exit_rule.md
 - Daily ideas: desk/ideas.csv, all skip so far. The odds tool is not proven. desk/results/idea_odds_check.md
 - What broke each kind: the dashboard, tab Tests. Never hold through a report stays.
-- Closest kinds, on new data (12/27, 12/28): all fail. desk/results/closest_kinds.md. Closest miss: F5, desk/results/fear_indexes.md. Next tests: top of desk/notes/idea_backlog.md
+- Closest kinds, on new data (12/27, 12/28): all fail. desk/results/closest_kinds.md. The closest miss, F5, failed at real prices on 12/29 and is closed. desk/results/f5_real.md. Next tests: top of desk/notes/idea_backlog.md
 - Weekends cost options little. desk/results/weekend.md
 - Insider buying (12/28): fails. desk/results/insider_buys.md
-- Daily idea 12/28: SKIP, SOFI 14 call.
+- Daily idea 12/29: SKIP, PFE 26.5 put.
 - NVDA call of 12/27 (up at the open): wrong, -2.2%. Direction calls: 0 of 1 right. desk/calls.csv
-- Gamma: 9 of 100 SPY mornings logged.
+- Gamma: 10 of 100 SPY mornings logged.
 
 ## 5. Waiting on the user
 Ask again only on a date above, on a new fact, or when the user brings it up.
