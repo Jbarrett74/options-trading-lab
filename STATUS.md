@@ -30,11 +30,11 @@ Last checked live 2026-12-29 10:09am ET, no fills. Open risk $352.06. Over $200 
 **B. CoreWeave (CRWV) 70 call, exp Fri 2/19/2027, x1. Needs CoreWeave to rise.**
 - Paid 2.97 at 10:36am ET on 12/24 (order 6b2d3bec), most it can lose $297.02. The user: "ececute coreweave forget about the limits". One-time exception OVR-2026-12-24-01, every other trade stays at $60 and $200.
 - No proven edge. About 60% to reach +50%, needs 67%, average about -$30 (outside recheck, 12/24). check_in.py --odds: 44% at 54.28, 57% at 55.40 (12/28), where holding and selling come out about even. A miss loses nearly all of it. Why this one: desk/notes/2026-12-24_big_trade_search.md.
-- Sell order working at 4.45 GTC since 10:59am ET on 12/24 (6b2d4152), about +$148 if it fills. The user: "Sell CoreWeave at 4.45". Claude's advice (12/24, 12/28): leave it, add no money.
+- Sell order working at 4.45 GTC since 10:59am ET on 12/24 (6b2d4152), about +$148 if it fills. The user: "Sell CoreWeave at 4.45". Advice since 12/24: leave it, add no money.
 - Last sell day Tue 2/16, ask by 3pm ET. The report is Thu 2/25 on Robinhood, unconfirmed. One calendar says Tue 2/9. ACTION: recheck the date at each daily run from 1/11. If it lands on or before 2/16, ask about selling the day before it.
 - From Fri 2/5 the company and insiders may sell shares again.
 
-**Together:** A needs a fall, B needs a rise. 12/29 at 10:09am: A sells for $9, down $46. B sells for $335, up $38 (CoreWeave 58.54). Claude's advice 12/29: leave both.
+**Together:** A needs a fall, B needs a rise. 12/29 at 10:09am: A sells for $9, down $46. B sells for $335, up $38 (CoreWeave 58.54). At 11:00am B sells for $293. Advice: leave both.
 
 ## 3. The record
 From Robinhood executions, checked trade by trade 12/22, the IWM call added 12/24. [Certain]
