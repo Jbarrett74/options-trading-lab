@@ -9,9 +9,12 @@ No edge has been found. What came closest and how it broke: desk/results/closest
 3. The daily idea's own odds. From 12/28 on every option the run prices is a forward trade. After its last sale day, compare what it did with the odds tools/idea_odds.py gave. The first ones are due 1/13. Needs a short script that reads data/archive.
 4. The clock of tools/idea_odds.py (small effect, no hurry). It counts a weekend as three days, real prices as little more than one (desk/results/weekend.md). New plan: a day without a session counts 0.2 of a market day, checked on about 40 call and put pairs on stocks from 2023 and 2024, never pulled before.
 While 2 and 3 wait for January, take the next idea from the top of the list below.
-Closed, do not rerun: calls after a drop in SPY or IWM up to 2026-12-11, stocks ahead of and after their own reports 2013 to 2018, the earnings grade of the GitHub skill, the market in reporting season, options that look cheap against the stock's own swings, the last half hour with dealer gamma, weekends, F1 to F4 of Cboe's other fear indexes, 30 calm sessions in a row (Z2 is a hint, its years from 2018 on are unopened, and it needs a cheaper trade first).
+Closed, do not rerun: insider buying in large stocks 2013 to 2018 (also not I3 and I5 of that plan), calls after a drop in SPY or IWM up to 2026-12-11, stocks ahead of and after their own reports 2013 to 2018, the earnings grade of the GitHub skill, the market in reporting season, options that look cheap against the stock's own swings, the last half hour with dealer gamma, weekends, F1 to F4 of Cboe's other fear indexes, 30 calm sessions in a row (Z2 is a hint, its years from 2018 on are unopened, and it needs a cheaper trade first).
 
 Untested ideas (seed list, add more as they come up)
+- Costs: how much of the bid/ask gap a patient limit order really saves on cheap options (needs live quotes and fills, no direction bet).
+- End of a share sale limit (lock-up): does the stock fall around the day? Few cases, needs a dated list first.
+- A bad day at a big customer: does the supplier's stock recover? Needs dated news, which was not found for free.
 - Night against day: does an option lose its value overnight or during the session? Needs the option bars saved every evening since 12/15 (desk/lab/data/intraday_options), because the opening prices of expired options are too rough. The 9:30am bar in those files is one price from an unknown moment (data_quality.md), so this also needs the 5-minute bars of 9:35 to 10:00am, which are not saved yet. Look again in March.
 - VIX term structure: VIX above its 20-day mean by X points -> SPY bull put spread 7-14 days out.
 - Post-gap fade: SPY gaps down over 1% and closes green -> 1-wide call spread to the next Friday.
@@ -26,6 +29,7 @@ Untested ideas (seed list, add more as they come up)
 - IWM vs SPY mean reversion: spread of 20-day returns over 2 standard deviations.
 
 Tested
+- insider_buys (2026-12-28), calls after insiders bought, 3 versions, large stocks 2013 to 2018, stock moves: all fail with negative averages (-0.32, -0.71, -0.48 normal days). Do not turn it into a put rule on these years, that would be a rule made from its own result. See desk/results/insider_buys.md.
 - fear_indexes (2026-12-28), five rules on VIX9D, VIX3M, VVIX, SKEW and implied correlation: none holds. F5 cleared design with the old model price (+14.32, t 4.10) and missed with the corrected one (+11.32, t 2.95, against ordinary days t 1.83). See desk/results/fear_indexes.md.
 - calm_stretch (2026-12-28), four versions on 17 names, all fail on design: held 21 sessions -5.18 and -9.60, sold after 10 -3.31 and -5.72 per $55. Z2 (usual move, sold after 10) is a hint against ordinary days, too small for the costs. See desk/results/calm_stretch.md.
 - weekend (2026-12-28), real prices: an option loses a little more from Friday to Monday than on one weeknight, about 2 points on large stocks, and far less than three days' worth. No change to when the desk buys or sells. See desk/results/weekend.md.

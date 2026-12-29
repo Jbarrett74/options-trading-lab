@@ -142,6 +142,8 @@ KINDS = [  # key, families, name, what was tried, how it ended (sources: the pag
     ("exit", ("exit_rule",), "When to sell", "Sell at +50%, at double, at triple or never, on 196 real calls and on modeled ones.", "Nothing clearly beat selling at +50%, so that rule stays."),
     ("reports", ("earnings_run", "report_runup", "report_season", "after_report"), "Around company reports", "Buy ahead of a report, or after a good or bad one.",
      "Calls ahead of reports made a little on real prices, mostly because the whole market rose in those weeks."),
+    ("insiders", ("insider_buys",), "After insiders buy", "Buy a call on a big stock after its executives or directors bought shares with their own money. 2,666 such buys in 347 stocks, 2013 to 2018.",
+     "All three versions fail. The stocks did a little worse than the average stock afterwards. No option was priced, only the stocks' own moves."),
     ("drops", ("drop_call", "drop_market"), "After a market drop", "A cheap SPY or IWM call after a fall of 1% or more at real option prices, and the whole market after such a fall since 1970.",
      "All four call versions lost money from 2022 on. The market itself did not bounce more than usual from 1970 to 2004."),
     ("stocks", ("stock_pick",), "Picking stocks by chart", "Twelve chart rules for which stock to buy a call or a put on.", "The best scored 2.9, a put rule that only lost less than other puts did. No option was priced, only the stocks' own moves."),
@@ -281,9 +283,9 @@ def average(r):
     if f == "stock_pick":
         own = float(re.search(r" move ([+-][\d.]+)\.", notes)[1])
         return f"{beat} the average stock by {abs(x):.2f} of a normal 15-day move. The move in the trade's own direction was {own:+.2f}"
-    if f in ("report_runup", "after_report"):
+    if f in ("report_runup", "after_report", "insider_buys"):
         own = re.search(r"([+-][\d.]+)% a report", notes)[1]
-        return f"{beat} {'quiet stocks' if f == 'report_runup' else 'the average stock'} by {abs(x):.2f} of a normal day's move, {own}% a report, no option priced"
+        return f"{beat} {'quiet stocks' if f == 'report_runup' else 'the average stock'} by {abs(x):.2f} of a normal day's move, {own}% a {'signal' if f == 'insider_buys' else 'report'}, no option priced"
     if f == "kalshi15m" and v.startswith("I "):
         return f"{round(num(r['win_rate']) * num(r['n']))} of {r['n']} moments left money after fees"
     if f == "kalshi15m":
@@ -326,7 +328,7 @@ def coded(rows):
         raise SystemExit("codes left in the test names:\n" + "\n".join(bad[:40]) + f"\n{len(bad)} in all")
 
 
-UNIT = dict(one_day_jump="days", stock_pick="days", report_season="quarters", morning_balance="days", cheap_options="buys", calm_stretch="buys", weekend="weekends", report_runup="reports", after_report="reports", drop_market="drops")
+UNIT = dict(one_day_jump="days", stock_pick="days", report_season="quarters", morning_balance="days", cheap_options="buys", calm_stretch="buys", weekend="weekends", report_runup="reports", after_report="reports", insider_buys="signals", drop_market="drops")
 
 
 def tried(r):

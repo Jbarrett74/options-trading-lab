@@ -168,6 +168,11 @@ NAMES = {
         "A6": "Stock drops at least 2 normal days on its report, put for 10 days",
         "A7": "Stock drops at least 2 normal days on its report, put for 15 days",
     },
+    "insider_buys": {
+        "I1": "Two or more insiders buy their own stock within a week, call for 10 days",
+        "I2": "Two or more insiders buy their own stock within a week, call for 20 days",
+        "I4": "The chief executive or finance chief buys $100,000 of the stock, call for 20 days",
+    },
     "drop_call": {
         "D1": "Call after SPY or IWM drops 1%, bought at the next close",
         "D2": "Call after SPY or IWM drops 1%, bought at the close of that day",
