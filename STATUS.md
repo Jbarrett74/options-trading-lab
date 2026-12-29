@@ -51,7 +51,7 @@ From Robinhood executions, checked trade by trade 12/22, the IWM call added 12/2
 - Closest kinds, on new data (12/27, 12/28): all fail. desk/results/closest_kinds.md. The closest miss, F5, failed at real prices on 12/29 and is closed. desk/results/f5_real.md. Next tests: top of desk/notes/idea_backlog.md
 - Weekends cost options little. desk/results/weekend.md
 - Insider buying (12/28): fails. desk/results/insider_buys.md
-- Daily idea 12/29: SKIP, PFE 26.5 put.
+- Ideas 12/29: SKIP. 12/30: pass, desk/notes/2026-12-29_scan.md
 - NVDA call of 12/27 (up at the open): wrong, -2.2%. Direction calls: 0 of 1 right. desk/calls.csv
 - Gamma: 10 of 100 SPY mornings logged.
 
