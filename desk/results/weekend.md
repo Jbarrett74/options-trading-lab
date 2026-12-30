@@ -31,4 +31,4 @@ A fix was planned first (desk/specs/odds_clock_2026-12-28.md, 1d0f363): count ma
 | Index funds 2022 to 2026 | +19.3 | 0.14 | -1.1 | 94% |
 | Large stocks 2025 and 2026 | +3.6 | 0.26 | -1.0 | 71%, needed 75% |
 
-What it would change: this morning's 17 options were judged again on both clocks (clock_today.py). All 17 stay SKIP, and the averages of the best four move by 19 to 44 cents. Next version: w 0.2, checked on stock options of 2023 and 2024 that nobody has looked at. It is in desk/notes/idea_backlog.md.
+What it would change: this morning's 17 options were judged again on both clocks (clock_today.py). All 17 stay SKIP, and the averages of the best four move by 19 to 44 cents. Next version: w 0.2, checked on stock options of 2023 and 2024 that nobody has looked at. Done on 12/30, it held: desk/results/odds_clock.md.

@@ -40,7 +40,7 @@ def one(r):
     now, half, got = at_close(e), (c["ask"] - c["bid"]) / 2, None       # the tool's pricing on the path the ETF really took
     path = b[(b.index > e) & (b.index <= pd.Timestamp(r["last"]))]
     for d, x in path.iterrows():
-        left = j["T"] - (at_close(d) - now).total_seconds() / (365 * 86400)
+        left = j["T"] - I.years(now, [at_close(d)])[0]
         if I.price(c["kind"], x["high" if c["kind"] == "call" else "low"], c["strike"], left, j["iv"]) - half >= j["sale"] - 1e-9:
             got = j["sale"]
             break

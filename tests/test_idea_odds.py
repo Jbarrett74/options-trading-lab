@@ -21,11 +21,21 @@ def bars(close, wick=0.0):
 
 
 class Odds(unittest.TestCase):
+    def test_a_day_without_a_session_counts_a_fifth(self):
+        at = lambda d, h=16: datetime.fromisoformat(f"{d}T{h:02d}:00:00").replace(tzinfo=I.ET)
+        year = 252 + 113 * 0.2
+        one = lambda a, b: I.years(a, [b])[0] * year
+        self.assertAlmostEqual(one(at("2027-01-05"), at("2027-01-06")), 1)                      # a weeknight
+        self.assertAlmostEqual(one(at("2027-01-08"), at("2027-01-11")), 1.4)                    # a weekend
+        self.assertAlmostEqual(one(at("2026-12-31"), at("2027-01-04")), 1.6)                    # with the holiday of 1/1
+        self.assertAlmostEqual(one(at("2027-01-05", 10), at("2027-01-05")), 0.25)               # the rest of today: 6 of 24 hours
+        self.assertAlmostEqual(one(at("2027-01-05", 10), at("2027-01-06")), 1.25)
+
     def test_sessions_skip_today_and_holidays(self):
         c = I.judge(CALL, bars(np.linspace(10, 13, 1300)), NOW)
         self.assertEqual(c["sessions"], 12)                 # 12/24, 12/28 to 12/31, 1/4 to 1/8, 1/11, 1/12
         self.assertEqual((c["sale"], c["cost"]), (0.57, 38.04))
-        self.assertAlmostEqual(c["iv"], 0.346, delta=0.004)
+        self.assertAlmostEqual(c["iv"], 0.3526, delta=0.002)       # 0.346 while the tool still counted calendar days
 
     def test_christmas_week_counts_as_quiet(self):
         rng = np.random.default_rng(4)

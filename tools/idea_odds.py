@@ -36,7 +36,8 @@ log price does, which lets the price itself creep up (both in desk/results/idea_
 --said SKIP records that the user was told SKIP although the tool said TAKE, because of an open trade or a pause.
 Dividends: when a stock goes ex-dividend after today and by expiry, the payment comes out of the stock price first, using the
 date and amount in the newest saved get_equity_fundamentals pull. Without one the output says "dividend not checked".
-Known fault, small: it counts a weekend as three days of time value, real prices as little more than one (desk/results/weekend.md).
+Time value is counted in market days, a day without a session as 0.2 of one, as at real prices (desk/results/odds_clock.md). Before
+12/30/2026 the tool counted calendar days, so ideas logged up to then carry slightly different numbers.
 Not modeled: changing implied volatility, holidays inside past windows, and the luck in picking the best
 of several ideas, which flatters whatever comes out on top.
 """
@@ -55,6 +56,7 @@ from position_sizer import SizingParameters, calculate_kelly  # noqa: E402
 from quant.formulas import implied_vol  # noqa: E402
 
 ET, RATE, FEE = ZoneInfo("America/New_York"), 0.037, 0.04
+OFF = 0.2      # what a day without a session costs an option, against a market day (desk/results/odds_clock.md)
 QUIET = 0.65  # size of a daily move from 12/24 to 12/31 against a normal day
 # Share of a normal daily move still ahead at each hour (ET). From the open to the close: 155 stocks, three years (0.83). The fall
 # during the day: SPY 5-minute bars, April to December 2026.
@@ -268,6 +270,20 @@ def fair_chance(c, days, paths=40000, seed=1):
     return float(1 - still.mean()), float((still * end).sum() / still.sum()) if still.sum() else float("nan")
 
 
+def years(now, ends):
+    """Years from now to each of these session closes, for option prices. A market day counts 1, a day without a session OFF, and the
+    rest of today its share of 24 hours. A year is 252 of the first and 113 of the second (desk/results/odds_clock.md)."""
+    today, last = now.astimezone(ET).date(), max(ends).astimezone(ET).date()
+    open_days = [d.date() for d in mcal.get_calendar("NYSE").schedule(start_date=today, end_date=last).index]
+    rest = max((datetime.combine(today, datetime.min.time(), tzinfo=ET) + timedelta(hours=16) - now).total_seconds(), 0) / 86400
+    out = []
+    for t in ends:
+        d = t.astimezone(ET).date()
+        n = sum(today < x <= d for x in open_days)
+        out.append((rest * (1 if today in open_days else OFF) + n + OFF * ((d - today).days - n)) / (252 + 113 * OFF))
+    return out
+
+
 def judge(c, bars, now):
     c = dict(c)
     if not c.get("earnings"):
@@ -291,13 +307,11 @@ def judge(c, bars, now):
         ends = [t.to_pydatetime() for t in sched["market_close"] if t.to_pydatetime() > now]
     if not ends:
         raise ValueError(f"no session after today up to {c['sell_by']}")
-    year = 365 * 86400
-    days = [(t - now).total_seconds() / year for t in ends]
+    *days, c["T"] = years(now, ends + [datetime.fromisoformat(c["expiry"] + "T16:00:00").replace(tzinfo=ET)])
     c["size"] = [QUIET if (d.month, d.day) >= (12, 24) else 1.0 for d in (t.astimezone(ET) for t in ends)]
     if same_day:
         t = now.astimezone(ET)
         c["size"][0] *= float(np.interp(t.hour + t.minute / 60, *zip(*REST)))
-    c["T"] = (datetime.fromisoformat(c["expiry"] + "T16:00:00").replace(tzinfo=ET) - now).total_seconds() / year
     if c["T"] <= days[-1] - 1e-9:
         raise ValueError("the last sale day is after expiry")
     ex, amount = c.get("dividend") or (None, 0)

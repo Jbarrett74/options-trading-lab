@@ -20,7 +20,7 @@
 Who set each rule, Claude's own ones included: paper_trading/real_rules.md.
 
 ## 2. Open real trades (account ending 8530)
-Last checked live 2026-12-29 10:09am ET, no fills. Open risk $352.06. Over $200 on purpose (trade B), so nothing new fits until B is closed.
+Last checked live 2026-12-30 10:09am ET, no fills. Open risk $352.06. Over $200 on purpose (trade B), so nothing new fits until B is closed.
 
 **A. IWM 253/251 put spread, exp Fri 1/15/2027, x1. Needs IWM to fall.**
 - Paid 0.55 on 12/15, most it can lose $55.04. Makes money at expiry only with IWM under 252.45. Sell order working at 1.10 GTC (6b217f14), about +$55 if it fills.
@@ -34,12 +34,12 @@ Last checked live 2026-12-29 10:09am ET, no fills. Open risk $352.06. Over $200 
 - Last sell day Tue 2/16, ask by 3pm ET. The report is Thu 2/25 on Robinhood, unconfirmed. One calendar says Tue 2/9. ACTION: recheck the date at each daily run from 1/11. If it lands on or before 2/16, ask about selling the day before it.
 - From Fri 2/5 the company and insiders may sell shares again.
 
-**Together:** A needs a fall, B needs a rise. 12/29 at 10:09am: A sells for $9, down $46. B sells for $335, up $38 (CoreWeave 58.54). 2:35pm: B $272. Advice: leave both.
+**Together:** A needs a fall, B needs a rise. 12/30 at 10:09am: A sells for $12, down $43. B sells for $278, down $19 (CoreWeave 56.22), 69% to reach 4.00. Advice: leave both.
 
 ## 3. The record
 From Robinhood executions, checked trade by trade 12/22, the IWM call added 12/24. [Certain]
 - Seven closed trades, four wins and three losses: KKR +65, RGTI +35, NU -14, SPY put spread +44, SPY call -28, NVDA -76, IWM call +17. Total +$43 before fees.
-- With both open trades sold at the quotes of 12/29: about +$35 all time.
+- With both open trades sold at the quotes of 12/30: about -$19 all time.
 - Every fill: paper_trading/real_trades.csv, paper_trading/scorecard.md. Deposits: not found.
 
 ## 4. What the testing says
@@ -49,11 +49,11 @@ From Robinhood executions, checked trade by trade 12/22, the IWM call added 12/2
 - Daily ideas: desk/ideas.csv, all skip so far. The odds tool is not proven. desk/results/idea_odds_check.md
 - What broke each kind: the dashboard, tab Tests. Never hold through a report stays.
 - Closest kinds, on new data (12/27, 12/28): all fail. desk/results/closest_kinds.md. The closest miss, F5, failed at real prices on 12/29 and is closed. desk/results/f5_real.md. Next tests: top of desk/notes/idea_backlog.md
-- Weekends cost options little. desk/results/weekend.md
+- Weekends cost options little, and the odds tool counts that since 12/30. desk/results/odds_clock.md
 - Insider buying (12/28): fails. desk/results/insider_buys.md
-- Ideas 12/29: SKIP. 12/30: pass, desk/notes/2026-12-29_scan.md
-- NVDA call of 12/27 (up at the open): wrong, -2.2%. Direction calls: 0 of 1 right. desk/calls.csv
-- Gamma: 10 of 100 SPY mornings logged.
+- Ideas 12/29 and 12/30: SKIP.
+- Direction calls: 0 of 1 right (NVDA, 12/27). desk/calls.csv
+- Gamma: 11 of 100 SPY mornings logged.
 
 ## 5. Waiting on the user
 Ask again only on a date above, on a new fact, or when the user brings it up.
@@ -63,7 +63,6 @@ Ask again only on a date above, on a new fact, or when the user brings it up.
 - Private items: the user's artifact with a title ending in "desk" (list_artifacts), collection "notes", document "private-open-items".
 
 ## 6. Dates
-- Wed 12/30 2pm ET: Fed minutes.
 - Closed Fri 1/1 and Mon 1/18. The China chip bill becomes law 1/1 or 1/2 unsigned, which can move CoreWeave.
 - Fri 1/8: jobs report. Wed 1/13: CPI. Both 8:30am ET.
 - Thu 1/14 and Fri 1/15: the spread question.
