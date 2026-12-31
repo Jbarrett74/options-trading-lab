@@ -278,9 +278,10 @@ date,group,tool,calls
 2026-12-30,web,WebSearch,2
 2026-12-31,robinhood,get_earnings_results,11
 2026-12-31,robinhood,get_equity_fundamentals,1
-2026-12-31,robinhood,get_equity_historicals,5
+2026-12-31,robinhood,get_equity_historicals,6
 2026-12-31,robinhood,get_equity_quotes,3
-2026-12-31,robinhood,get_option_instruments,10
+2026-12-31,robinhood,get_option_historicals,1
+2026-12-31,robinhood,get_option_instruments,14
 2026-12-31,robinhood,get_option_orders,1
 2026-12-31,robinhood,get_option_positions,1
 2026-12-31,robinhood,get_option_quotes,6
