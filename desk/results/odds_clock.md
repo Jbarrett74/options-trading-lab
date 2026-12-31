@@ -22,5 +22,5 @@ What it changed for 12/30: Petrobras 17 call from 44% and -$7.42 to 47% and -$6.
 
 Good to know
 - desk/ideas.csv up to and including 12/30 holds the numbers of the old clock, as the plan says.
-- tools/what_if.py and the dashboard's what-if table still count calendar days. Over a weekend they show a little too much loss, on a weeknight too little.
+- Since 2026-12-31 tools/what_if.py and the dashboard's what-if table use the same clock. The two agree to nine decimals on five dates. The SPY gamma map keeps calendar days, because Robinhood's volatility is quoted that way.
 - No report day could be left out of the 40 pairs, because report dates of 2023 and 2024 are not on file. The expiry months were chosen to avoid most reports.

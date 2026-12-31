@@ -6,6 +6,7 @@
 The prices come from the Black-Scholes code of the GitHub skill options-strategy-advisor. Its own default guesses volatility from
 the stock's past swings. On 2,282 real quotes saved in December 2026 that missed the middle price by 67% in the middle case
 (90 days of swings) or 118% (30 days). Here the volatility is the one that gives today's middle price, and it is held still. Each number is what you would get at the bid: the model price less half of today's bid/ask gap.
+Time runs on the clock of the odds tool: a day without a session counts 0.2 of a market day (desk/results/odds_clock.md).
 Before a report options get dearer and after it cheaper, which this cannot know. American puts can be worth a little more.
 """
 import argparse, csv, gzip, math, os, sys
@@ -18,7 +19,7 @@ import idea_odds as I  # noqa: E402
 import reconcile as R  # noqa: E402
 from black_scholes import OptionPricer  # noqa: E402
 
-ET, YEAR = R.ET, 365 * 86400
+ET = R.ET
 
 
 def model(right, stock, strike, years, vol):
@@ -48,7 +49,7 @@ class Trade:
     """legs: [dict(side long or short, right C or P, strike, bid, ask)]. at: the time the quotes and the stock price belong to."""
 
     def __init__(s, legs, stock, expiry, at, dividend=None):
-        s.legs, s.stock, s.at = legs, stock, at
+        s.legs, s.stock, s.at, s.clock = legs, stock, at, {}
         s.end = datetime.fromisoformat(expiry + "T16:00:00").replace(tzinfo=ET)
         s.ex, s.pay = (datetime.fromisoformat(dividend[0]).date(), float(dividend[1])) if dividend and dividend[0] else (None, 0.0)
         s.half = sum(l["ask"] - l["bid"] for l in legs) / 2
@@ -57,7 +58,11 @@ class Trade:
             raise ValueError("no volatility fits this quote and stock price")
 
     def years(s, t):
-        return (s.end - t).total_seconds() / YEAR
+        if t >= s.end:
+            return 0.0
+        if t not in s.clock:                                  # asked for the same time hundreds of times
+            s.clock[t] = I.years(t, [s.end])[0]
+        return s.clock[t]
 
     def due(s, t):                                            # a dividend that still comes out of the stock price before expiry
         return s.pay if s.ex and t.astimezone(ET).date() < s.ex <= s.end.date() else 0.0
@@ -110,7 +115,7 @@ def table(tr, paid, qty, sell_by, sell_at=None, stock=None, now=None):
     days = closes(now, sell_by)
     if not days:
         return ["  What if: the last sell day has passed."]
-    normal = max(tr.vols) * math.sqrt((days[-1] - now).total_seconds() / YEAR)
+    normal = max(tr.vols) * math.sqrt(I.years(now, [days[-1]])[0])
     step, capped = min((1, 2, 3, 5, 7.5, 10, 15, 20, 30), key=lambda x: abs(x - 50 * normal)), False
     out = [f"  What if, in dollars after fees (paid {paid:.2f}, stock {stock:.2f}, a normal swing by the last day is {100 * normal:.0f}%):",
            "    stock at".ljust(24) + "".join(f"{day(t):>10}" for t in days)]

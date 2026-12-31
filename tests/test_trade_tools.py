@@ -176,6 +176,15 @@ class WhatIf(unittest.TestCase):
     def trade(self, **k):
         return W.Trade([dict(self.LEG, **k)], 57.11, "2027-02-19", datetime(2026, 12, 24, 13, 0, tzinfo=ET))
 
+    def test_a_weekend_costs_less_than_two_weeknights(self):
+        t = self.trade()
+        close = lambda d: datetime(2027, 1, d, 16, tzinfo=ET)  # noqa: E731
+        lost = lambda a, b: t.value(57.11, close(a)) - t.value(57.11, close(b))  # noqa: E731
+        self.assertAlmostEqual(t.years(close(8)) - t.years(close(11)), 1.4 / 274.6, places=9)      # Friday to Monday
+        self.assertAlmostEqual(t.years(close(11)) - t.years(close(12)), 1 / 274.6, places=9)
+        self.assertLess(lost(8, 11), lost(11, 13))
+        self.assertEqual(t.years(t.end), 0.0)
+
     def test_today_gives_todays_price(self):
         t = self.trade()
         self.assertAlmostEqual(t.bid(57.11, t.at), 2.93, places=3)

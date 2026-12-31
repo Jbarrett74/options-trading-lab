@@ -20,7 +20,7 @@
 Who set each rule, Claude's own ones included: paper_trading/real_rules.md.
 
 ## 2. Open real trades (account ending 8530)
-Last checked live 2026-12-30 10:09am ET, no fills. Open risk $352.06. Over $200 on purpose (trade B), so nothing new fits until B is closed.
+Last checked live 2026-12-31 10:09am ET, no fills. Open risk $352.06. Over $200 on purpose (trade B), so nothing new fits until B is closed.
 
 **A. IWM 253/251 put spread, exp Fri 1/15/2027, x1. Needs IWM to fall.**
 - Paid 0.55 on 12/15, most it can lose $55.04. Makes money at expiry only with IWM under 252.45. Sell order working at 1.10 GTC (6b217f14), about +$55 if it fills.
@@ -29,17 +29,17 @@ Last checked live 2026-12-30 10:09am ET, no fills. Open risk $352.06. Over $200 
 
 **B. CoreWeave (CRWV) 70 call, exp Fri 2/19/2027, x1. Needs CoreWeave to rise.**
 - Paid 2.97 at 10:36am ET on 12/24 (order 6b2d3bec), most it can lose $297.02. The user: "ececute coreweave forget about the limits". One-time exception OVR-2026-12-24-01, every other trade stays at $60 and $200.
-- No proven edge. About 60% to reach +50%, needs 67%, average about -$30 (outside recheck, 12/24). check_in.py --odds: 44% at 54.28, 57% at 55.40 (12/28), where holding and selling come out about even. A miss loses nearly all of it. Why this one: desk/notes/2026-12-24_big_trade_search.md.
+- No proven edge. About 60% to reach +50%, needs 67%, average about -$30 (outside recheck, 12/24). check_in.py --odds for 4.00: 69% at 56.22 (12/30), 48% at 52.66 (12/31). Holding and selling come out about even. A miss loses nearly all of it. Why this one: desk/notes/2026-12-24_big_trade_search.md.
 - Sell order working at 4.00 GTC since 2:35pm ET on 12/29 (6b340b6c), about +$103 if it fills. The user: "Move CoreWeave to 4.00". It replaced 4.45. The user wants $100 profits taken automatically.
 - Last sell day Tue 2/16, ask by 3pm ET. The report is Thu 2/25 on Robinhood, unconfirmed. One calendar says Tue 2/9. ACTION: recheck the date at each daily run from 1/11. If it lands on or before 2/16, ask about selling the day before it.
 - From Fri 2/5 the company and insiders may sell shares again.
 
-**Together:** A needs a fall, B needs a rise. 12/30 at 10:09am: A sells for $12, down $43. B sells for $278, down $19 (CoreWeave 56.22), 69% to reach 4.00. Advice: leave both.
+**Together:** A needs a fall, B needs a rise. 12/31 at 10:09am: A sells for $27, down $28. B sells for $188, down $109 (CoreWeave 52.41). Advice: leave both, no company news found that breaks the plan. With CoreWeave flat, B halves by 1/20.
 
 ## 3. The record
 From Robinhood executions, checked trade by trade 12/22, the IWM call added 12/24. [Certain]
 - Seven closed trades, four wins and three losses: KKR +65, RGTI +35, NU -14, SPY put spread +44, SPY call -28, NVDA -76, IWM call +17. Total +$43 before fees.
-- With both open trades sold at the quotes of 12/30: about -$19 all time.
+- With both open trades sold at the quotes of 12/31: about -$94 all time.
 - Every fill: paper_trading/real_trades.csv, paper_trading/scorecard.md. Deposits: not found.
 
 ## 4. What the testing says
@@ -49,11 +49,10 @@ From Robinhood executions, checked trade by trade 12/22, the IWM call added 12/2
 - Daily ideas: desk/ideas.csv, all skip so far. The odds tool is not proven. desk/results/idea_odds_check.md
 - What broke each kind: the dashboard, tab Tests. Never hold through a report stays.
 - Closest kinds, on new data (12/27, 12/28): all fail. desk/results/closest_kinds.md. The closest miss, F5, failed at real prices on 12/29 and is closed. desk/results/f5_real.md. Next tests: top of desk/notes/idea_backlog.md
-- Weekends cost options little, and the odds tool counts that since 12/30. desk/results/odds_clock.md
+- Weekends cost options little, and all our tools count that now. desk/results/odds_clock.md
 - Insider buying (12/28): fails. desk/results/insider_buys.md
-- Ideas 12/29 and 12/30: SKIP.
 - Direction calls: 0 of 1 right (NVDA, 12/27). desk/calls.csv
-- Gamma: 11 of 100 SPY mornings logged.
+- Gamma: 12 of 100 SPY mornings logged.
 
 ## 5. Waiting on the user
 Ask again only on a date above, on a new fact, or when the user brings it up.

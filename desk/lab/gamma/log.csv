@@ -22,3 +22,5 @@ date,time_et,ticker,event,spot,ref_spot,net_gex,net_gex_short_all,regime,gate_vo
 2026-12-28,16:00,SPY,close_am,738.58,736.825,,,,,,,,,,,,,,,0.2382,0.4804,,,,,,,,,,,backfilled 2026-12-29 from Robinhood: official close and 5-minute bars starting at or after 10:15
 2026-12-29,16:00,SPY,close_am,736.27,737.63,,,,,,,,,,,,,,,0.1844,0.4121,,,,,,,,,,,backfilled 2026-12-30 from Robinhood: official close and 5-minute bars starting at or after 10:15
 2026-12-30,10:11,SPY,map_am,735.95,,3344199240,-28448295041,near_flip,abstain,739.53,735.93,734.53,near_flip,near_flip,near_flip,740.0,730.0,2026-12-30 2026-12-31 2027-01-04 2027-01-05 2027-01-06,310,,,,,,,,,,,,desk/lab/gamma/snapshots/SPY_2026-12-30_1010ET.csv,
+2026-12-30,16:00,SPY,close_am,729.61,735.95,,,,,,,,,,,,,,,0.8615,1.3138,,,,,,,,,,,backfilled 2026-12-31 from Robinhood: official close and 5-minute bars starting at or after 10:15
+2026-12-31,10:11,SPY,map_am,726.7,,-3485624349,-15383729575,negative,bearish,,731.44,730.9,negative,negative,negative,740.0,723.0,2026-12-31 2027-01-04 2027-01-05 2027-01-06 2027-01-07,310,,,,,,,,,,,,desk/lab/gamma/snapshots/SPY_2026-12-31_1011ET.csv,

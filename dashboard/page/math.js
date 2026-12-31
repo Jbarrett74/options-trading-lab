@@ -214,6 +214,19 @@
     return (lo + hi) / 2;
   }
   const FIRMS = {CRWV: 'CoreWeave', NVDA: 'Nvidia', NU: 'Nu Holdings', RGTI: 'Rigetti', GOOGL: 'Alphabet', VRT: 'Vertiv', VST: 'Vistra', AAPL: 'Apple', TSLA: 'Tesla', AMZN: 'Amazon', PFE: 'Pfizer', F: 'Ford', RIVN: 'Rivian'};
+  // Time as the odds tool counts it: a market day is 1, a day without a session 0.2, a year 252 of one and 113 of the other (desk/results/odds_clock.md)
+  const OFF = 0.2, YEAR_DAYS = 252 + 113 * OFF, spans = new Map();
+  function marketYears(day, ms) { // from a moment to the close of that day
+    if (ms >= closeOf(day)) return 0;
+    const key = day + ms;
+    if (!spans.has(key)) {
+      const today = ny(ms).day, weight = (d) => (isOpenDay(d) ? 1 : OFF);
+      let sum = Math.max(at(today, 16, 0) - ms, 0) / 86400e3 * weight(today);
+      for (let d = today; d < day;) { d = next(d, 1); sum += weight(d); }
+      spans.set(key, sum / YEAR_DAYS);
+    }
+    return spans.get(key);
+  }
   function trades(legs, plans) { // contracts with the same stock and end date belong together. plans can name another last day to sell
     const by = new Map();
     for (const l of legs) { const k = `${l.symbol}-${l.expiry}`; (by.get(k) || by.set(k, []).get(k)).push(l); }
@@ -225,7 +238,7 @@
       const paid = sum((l) => l.paid), sells = known ? Math.max(sum((l) => (l.side === 'long' ? +l.bid : +l.ask)), 0) : null;
       const quoted = Math.max(...ls.map((l) => Date.parse(l.quoted_at))), firm = FIRMS[one.symbol] || one.symbol;
       const what = ls.length > 1 ? `${ls.map((l) => +l.strike).join('/')} ${one.type} spread` : `${+one.strike} ${one.type}`;
-      const vols = known ? ls.map((l) => fit(l.type, +l.stock_then, +l.strike, (closeOf(l.expiry) - quoted) / YEAR, (+l.bid + +l.ask) / 2, +l.bid, +l.ask)) : [];
+      const vols = known ? ls.map((l) => fit(l.type, +l.stock_then, +l.strike, marketYears(l.expiry, quoted), (+l.bid + +l.ask) / 2, +l.bid, +l.ask)) : [];
       const t = {key, name: `${firm} ${what}`, symbol: one.symbol, firm, what, expiry: one.expiry, legs: ls, contracts: q, paid: paid * q * 100, sells: sells === null ? null : sells * q * 100,
         up_down: sells === null ? null : (sells - paid) * q * 100 - (sells ? 2 : 1) * FEE * ls.length * q, half: known ? ls.reduce((s, l) => s + (+l.ask - +l.bid), 0) / 2 : null, vols, priced: known && vols.every((v) => v !== null),
         iv: n(one.iv), delta: sum((l) => n(l.delta) || 0) * 100 * q, gamma: sum((l) => n(l.gamma) || 0) * 100 * q, theta: sum((l) => n(l.theta) || 0) * 100 * q, vega: sum((l) => n(l.vega) || 0) * 100 * q,
@@ -240,8 +253,8 @@
       t.from = nextOpen(Math.max(quoted, t.stock_at)); // the next moment it can be sold
       t.shut = t.from > t.stock_at + 60e3;
       if (t.priced) {
-        const v = valueAt(t, t.stock, t.from, 0), normal = Math.max(...vols) * Math.sqrt(Math.max(closeOf(t.last_sale) - t.from, 0) / YEAR);
-        if (t.end_even !== null) t.end_chance = 100 * beyond(t.stock, t.end_even, (closeOf(t.expiry) - t.from) / YEAR, vols[0], t.end_side);
+        const v = valueAt(t, t.stock, t.from, 0), normal = Math.max(...vols) * Math.sqrt(marketYears(t.last_sale, t.from));
+        if (t.end_even !== null) t.end_chance = 100 * beyond(t.stock, t.end_even, marketYears(t.expiry, t.from), vols[0], t.end_side);
         Object.assign(t, {est_sells: v.sells, est_up_down: v.up_down, normal, reach: [0.05, 0.1, 0.15, 0.2, 0.3, 0.4, 0.5, 0.6, 0.8].reduce((a, b) => (Math.abs(b - 2 * normal) < Math.abs(a - 2 * normal) ? b : a))});
       }
       out.push(t);
@@ -256,9 +269,9 @@
   function valueAt(t, stock, ms, swing) { // the whole position at another price, time and volatility
     const r = {price: 0, delta: 0, gamma: 0, theta: 0, vega: 0};
     t.legs.forEach((l, i) => {
-      const g = greeks(l.type, stock, +l.strike, (closeOf(l.expiry) - ms) / YEAR, t.vols[i] * (1 + (swing || 0)), RISKFREE), s = l.side === 'long' ? 1 : -1;
+      const g = greeks(l.type, stock, +l.strike, marketYears(l.expiry, ms), t.vols[i] * (1 + (swing || 0)), RISKFREE), s = l.side === 'long' ? 1 : -1;
       r.price += s * Math.max(g.price, l.type === 'call' ? stock - l.strike : l.strike - stock, 0);
-      for (const k of ['delta', 'gamma', 'theta', 'vega']) r[k] += s * g[k];
+      for (const k of ['delta', 'gamma', 'theta', 'vega']) r[k] += s * g[k] * (k === 'theta' ? 365 / YEAR_DAYS : 1); // theta for one market day
     });
     const bid = Math.max(r.price - t.half, 0), m = 100 * t.contracts;
     return {sells: bid * m, up_down: (bid - t.paid / m) * m - (bid ? 2 : 1) * FEE * t.legs.length * t.contracts, delta: r.delta * m, gamma: r.gamma * m, theta: r.theta * m, vega: r.vega * m};
@@ -296,5 +309,5 @@
     return null;
   }
 
-  home.desk = {n, ny, at, closeOf, lastSale, marketOpen, dayName, dayShort, clock, stamp, cdf, greeks, map, session, vwap, levels, trades, valueAt, fit, view, next, isOpenDay, yearsLeft, nextOpen, days, scene, atScene, curve, needs, beyond, FEE, YEAR};
+  home.desk = {n, ny, at, closeOf, lastSale, marketOpen, dayName, dayShort, clock, stamp, cdf, greeks, map, session, vwap, levels, trades, valueAt, fit, view, next, isOpenDay, yearsLeft, nextOpen, days, scene, atScene, curve, needs, beyond, marketYears, FEE, YEAR};
 })(typeof window === 'undefined' ? globalThis : window);
