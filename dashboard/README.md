@@ -26,7 +26,7 @@ The user wants to see the work while it happens. Write the row with db_write whe
 
 They say the same as STATUS.md. Change both in the same turn. Round the dollars, because the card beside a call shows the live number.
 
-- Documents now: crwv, iwm, money, spy, morning and tests. One for each open trade comes and goes with the trade.
+- Documents now: crwv, iwm, money, spy, morning, tests and strategy. The last one says where the open trades break the plan right now, so change it when a trade opens or closes. One for each open trade comes and goes with the trade.
 - Fields: `place` (order on the page), `part` (its title), `verdict` (a few words), `why`, `sure` (Certain, Likely or Uncertain), `at` (UTC).
 - A call on a trade also has `trade` as SYMBOL-EXPIRY, like CRWV-2027-02-19, and `until` if the day to decide is not the usual last sale day. The IWM spread has 2027-01-14. Without it the card says 1/12.
 - Change one with op "merge", so the other fields stay.
@@ -48,6 +48,7 @@ tools/save_work.py also rebuilds the data and says if the page is missing someth
 
 ## Good to know
 
+- The Strategy tab is plain text in index.html (user, 2026-12-31: "what is my strategy lay it out for me on the trading desk"). Its source is paper_trading/real_rules.md: when a rule changes there, change the tab in the same turn.
 - spy_mornings.json grows by about 77 KB a morning, so it reaches 2 MB in late January. If the page gets slow on a phone, build.py has to keep fewer mornings of single options. It cannot do that yet.
 - The open estimate and the what-if prices are the standard option formula with today's volatility held still. They are estimates and the page says so.
 - old_ledger/ holds an earlier page, "Options Desk Ledger", kept from 11/26 to 12/11. Out of date.

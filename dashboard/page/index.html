@@ -18,6 +18,7 @@
 
   <nav class="td-tabs" role="tablist" aria-label="Parts of the desk">
     <button type="button" role="tab" class="td-tab" data-tab="now" aria-selected="true">Now</button>
+    <button type="button" role="tab" class="td-tab" data-tab="strategy" aria-selected="false">Strategy</button>
     <button type="button" role="tab" class="td-tab" data-tab="trades" aria-selected="false">My trades</button>
     <button type="button" role="tab" class="td-tab" data-tab="gamma" aria-selected="false">Gamma, delta, theta</button>
     <button type="button" role="tab" class="td-tab" data-tab="morning" aria-selected="false">Morning prices</button>
@@ -64,6 +65,44 @@
     <div class="td-calls-grid" data-draw="verdicts" data-source="verdicts"></div>
   </section>
 
+  <section id="strategy" class="td-page" hidden>
+    <h2 class="td-h2">Your strategy</h2>
+    <p class="td-call">Buy one cheap call or put on a big stock. Sell it at +50%, or on a day set before we buy. Risk no more than <span data-draw="const" data-name="EACH" data-fmt="usd0"></span> on it.</p>
+    <p class="td-p">This plan limits what a bad trade costs. It does not give you an edge, and nothing I have tested does. Until something passes, every trade is a bet.</p>
+    <div class="td-gap" data-draw="verdict" data-part="strategy" data-source="verdicts"></div>
+
+    <div class="td-card td-gap" id="strategy-steps">
+      <h3 class="td-h3 td-first">How a trade goes, start to finish</h3>
+      <ol class="td-ul">
+        <li><b>Look.</b> Around 10am ET each market day I price 6 to 12 options on big stocks. They cost $59 or less, have two to five weeks left, and the company does not report earnings before we would sell.</li>
+        <li><b>Work out the odds.</b> I check how often moves that size happened in the past, and count the real price to buy, the real price to sell and the fees.</li>
+        <li><b>Take or skip.</b> If it loses money on average, or the option costs too much for how the stock usually moves, I say skip. So far every daily idea has been a skip.</li>
+        <li><b>Check the rest.</b> It must not fight a trade you already have, and it must fit every limit below.</li>
+        <li><b>Ask you.</b> You get the exact option, the price, the odds and the most it can lose. Nothing is bought without your yes.</li>
+        <li><b>Buy, then set the sale.</b> I ask for your yes to both at once, so the sell order at +50% can go in right after the buy.</li>
+        <li><b>Get out.</b> The order fills, or I ask you to sell on the last day we set.</li>
+      </ol>
+    </div>
+
+    <div class="td-card td-gap" id="strategy-math">
+      <h3 class="td-h3 td-first">Why it is hard to win this way</h3>
+      <p class="td-p">Say an option costs $40. A win at +50% makes $20. A full miss loses $40. It takes two wins to pay for one full miss.</p>
+      <p class="td-p">If every miss lost it all, we would need to win 67 times out of 100 to break even. Some misses still sell for a little, so my last two ideas needed about 62 to 64. On past prices, counted the careful way, they got there 44 and 51 times out of 100. I skipped both.</p>
+    </div>
+
+    <div class="td-card td-gap" id="strategy-rules">
+      <h3 class="td-h3 td-first">The rules, and who set them</h3>
+      <div class="td-scroll"><table class="td-table td-stack"><thead><tr><th>Rule</th><th class="td-wide">What it says</th><th>Set by</th></tr></thead><tbody><tr><td>Most one trade can lose</td><td class="td-wide"><span data-draw="const" data-name="EACH" data-fmt="usd0"></span>, fees included</td><td data-label="Set by">You, Dec 13</td></tr><tr><td>Most all open trades can lose</td><td class="td-wide"><span data-draw="const" data-name="LIMIT" data-fmt="usd0"></span></td><td data-label="Set by">You, Dec 13</td></tr><tr><td>Small trades open at once</td><td class="td-wide">2. The IWM spread does not count as one of them</td><td data-label="Set by">You, Dec 23. Leaving the spread out was my choice, and you never agreed to it</td></tr><tr><td>What we buy</td><td class="td-wide">One call or one put, no spreads</td><td data-label="Set by">You, Dec 22</td></tr><tr><td>On what</td><td class="td-wide">Any big, heavily traded stock or fund. That means $10 billion or more in size, a million shares a day, and an option with a small gap between its buy and sell price</td><td data-label="Set by">You, Dec 23. The numbers are mine</td></tr><tr><td>Who decides</td><td class="td-wide">Every real order needs your yes</td><td data-label="Set by">You, Dec 13 and 19</td></tr><tr><td>When we take the money</td><td class="td-wide">At +50%, with the sell order in from the start</td><td data-label="Set by">My offer, you picked it Dec 18</td></tr><tr><td>When we give up</td><td class="td-wide">On a last day to sell, set before we buy. Usually three market days before the option ends. I ask you that day</td><td data-label="Set by">My offer, you picked a set day Dec 18. The three days are mine</td></tr><tr><td>When we stop for the week</td><td class="td-wide">After 3 losses in a row, or $120 lost in a week</td><td data-label="Set by">Who set the 3 losses is not found. I raised the week from $60 to $120 without asking you</td></tr><tr><td>When we judge the plan</td><td class="td-wide">After 20 small trades</td><td data-label="Set by">Me</td></tr></tbody></table></div>
+      <p class="td-note">You can change any of these by telling me in our chat.</p>
+    </div>
+
+    <div class="td-card td-gap" id="strategy-edge">
+      <h3 class="td-h3 td-first">How we look for an edge</h3>
+      <p class="td-p">Each market day I can test rules on past prices. A rule has to beat random days, still work on years it has never seen, and make money at real option prices after costs. <b data-draw="v" data-source="tests_sum" data-field="versions" data-row="0" data-fmt="int"></b> versions tested, <b data-draw="v" data-source="tests_sum" data-field="passed" data-row="0" data-fmt="int"></b> passed.</p>
+      <button type="button" class="td-chip" data-go="tests">See the tests</button>
+    </div>
+  </section>
+
   <section id="trades" class="td-page" hidden>
     <h2 class="td-h2" id="open-trades">Open trades</h2>
     <p class="td-p">Nothing on this page can buy or sell. When a trade needs your yes, I ask you in our chat.</p>
@@ -91,7 +130,7 @@
       <div class="td-three">
         <div><h3 class="td-h3">Delta</h3><p class="td-sub">Dollars the trade gains when the stock rises $1</p><div class="td-chart td-h170" data-draw="whatif_delta" data-source="whatif_curve whatif"></div></div>
         <div><h3 class="td-h3">Gamma</h3><p class="td-sub">How much delta changes when the stock rises $1</p><div class="td-chart td-h170" data-draw="whatif_gamma" data-source="whatif_curve whatif"></div></div>
-        <div><h3 class="td-h3">Theta</h3><p class="td-sub">Dollars the trade gains or loses each day</p><div class="td-chart td-h170" data-draw="whatif_theta" data-source="whatif_curve whatif"></div></div>
+        <div><h3 class="td-h3">Theta</h3><p class="td-sub">Dollars the trade gains or loses each market day</p><div class="td-chart td-h170" data-draw="whatif_theta" data-source="whatif_curve whatif"></div></div>
       </div>
       <p class="td-note">An estimate. It uses the standard option formula, the volatility that gives the last middle price, 3.7% interest and no dividends. It sells half of the bid and ask gap below the middle.</p>
       </div>
@@ -251,7 +290,7 @@
     <p class="td-p" data-if="shut">Options are closed. <span data-f="symbol"></span> is now at <b data-f="stock:usd"></b>, <span data-f="stock_move_pct:change"></span> since then. My estimate for the open is <b data-f="next_up_down:signed" data-tone></b>.</p>
     <p class="td-p" data-if="spread"><span data-f="spread"></span>. Together they can be worth <span data-f="most_worth:usd0"></span> at most.</p>
     <dl class="td-facts"><div><dt>You paid</dt><dd data-f="paid:usd0"></dd></div><div><dt>It sells for</dt><dd data-f="sells_for:usd0"></dd></div><div data-if="order_price"><dt>Sell order waiting at</dt><dd><span data-f="order_price:usd"></span> a share</dd></div><div data-if="order_price"><dt>If it fills, you make</dt><dd data-f="order_makes:signed" data-tone></dd></div><div><dt>The most it can lose</dt><dd data-f="most_to_lose:usd"></dd></div><div data-if="end_even"><dt>Held to the end, it makes money only with <span data-f="symbol"></span></dt><dd><span data-f="end_side"></span> <span data-f="end_even:usd"></span></dd></div><div data-if="end_chance"><dt>Chance of that, from the option prices</dt><dd data-f="end_chance:pct"></dd></div><div><dt>Decide by</dt><dd data-f="last_sale:day"></dd></div><div><dt>Ends</dt><dd data-f="end_date:day"></dd></div></dl>
-    <dl class="td-facts td-greeks"><div><dt><b>Delta</b> if the stock rises $1</dt><dd data-f="delta:signed" data-tone></dd></div><div><dt><b>Gamma</b> how much that changes with it</dt><dd data-f="gamma:signed"></dd></div><div><dt><b>Theta</b> each day that passes</dt><dd data-f="theta:signed" data-tone></dd></div></dl>
+    <dl class="td-facts td-greeks"><div><dt><b>Delta</b> if the stock rises $1</dt><dd data-f="delta:signed" data-tone></dd></div><div><dt><b>Gamma</b> how much that changes with it</dt><dd data-f="gamma:signed"></dd></div><div><dt><b>Theta</b> each market day that passes</dt><dd data-f="theta:signed" data-tone></dd></div></dl>
     <p class="td-note" data-if="order_stays">The sell order stays until it fills or the trade ends. I cancel it only with your yes.</p>
     <div data-slot="verdict"></div></article></template>
   <template data-name="strikes"><div class="td-scroll"><table class="td-table" data-row-key="strike"><thead><tr><th class="td-n" data-field="strike" data-fmt="text">Strike</th><th class="td-n" data-field="call_gamma" data-fmt="big">Call gamma</th><th class="td-n" data-field="put_gamma" data-fmt="big">Put gamma</th><th class="td-n" data-field="call_delta" data-fmt="big">Call delta</th><th class="td-n" data-field="put_delta" data-fmt="big">Put delta</th><th class="td-n" data-field="call_theta" data-fmt="big">Call theta</th><th class="td-n" data-field="put_theta" data-fmt="big">Put theta</th><th class="td-n" data-field="call_oi" data-fmt="int">Calls open</th><th class="td-n" data-field="put_oi" data-fmt="int">Puts open</th></tr></thead><tbody></tbody></table></div></template>

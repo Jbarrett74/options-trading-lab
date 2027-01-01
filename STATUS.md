@@ -15,7 +15,7 @@
 9. "you have to be profitable for me" (12/18).
 10. One idea every market day, any big, heavily traded stock or fund, two small trades at once. "Make the three changes", "yes" (12/23). Since 12/25 also one line a day on the best one-day trade: "updates every single fucking day for short-term jumps".
 11. Skills for what gets asked most (12/27). Playbook, section 8.
-12. A dashboard with real numbers and their sources, to "see what you're actually fucking doing" (12/27): the private page "Trading desk, live". dashboard/README.md
+12. A dashboard with real numbers and their sources, to "see what you're actually fucking doing" (12/27): "Trading desk, live", with a Strategy tab (12/31). dashboard/README.md
 
 Who set each rule, Claude's own ones included: paper_trading/real_rules.md.
 
