@@ -34,12 +34,12 @@ Last checked live 2026-12-31 10:09am ET, no fills. Open risk $352.06. Over $200 
 - Last sell day Tue 2/16, ask by 3pm ET. The report is Thu 2/25 on Robinhood, unconfirmed. One calendar says Tue 2/9. ACTION: recheck the date at each daily run from 1/11. If it lands on or before 2/16, ask about selling the day before it.
 - From Fri 2/5 the company and insiders may sell shares again.
 
-**Together:** A needs a fall, B needs a rise. 12/31 at 10:09am: A sells for $27, down $28. B sells for $188, down $109 (CoreWeave 52.41). Advice: leave both, no company news found that breaks the plan. With CoreWeave flat, B halves by 1/20.
+**Together:** A needs a fall, B needs a rise. 12/31 at the close: A sells for $27, down $28. B sells for $170, down $127 (CoreWeave 51.55). Advice: leave both, no new company cause found. With CoreWeave flat, B halves by 1/20.
 
 ## 3. The record
 From Robinhood executions, checked trade by trade 12/22, the IWM call added 12/24. [Certain]
 - Seven closed trades, four wins and three losses: KKR +65, RGTI +35, NU -14, SPY put spread +44, SPY call -28, NVDA -76, IWM call +17. Total +$43 before fees.
-- With both open trades sold at the quotes of 12/31: about -$94 all time.
+- With both open trades sold at the quotes of 12/31: about -$112 all time.
 - Every fill: paper_trading/real_trades.csv, paper_trading/scorecard.md. Deposits: not found.
 
 ## 4. What the testing says
